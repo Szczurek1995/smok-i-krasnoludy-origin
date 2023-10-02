@@ -1,0 +1,11 @@
+export default {
+    actionField(context, payload) {
+        context.commit('actionField', payload);
+    },
+    setPositionCharacter(context, payload) {
+        context.commit('setPositionCharacter', payload);
+    },
+    selectAction(context, payload) {
+        context.commit('selectAction', payload);
+    }
+}

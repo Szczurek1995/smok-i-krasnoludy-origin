@@ -1,7 +1,6 @@
 <template>
     <div class="toolbox">
         <div class="toolbox-inner">
-            
             <h2 class="toolbox-header" v-if="stepDragon">
                 Ruch SMOKA
             </h2>
@@ -22,7 +21,7 @@
 
             <template v-for="(character, index) in characters" :key="character.name" v-if="round == 0">
                 <div class="character dwarf" :class="character.name, { 'selected': character.selected }"
-                    v-if="character.name != 'dragon' && !character.disabled" @click="setCharacter(character.name)">
+                    v-if="character.name != 'dragon' && !character.disabled" @click="setPositionCharacter(character.name)">
                     <div>{{ character.name }}</div>
                     <div><b><span>{{ character.life }}</span>hp</b></div>
                 </div>
@@ -34,9 +33,9 @@
                 </div>
 
                 <div class="toolbox-cart" v-for="(action, index) in dwarfsActions" :data-cart-name="action.name"
-                    :key="action.name" :class="stepDragon && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
-                    @click="selectActionDwarf(action.name)">
-                    {{ action.descritpion }}
+                    :key="action.name"
+                    :class="stepDragon && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
+                    @click="selectAction(action.name, 'dwarfs')" v-html="action.descritpion">
                 </div>
             </div>
 
@@ -46,16 +45,19 @@
                 </div>
 
                 <div class="toolbox-cart" v-for="(action, index) in dragonActions" :data-cart-name="action.name"
-                    :key="action.name" :class="stepDwarfs && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
-                    @click="selectActionDragon(action.name)">
-                    {{ action.descritpion }}
+                    :key="action.name"
+                    :class="stepDwarfs && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
+                    @click="selectAction(action.name, 'dragon')" v-html="action.descritpion">
                 </div>
             </div>
         </div>
     </div>
+    
+    <game-modal></game-modal>
 </template>
 
 <script>
+import GameModal from './GameModal.vue'
 import { mapGetters } from "vuex";
 
 export default {
@@ -71,15 +73,15 @@ export default {
             'numberOfMoves'
         ])
     },
+    components: {
+        GameModal
+    },
     methods: {
-        setCharacter(characterName) {
-            this.$store.dispatch('setCharacter', characterName)
+        setPositionCharacter(characterName) {
+            this.$store.dispatch('setPositionCharacter', characterName)
         },
-        selectActionDwarf(nameAction) {
-            this.$store.dispatch('selectActionDwarf', nameAction)
-        },
-        selectActionDragon(nameAction) {
-            this.$store.dispatch('selectActionDragon', nameAction)
+        selectAction(nameAction, type) {
+            this.$store.dispatch('selectAction', { nameAction, type })
         }
     }
 }

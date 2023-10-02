@@ -17,11 +17,15 @@ export default {
 
 <style lang="scss">
 body {
+  font-family: 'Poppins', cursive;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   margin: 0;
+  font-weight: 400;
+  font-size: 14px;
+  // background-image: url('./assets/bg.jpg') ;
 }
 
 .row {
@@ -165,13 +169,13 @@ body {
     background-color: white;
     padding: 10px;
     border-radius: 10px;
-    color: red;
+    color: #e5202e;
   }
 
   &-desc {
     color: white;
     line-height: 1.5;
-    font-size: 18px;
+    font-size: 16px;
     margin: 0;
   }
 
@@ -201,6 +205,7 @@ body {
       text-align: center;
       text-transform: uppercase;
       color: white;
+      width: 100%;
     }
   }
 
@@ -254,7 +259,7 @@ body {
 
 .dwarf {
   &.dwarf1 {
-    background-color: red;
+    background-color: #e5202e;
   }
 
   &.dwarf2 {
