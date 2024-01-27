@@ -7,5 +7,8 @@ export default {
     },
     selectAction(context, payload) {
         context.commit('selectAction', payload);
+    },
+    setGameMode(context, payload) {
+        context.commit('updateGameMode', payload);
     }
 }

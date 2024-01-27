@@ -11,22 +11,23 @@ import actions from './store/actions.js'
 const store = createStore({
     state() {
         return {
-            // stepDragon: false,
-            // stepDwarfs: false,
-            // numberOfMoves: 1,
-            // setCharacterCount: 0,
-            // round: 0,
             stepDragon: false,
-            stepDwarfs: true,
+            stepDwarfs: false,
             numberOfMoves: 1,
-            setCharacterCount: 3,
-            round: 1,
+            setCharacterCount: 0,
+            round: 0,
+            // stepDragon: false,
+            // stepDwarfs: true,
+            // numberOfMoves: 1,
+            // setCharacterCount: 3,
+            // round: 1,
             roundInfo: roundInfo,
             arrayCharacters: arrayCharacters,
             arrayFields: arrayFields,
             dwarfsActions: arrayDwarfsActions,
             dragonActions: arrayDragonActions,
-            activeAction: null
+            activeAction: null,
+            modeGame: null
         }
     },
     getters: getters,
@@ -38,3 +39,5 @@ const app = createApp(App);
 
 app.use(store);
 app.mount('#game');
+
+export default store;

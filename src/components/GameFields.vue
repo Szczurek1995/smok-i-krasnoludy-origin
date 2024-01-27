@@ -2,23 +2,19 @@
     <div class="game-wrapper">
         <div class="row">
             <game-single-field v-for="(field, index) in fields" :key="field.id" :id="field.id"
-                :class="field.disabled && 'disabled'" :character="field.character"></game-single-field>
+                :class="field.disabled && 'disabled'" :character="field.character" :disabled="field.disabled"></game-single-field>
         </div>
     </div>
 </template>
 
-<script>
-import GameSingleField from './GameSingleField.vue'
+<script setup>
+import GameSingleField from './GameSingleField.vue';
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-    components: {
-        GameSingleField
-    },
-    computed: {
-        fields() {
-            return this.$store.getters.fields;
-        }
-    }
-}
+const store = useStore();
+
+// Computed properties
+const fields = computed(() => store.getters.fields);
 </script>
 

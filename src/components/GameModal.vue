@@ -2,7 +2,7 @@
     <div class="game-modal">
         <div class="game-modal__inner">
             <div class="game-modal__header">
-                Potwierdź wybór
+                Potwierdź wybór - {{ modeGame }}
             </div>
             <div class="game-modal__btn-wrapper">
                 <button class="game-modal__btn game-modal__yes">TAK</button>
@@ -12,9 +12,14 @@
     </div>
 </template>
 
-<script>
-export default {
-}
+<script setup>
+import { computed } from 'vue';
+import { useStore } from 'vuex';
+
+const store = useStore();
+
+// Computed properties
+const modeGame = computed(() => store.getters.modeGame);
 </script>
 
 <style lang="scss">

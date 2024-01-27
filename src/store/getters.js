@@ -28,5 +28,8 @@ export default {
     },
     roundInfo(state) {
         return state.roundInfo;
+    },    
+    modeGame(state) {
+        return state.modeGame;
     }
 }

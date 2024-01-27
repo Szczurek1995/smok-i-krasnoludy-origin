@@ -1,12 +1,8 @@
 <template>
     <div class="toolbox">
         <div class="toolbox-inner">
-            <h2 class="toolbox-header" v-if="stepDragon">
-                Ruch SMOKA
-            </h2>
-            <h2 class="toolbox-header" v-if="stepDwarfs">
-                Ruch KRASNOLUDÓW
-            </h2>
+            <h2 class="toolbox-header" v-if="stepDragon">Ruch SMOKA</h2>
+            <h2 class="toolbox-header" v-if="stepDwarfs">Ruch KRASNOLUDÓW</h2>
 
             <h3 class="toolbox-header">
                 <template v-if="round > 0">
@@ -19,70 +15,53 @@
             </h3>
             <p class="toolbox-desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
 
-            <template v-for="(character, index) in characters" :key="character.name" v-if="round == 0">
+            <template v-for="character in characters" :key="character.name" v-if="round === 0">
                 <div class="character dwarf" :class="character.name, { 'selected': character.selected }"
-                    v-if="character.name != 'dragon' && !character.disabled" @click="setPositionCharacter(character.name)">
+                    v-if="character.name !== 'dragon' && !character.disabled" @click="setPositionCharacter(character.name)">
                     <div>{{ character.name }}</div>
-                    <div><b><span>{{ character.life }}</span>hp</b></div>
                 </div>
             </template>
 
-            <div class="toolbox-carts__wrapper">
+            <div v-for="({ actions, type }) in [{ actions: dwarfsActions, type: 'dwarfs' }, { actions: dragonActions, type: 'dragon' }]"
+                :key="type" class="toolbox-carts__wrapper">
                 <div class="toolbox-carts__header">
-                    Karty dla krasnoludów
+                    Karty dla {{ type === 'dwarfs' ? 'krasnoludów' : 'smoka' }}
                 </div>
 
-                <div class="toolbox-cart" v-for="(action, index) in dwarfsActions" :data-cart-name="action.name"
-                    :key="action.name"
-                    :class="stepDragon && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
-                    @click="selectAction(action.name, 'dwarfs')" v-html="action.descritpion">
-                </div>
-            </div>
-
-            <div class="toolbox-carts__wrapper">
-                <div class="toolbox-carts__header">
-                    Karty dla smoka
-                </div>
-
-                <div class="toolbox-cart" v-for="(action, index) in dragonActions" :data-cart-name="action.name"
-                    :key="action.name"
-                    :class="stepDwarfs && 'disabled', round === 0 && 'disabled', action.selected && 'active'"
-                    @click="selectAction(action.name, 'dragon')" v-html="action.descritpion">
+                <div v-for="action in actions" :key="action.name" class="toolbox-cart" :data-cart-name="action.name"
+                    :class="{ 'disabled': (type === 'dwarfs' ? stepDragon : stepDwarfs) || round === 0, 'active': action.selected }"
+                    @click="selectAction(action.name, type)" v-html="action.descritpion">
                 </div>
             </div>
         </div>
     </div>
-    
+
     <game-modal></game-modal>
 </template>
 
-<script>
-import GameModal from './GameModal.vue'
-import { mapGetters } from "vuex";
+<script setup>
+import GameModal from './GameModal.vue';
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-    computed: {
-        ...mapGetters([
-            'characters',
-            'dwarfsActions',
-            'dragonActions',
-            'roundInfo',
-            'round',
-            'stepDwarfs',
-            'stepDragon',
-            'numberOfMoves'
-        ])
-    },
-    components: {
-        GameModal
-    },
-    methods: {
-        setPositionCharacter(characterName) {
-            this.$store.dispatch('setPositionCharacter', characterName)
-        },
-        selectAction(nameAction, type) {
-            this.$store.dispatch('selectAction', { nameAction, type })
-        }
-    }
-}
+const store = useStore();
+
+// Computed properties
+const characters = computed(() => store.getters.characters);
+const dwarfsActions = computed(() => store.getters.dwarfsActions);
+const dragonActions = computed(() => store.getters.dragonActions);
+const round = computed(() => store.getters.round);
+const roundInfo = computed(() => store.getters.roundInfo);
+const stepDwarfs = computed(() => store.getters.stepDwarfs);
+const stepDragon = computed(() => store.getters.stepDragon);
+const numberOfMoves = computed(() => store.getters.numberOfMoves);
+
+// Methods
+const setPositionCharacter = (characterName) => {
+    store.dispatch('setPositionCharacter', characterName);
+};
+
+const selectAction = (nameAction, type) => {
+    store.dispatch('selectAction', { nameAction, type });
+};
 </script>

@@ -1,29 +1,34 @@
 <template>
-    <div class="field" :data-id="id" :disabled="disabled" @click="actionField(id, character)">
-        <div class="character dragon" v-if="character === 'dragon'">
-            <div>dragon</div>
-            <div><b><span>{{ characterLifeName(character) }}</span>hp</b></div>
-        </div>
-        <div class="character dwarf" :class="character" v-if="character != '' && character != 'dragon'">
-            <div>{{ character }}</div>
-            <div><b><span>{{ characterLifeName(character) }}</span>hp</b></div>
-        </div>
+  <div class="field" :data-id="props.id" @click="handleActionField(props.id, props.character)">
+    <div class="character dragon" v-if="props.character === 'dragon'">
+      <div>dragon</div>
+      <div><b><span>{{ characterLifeName }}</span>hp</b></div>
     </div>
+    <div class="character dwarf" :class="props.character" v-if="props.character && props.character !== 'dragon'">
+      <div>{{ props.character }}</div>
+      <div><b><span>{{ characterLifeName }}</span>hp</b></div>
+    </div>
+  </div>
 </template>
 
-<script>
-import { mapGetters } from "vuex"
+<script setup>
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 
-export default {
-    props: ['id', 'disabled', 'character'],
-    computed: {
-        ...mapGetters(['characterLifeName']),
-    },
-    methods: {
-        actionField(id, characterName) {
-            this.$store.dispatch('actionField', { id: id, characterName: characterName })
-        }
-    }
+const store = useStore();
+
+const props = defineProps({
+    id: Number,
+    disabled: Boolean,
+    character: String,
+})
+
+// Computed properties
+const characterLifeName = computed(() => store.getters.characterLifeName(props.character));
+
+// Methods
+const handleActionField = (id, characterName) => {
+    store.dispatch('actionField', { id: id, characterName: characterName })
 }
 </script>
 
