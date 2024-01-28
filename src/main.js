@@ -35,9 +35,9 @@ const store = createStore({
     actions: actions
 });
 
+export default store;
+
 const app = createApp(App);
 
 app.use(store);
 app.mount('#game');
-
-export default store;

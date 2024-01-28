@@ -41,7 +41,7 @@ body {
   align-items: center;
   width: 100%;
   min-height: 100vh;
-  background-color: #1e1e1e;
+  background-color: #3b3b3b;
 }
 
 .game-wrapper {
@@ -165,7 +165,6 @@ body {
     text-align: center;
     margin: 0;
     text-transform: uppercase;
-    color: white;
     background-color: white;
     padding: 10px;
     border-radius: 10px;

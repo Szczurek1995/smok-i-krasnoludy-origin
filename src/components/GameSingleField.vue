@@ -1,14 +1,14 @@
 <template>
-  <div class="field" :data-id="props.id" @click="handleActionField(props.id, props.character)">
-    <div class="character dragon" v-if="props.character === 'dragon'">
-      <div>dragon</div>
-      <div><b><span>{{ characterLifeName }}</span>hp</b></div>
+    <div class="field" :data-id="props.id" @click="handleActionField(props.id, props.character)">
+        <div class="character dragon" v-if="isDragon">
+            <div>dragon</div>
+            <div><b><span>{{ characterLifeName }}</span>hp</b></div>
+        </div>
+        <div class="character dwarf" :class="props.character" v-if="isDwarf">
+            <div>{{ props.character }}</div>
+            <div><b><span>{{ characterLifeName }}</span>hp</b></div>
+        </div>
     </div>
-    <div class="character dwarf" :class="props.character" v-if="props.character && props.character !== 'dragon'">
-      <div>{{ props.character }}</div>
-      <div><b><span>{{ characterLifeName }}</span>hp</b></div>
-    </div>
-  </div>
 </template>
 
 <script setup>
@@ -25,6 +25,8 @@ const props = defineProps({
 
 // Computed properties
 const characterLifeName = computed(() => store.getters.characterLifeName(props.character));
+const isDwarf = computed(() => props.character.includes('dwarf'));
+const isDragon = computed(() => props.character === 'dragon');
 
 // Methods
 const handleActionField = (id, characterName) => {

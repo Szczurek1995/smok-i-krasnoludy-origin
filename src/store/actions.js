@@ -10,5 +10,8 @@ export default {
     },
     setGameMode(context, payload) {
         context.commit('updateGameMode', payload);
+    },
+    changeStep(context, payload) {
+        context.commit('handleRoundEnd', payload);
     }
 }
