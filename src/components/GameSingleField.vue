@@ -1,10 +1,10 @@
 <template>
     <div class="field" :data-id="props.id" @click="handleActionField(props.id, props.character)">
-        <div class="character dragon" v-if="isDragon">
+        <div class="character dragon" v-if="isDragon && characterLifeName > 0">
             <div>dragon</div>
             <div><b><span>{{ characterLifeName }}</span>hp</b></div>
         </div>
-        <div class="character dwarf" :class="props.character" v-if="isDwarf">
+        <div class="character dwarf" :class="props.character" v-if="isDwarf && characterLifeName > 0">
             <div>{{ props.character }}</div>
             <div><b><span>{{ characterLifeName }}</span>hp</b></div>
         </div>

@@ -69,7 +69,7 @@ export default {
         const objActions = { 'dwarfsActions': state.dwarfsActions, 'dragonActions': state.dragonActions };
         const actionSelected = _selectedAction(objActions, payload.type);
         const searchAction = _searchAction(objActions, payload);
-        const searchCharacter = _searchCharacter(state.arrayCharacters, 'dragon');
+        const searchCharacter = _searchCharacter(state.arrayCharacters, state.stepDwarfs ? 'dragon' : 'dwarf1');
 
         _changeSelected(searchAction, actionSelected);
 
