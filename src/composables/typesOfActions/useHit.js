@@ -2,14 +2,14 @@ import store from '@/main.js';
 import useModal from '@/composables/useModal.js';
 import useDefense from '@/composables/typesOfActions/useDefense.js';
 
-const { _openModal } = useModal();
+const { _openModalConfirm } = useModal();
 const { _defense } = useDefense();
 
 const hitAction = () => {
     const _hit = async (searchCharacter, type) => {
         store.dispatch('setGameMode', 'attack');
 
-        const modalAccepted = await _openModal();
+        const modalAccepted = await _openModalConfirm();
 
         if (modalAccepted) {
             const defenseConfirm = await _defense();

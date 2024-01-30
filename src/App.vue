@@ -28,6 +28,59 @@ body {
   // background-image: url('./assets/bg.jpg') ;
 }
 
+.button {
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+
+  &.accept,
+  &.cancel,
+  &.reload {
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 0 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  &.accept {
+    background-color: green;
+  }
+
+  &.cancel {
+    background-color: #e5202e;
+  }
+
+  &.close {
+    position: absolute;
+    right: 10px;
+    top: 5px;
+    font-weight: bold;
+    font-size: 26px;
+  }
+
+  &.reload {
+    color: #000000;
+    background-color: white;
+    font-size: 20px;
+    box-shadow: 5px 0 0 #bbba00;
+    transition: .3s linear box-shadow;
+
+    &:hover {
+      transition: .3s linear box-shadow;
+      box-shadow: -4px -4px 0 #bbba00;
+    }
+  }
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -157,11 +210,13 @@ body {
     align-items: center;
     justify-content: center;
     flex-flow: wrap;
-    gap: 25px;
+    gap: 15px;
     padding: 20px;
   }
 
   &-header {
+    display: flex;
+    justify-content: center;
     width: 100%;
     text-align: center;
     margin: 0;
@@ -173,9 +228,10 @@ body {
   }
 
   &-desc {
+    width: 100%;
     color: white;
     line-height: 1.5;
-    font-size: 16px;
+    font-size: 15px;
     margin: 0;
   }
 

@@ -1,15 +1,21 @@
 <template>
     <div id="game-modal-action" class="game-modal">
         <div class="game-modal__inner">
-            <button class="game-modal__close">
-                X
+            <button class="button close">
+                &#x2715;
             </button>
             <div class="game-modal__header">
-                Potwierdź wybór - {{ modeGame }}
+                Potwierdź wybór - <u>{{ modeGamePL }}</u>
+            </div>
+            <div class="game-modal__text game-modal__text--small" v-if="modeGame === 'attack'">
+                Czy chcesz wykonać atak?
+            </div>
+            <div class="game-modal__text game-modal__text--small" v-if="modeGame === 'defense'">
+                Czy chcesz obronić się przed atakiem?
             </div>
             <div class="game-modal__btn-wrapper">
-                <button class="game-modal__btn game-modal__yes">TAK</button>
-                <button class="game-modal__btn game-modal__no">NIE</button>
+                <button class="button accept">TAK</button>
+                <button class="button cancel">NIE</button>
             </div>
         </div>
     </div>
@@ -23,6 +29,7 @@ const store = useStore();
 
 // Computed properties
 const modeGame = computed(() => store.getters.modeGame);
+const modeGamePL = computed(() => store.getters.modeGame === 'attack' ? 'Atak' : 'Obrona');
 </script>
 
 <style lang="scss">
@@ -43,37 +50,25 @@ const modeGame = computed(() => store.getters.modeGame);
     }
 
     &__inner {
+        position: relative;
         background-color: #fff;
         width: 450px;
         border-radius: 10px;
-        padding: 30px 15px;
+        padding: 50px 15px 50px 15px;
     }
 
     &__header {
-        font-size: 32px;
+        font-size: 28px;
         font-weight: 600;
         text-transform: uppercase;
         text-align: center;
-        margin-bottom: 30px;
+
+        &+.game-modal__btn-wrapper {
+            margin-top: 30px;
+        }
     }
 
     &__btn {
-        cursor: pointer;
-        background-color: green;
-        border: none;
-        color: white;
-        padding: 15px 32px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        margin: 0 10px;
-        border-radius: 5px;
-
-        &.game-modal__no {
-            background-color: #e5202e;
-        }
-
         &-wrapper {
             text-align: center;
         }
@@ -81,16 +76,12 @@ const modeGame = computed(() => store.getters.modeGame);
 
     &__text {
         text-align: center;
-    }
+        font-size: 24px;
 
-    &__close {
-        cursor: pointer;
-        border: none;
-        background-color: transparent;
-        font-weight: bold;
-        padding: 0;
-        margin: 0;
-        font-size: 20px;
+        &--small {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
     }
 }
 </style>

@@ -1,14 +1,14 @@
 const roundInfo = [
     { round: 0, info: 'Wybierz krasnoluda, a następnie umieść go na planszy.' },
     { round: 1, info: '- Zaczyna SMOK, ma tylko jeden ruch w pierwszej rundzie <br> - KRASNOLUDY mają dwa ruchy' },
-    { round: 2, info: 'Dwa ruchy na przemian' }
+    { round: 2, info: '- Dwa ruchy na przemian' }
 ];
 
 const arrayCharacters = [
     { name: 'dwarf1', group:'dwarfs', life: 100, selected: false, disabled: false },
     { name: 'dwarf2', group:'dwarfs', life: 100, selected: false, disabled: false },
     { name: 'dwarf3', group:'dwarfs', life: 100, selected: false, disabled: false },
-    { name: 'dragon', group:'dragon', life: 100, selected: false, disabled: false }
+    { name: 'dragon', group:'dragon', life: 100, selected: false, disabled: true }
 ];
 
 const arrayFields = [

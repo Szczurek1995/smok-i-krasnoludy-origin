@@ -37,7 +37,7 @@ export default {
             if (actionSelected && searchCharacter) {
                 const isDwarfGroup = searchCharacter.group === 'dwarfs';
                 const isDragonGroup = searchCharacter.group === 'dragon';
-            
+
                 if ((isDwarfGroup && state.stepDragon) || (isDragonGroup && state.stepDwarfs)) {
                     _changeSelected(searchField, fieldSelected);
                     _takeAction(actionSelected.name, searchCharacter);

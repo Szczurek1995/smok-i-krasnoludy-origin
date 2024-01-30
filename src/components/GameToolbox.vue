@@ -14,7 +14,7 @@
                 </template>
             </h3>
             <p class="toolbox-desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
-            <p class="toolbox-desc">
+            <p class="toolbox-desc" v-if="round > 0">
                 - Najpierw wybierz kartę, a później bohatera którego chcesz przemieścić lub zaatakować
             </p>
 
@@ -26,7 +26,7 @@
             </template>
 
             <div v-for="({ actions, type }) in [{ actions: dwarfsActions, type: 'dwarfs' }, { actions: dragonActions, type: 'dragon' }]"
-                :key="type" class="toolbox-carts__wrapper">
+                :key="type" class="toolbox-carts__wrapper" v-if="round > 0">
                 <div class="toolbox-carts__header">
                     Karty dla {{ type === 'dwarfs' ? 'krasnoludów' : 'smoka' }}
                 </div>
@@ -41,12 +41,14 @@
 
     <game-modal></game-modal>
     <game-notification></game-notification>
+    <game-end></game-end>
 </template>
 
 <script setup>
 import GameModal from './GameModal.vue';
+import GameEnd from './GameEnd.vue';
 import GameNotification from './GameModalNotification.vue';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();

@@ -1,14 +1,14 @@
 import store from '@/main.js';
 import useModal from '@/composables/useModal.js';
 
-const { _openModal } = useModal();
+const { _openModalConfirm } = useModal();
 
 const useDefense = () => {
     const _defense = async () => {
         store.dispatch('setGameMode', 'defense');
 
         try {
-            const defenseConfirm = await _openModal();
+            const defenseConfirm = await _openModalConfirm();
             return defenseConfirm;
         } finally {
             store.dispatch('setGameMode', null);

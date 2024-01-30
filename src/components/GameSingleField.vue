@@ -20,7 +20,7 @@ const store = useStore();
 const props = defineProps({
     id: Number,
     disabled: Boolean,
-    character: String,
+    character: String
 })
 
 // Computed properties

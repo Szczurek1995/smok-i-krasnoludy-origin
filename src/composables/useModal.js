@@ -1,22 +1,20 @@
 const useModal = () => {
-    const _openModal = () => {
+    const _openModalConfirm = () => {
         return new Promise((resolve) => {
             const modal = document.querySelector('#game-modal-action');
-            const close = document.querySelector('.game-modal__close');
-            const accept = modal.querySelector('.game-modal__yes');
-            const discard = modal.querySelector('.game-modal__no');
+            const close = modal.querySelector('.close');
+            const accept = modal.querySelector('.accept');
+            const discard = modal.querySelector('.cancel');
 
             modal.classList.add('active');
 
-            const handleAccept = () => {
+            const handleAction = (actionResult) => {
                 modal.classList.remove('active');
-                resolve(true);
+                resolve(actionResult);
             };
 
-            const handleDiscard = () => {
-                modal.classList.remove('active');
-                resolve(false);
-            };
+            const handleAccept = () => handleAction(true);
+            const handleDiscard = () => handleAction(false);
 
             accept.addEventListener('click', handleAccept);
             discard.addEventListener('click', handleDiscard);
@@ -34,7 +32,7 @@ const useModal = () => {
 
     const _openModalNotification = () => {
         const modal = document.querySelector('#game-modal-notification');
-        const close = document.querySelector('.game-modal__close');
+        const close = modal.querySelector('.close');
 
         const handleClose = () => {
             modal.classList.remove('active');
@@ -45,12 +43,10 @@ const useModal = () => {
 
         close.addEventListener('click', handleClose);
 
-        setTimeout(() => {
-            handleClose();
-        }, 1500);
+        setTimeout(handleClose, 1500);
     };
     return {
-        _openModal,
+        _openModalConfirm,
         _openModalNotification
     };
 };
