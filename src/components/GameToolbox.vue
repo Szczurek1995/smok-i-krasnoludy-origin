@@ -14,6 +14,9 @@
                 </template>
             </h3>
             <p class="toolbox-desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
+            <p class="toolbox-desc">
+                - Najpierw wybierz kartę, a później bohatera którego chcesz przemieścić lub zaatakować
+            </p>
 
             <template v-for="character in characters" :key="character.name" v-if="round === 0">
                 <div class="character dwarf" :class="character.name, { 'selected': character.selected }"
@@ -37,10 +40,12 @@
     </div>
 
     <game-modal></game-modal>
+    <game-notification></game-notification>
 </template>
 
 <script setup>
 import GameModal from './GameModal.vue';
+import GameNotification from './GameModalNotification.vue';
 import { computed } from 'vue';
 import { useStore } from 'vuex';
 

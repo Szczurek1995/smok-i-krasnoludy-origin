@@ -5,10 +5,10 @@ const roundInfo = [
 ];
 
 const arrayCharacters = [
-    { name: 'dwarf1', life: 100, selected: false, disabled: false },
-    { name: 'dwarf2', life: 100, selected: false, disabled: false },
-    { name: 'dwarf3', life: 100, selected: false, disabled: false },
-    { name: 'dragon', life: 100, selected: false, disabled: false }
+    { name: 'dwarf1', group:'dwarfs', life: 100, selected: false, disabled: false },
+    { name: 'dwarf2', group:'dwarfs', life: 100, selected: false, disabled: false },
+    { name: 'dwarf3', group:'dwarfs', life: 100, selected: false, disabled: false },
+    { name: 'dragon', group:'dragon', life: 100, selected: false, disabled: false }
 ];
 
 const arrayFields = [
@@ -37,18 +37,18 @@ const arrayFields = [
 ];
 
 const arrayDwarfsActions = [
-    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false },
-    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false },
-    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false },
-    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false }
+    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarfs' },
+    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarfs' },
+    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarfs' },
+    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarfs' }
 ]
 
 const arrayDragonActions = [
-    { name: 'custom-move', descritpion: 'Leć w dowolne miejsce', selected: false },
-    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false },
-    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false },
-    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false },
-    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false }
+    { name: 'custom-move', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
+    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
+    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
+    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
+    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
 ]
 
 export { roundInfo, arrayCharacters, arrayFields, arrayDwarfsActions, arrayDragonActions };

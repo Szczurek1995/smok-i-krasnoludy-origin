@@ -1,12 +1,14 @@
+import store from '@/main.js';
+
 const useFields = () => {
-    const _searchField = (state, payload) => {
-        return state.find(field => field.id == payload);
+    const _searchField = (id) => {
+        return store.state.arrayFields.find(field => field.id == id);
     }
 
-    const _selectedField = (state) => {
-        return state.find(field => field.selected === true);
+    const _selectedField = () => {
+        return store.state.arrayFields.find(field => field.selected);
     }
-    
+
     return {
         _searchField,
         _selectedField

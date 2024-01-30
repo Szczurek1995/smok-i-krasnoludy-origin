@@ -1,4 +1,5 @@
 import hitAction from '@/composables/typesOfActions/useHit.js';
+import store from '@/main.js';
 
 const { _hit } = hitAction();
 
@@ -8,31 +9,19 @@ const ActionTypes = {
 };
 
 const useCards = () => {
-    const _selectedAction = (state, type) => {
-        const dwarfs = state.dwarfsActions.find(action => action.selected === true);
-        const dragon = state.dragonActions.find(action => action.selected === true);
+    const _selectedAction = () => {
+        const dwarfs = store.state.dwarfsActions.find(action => action.selected);
+        const dragon = store.state.dragonActions.find(action => action.selected);
 
-        if (type === 'dwarfs') {
-            return dwarfs;
-        } else if (type === 'dragon') {
-            return dragon;
-        } else {
-            if (dwarfs || dragon) return true;
-        }
+        return dwarfs || dragon;
     }
 
-    const _searchAction = (state, payload) => {
-        if (payload.type === 'dwarfs' || payload.type === 'dragon') {
-            return state[payload.type + 'Actions'].find(action => action.name === payload.nameAction);
-        } else if (payload === 'dwarfs' || payload === 'dragon') {
-            return state[payload + 'Actions'].find(action => action.selected === true);
-        }
-    
-        return null;
+    const _searchAction = (payload) => {
+        return store.state[payload.type + 'Actions'].find(action => action.name === payload.nameAction);
     };
 
     const _changeSelected = (search, selectedEl) => {
-        if (search.selected) {
+        if (search && search.selected) {
             search.selected = false;
         } else {
             if (selectedEl) {
@@ -43,59 +32,29 @@ const useCards = () => {
         }
     }
 
-    const _takeAction = async (state, payload, searchCharacter) => {
-        if (payload.type === 'dwarfs') {
-            // Handle dwarfs action
-            switch (payload.nameAction) {
-                case 'single-move':
-                    console.log('sm');
-                    state.numberOfMoves += 1;
-                    break;
-                case 'double-move':
-                    console.log('dm');
-                    state.numberOfMoves += 1;
-                    break;
-                case 'single-hit':
-                    console.log('sh');
-                    _hit(searchCharacter, ActionTypes.SINGLE);
-                    break;
-                case 'double-hit':
-                    console.log('dh');
-                    _hit(searchCharacter, ActionTypes.DOUBLE);
-                    break;
-                default:
-                    console.log('dwarfs default - selectAction')
-                    break;
-            }
-        }
-
-        if (payload.type === 'dragon') {
-            // Handle dragon action
-            switch (payload.nameAction) {
-                case 'custom-move':
-                    console.log('cm');
-                    state.numberOfMoves += 1;
-                    break;
-                case 'single-move':
-                    console.log('sm');
-                    state.numberOfMoves += 1;
-                    break;
-                case 'double-move':
-                    console.log('dm');
-                    state.numberOfMoves += 1;
-                    break;
-                case 'single-hit':
-                    console.log('sh');
-                    _hit(searchCharacter, ActionTypes.SINGLE);
-                    break;
-                case 'double-hit':
-                    console.log('dh');
-                    _hit(searchCharacter, ActionTypes.DOUBLE);
-                    break;
-                default:
-                    console.log('dragon default - selectAction')
-                    break;
-            }
+    const _takeAction = async (actionName, selectedCharacter) => {
+        switch (actionName) {
+            case 'custom-move':
+                console.log('cm');
+                numberOfMoves += 1;
+                break;
+            case 'single-move':
+                console.log('sm');
+                numberOfMoves += 1;
+                break;
+            case 'double-move':
+                console.log('dm');
+                numberOfMoves += 1;
+                break;
+            case 'single-hit':
+                _hit(selectedCharacter, ActionTypes.SINGLE);
+                break;
+            case 'double-hit':
+                _hit(selectedCharacter, ActionTypes.DOUBLE);
+                break;
+            default:
+                console.log('default - selectAction')
+                break;
         }
     }
 

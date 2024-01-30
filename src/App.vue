@@ -138,6 +138,7 @@ body {
     pointer-events: none;
     transform: rotate(90deg);
     flex-flow: wrap column;
+    cursor: pointer;
 
     // &:has(input:checked) {
     //   border: 38px solid #afafaf;

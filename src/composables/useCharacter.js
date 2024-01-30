@@ -1,10 +1,12 @@
-const useCharacter = () => {    
-    const _searchCharacter = (state, payload) => {
-        return state.find(character => character.name == payload);
+import store from '@/main.js';
+
+const useCharacter = () => {
+    const _searchCharacter = (nameCharacter) => {
+        return store.state.arrayCharacters.find(character => character.name === nameCharacter);
     }
 
-    const _characterSelected = (state) => {
-        return state.find(character => character.selected === true);
+    const _characterSelected = () => {
+        return store.state.arrayCharacters.find(character => character.selected);
     }
 
     return {

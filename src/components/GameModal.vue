@@ -1,6 +1,9 @@
 <template>
-    <div class="game-modal">
+    <div id="game-modal-action" class="game-modal">
         <div class="game-modal__inner">
+            <button class="game-modal__close">
+                X
+            </button>
             <div class="game-modal__header">
                 Potwierdź wybór - {{ modeGame }}
             </div>
@@ -74,6 +77,20 @@ const modeGame = computed(() => store.getters.modeGame);
         &-wrapper {
             text-align: center;
         }
+    }
+
+    &__text {
+        text-align: center;
+    }
+
+    &__close {
+        cursor: pointer;
+        border: none;
+        background-color: transparent;
+        font-weight: bold;
+        padding: 0;
+        margin: 0;
+        font-size: 20px;
     }
 }
 </style>

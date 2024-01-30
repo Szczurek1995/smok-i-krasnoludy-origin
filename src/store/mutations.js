@@ -1,18 +1,19 @@
 import useCharacter from '@/composables/useCharacter.js';
 import useFields from '@/composables/useFields.js';
 import useCards from '@/composables/useCards.js';
+import useModal from '@/composables/useModal';
 
 const { _searchCharacter, _characterSelected } = useCharacter();
 const { _searchField, _selectedField } = useFields();
 const { _selectedAction, _searchAction, _changeSelected, _takeAction } = useCards();
+const { _openModalNotification } = useModal();
 
 export default {
     actionField(state, payload) {
-        const objActions = { 'dwarfsActions': state.dwarfsActions, 'dragonActions': state.dragonActions };
-        const characterSelected = _characterSelected(state.arrayCharacters);
-        const searchField = _searchField(state.arrayFields, payload.id);
-        const fieldSelected = _selectedField(state.arrayFields);
-        const actionSelected = _selectedAction(objActions);
+        const characterSelected = _characterSelected();
+        const searchField = _searchField(payload.id);
+        const fieldSelected = _selectedField();
+        const actionSelected = _selectedAction();
 
         if (state.round === 0) {
             if (characterSelected && !searchField.character) {
@@ -31,64 +32,42 @@ export default {
                 }
             }
         } else {
-            // // Disable active fields
-            // state.arrayFields.forEach((field) => {
-            //     if (!field.disabled) field.disabled = true;
-            // });
+            const searchCharacter = _searchCharacter(searchField.character);
 
-            // // Enable available fields
-            // searchField.accessField.forEach((idField) => {
-            //     const fieldTest = state.arrayFields.find((field) => field.id == idField);
-            //     fieldTest.disabled = false;
-            // });
-
-            // // Enable selected field
-            // searchField.disabled = false;
-
-            // if (actionSelected) {
-            //     console.log('actionField searchField');
-            _changeSelected(searchField, fieldSelected);
-
-            if (searchField.character === 'dragon' && state.stepDragon) {
-                console.log('dragon');
+            if (actionSelected && searchCharacter) {
+                const isDwarfGroup = searchCharacter.group === 'dwarfs';
+                const isDragonGroup = searchCharacter.group === 'dragon';
+            
+                if ((isDwarfGroup && state.stepDragon) || (isDragonGroup && state.stepDwarfs)) {
+                    _changeSelected(searchField, fieldSelected);
+                    _takeAction(actionSelected.name, searchCharacter);
+                }
+            } else {
+                if (!actionSelected) _openModalNotification();
             }
-
-            if (searchField.character.includes('dwarf') && state.stepDwarfs) {
-                console.log('dwarf');
-            }
-            // }
         }
     },
     setPositionCharacter(state, payload) {
-        const characterSelected = _characterSelected(state.arrayCharacters);
-        const searchCharacter = _searchCharacter(state.arrayCharacters, payload);
+        const searchCharacter = _searchCharacter(payload);
+        const characterSelected = _characterSelected();
 
         _changeSelected(searchCharacter, characterSelected);
     },
     selectAction(state, payload) {
-        const objActions = { 'dwarfsActions': state.dwarfsActions, 'dragonActions': state.dragonActions };
-        const actionSelected = _selectedAction(objActions, payload.type);
-        const searchAction = _searchAction(objActions, payload);
-        const searchCharacter = _searchCharacter(state.arrayCharacters, state.stepDwarfs ? 'dragon' : 'dwarf1');
+        const searchAction = _searchAction(payload);
+        const actionSelected = _selectedAction();
 
         _changeSelected(searchAction, actionSelected);
 
-        if (state.activeAction === payload.nameAction) {
-            state.activeAction = null;
-        } else {
-            state.activeAction = payload.nameAction;
-
-            _takeAction(state, payload, searchCharacter);
-        }
+        state.activeAction = (state.activeAction === payload.nameAction) ? null : payload.nameAction;
     },
     updateGameMode(state, payload) {
         state.modeGame = payload;
     },
     handleRoundEnd(state) {
-        const objActions = { 'dwarfsActions': state.dwarfsActions, 'dragonActions': state.dragonActions };
-        const searchAction = _searchAction(objActions, state.stepDragon ? 'dragon' : 'dwarfs');
+        const actionSelected = _selectedAction();
 
-        searchAction.selected = false;
+        if (actionSelected) actionSelected.selected = false;
         state.activeAction = null
 
         if (state.numberOfMoves >= 3 && state.stepDwarfs) {
