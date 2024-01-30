@@ -11,8 +11,8 @@ export default {
     dragonActions(state) {
         return state.dragonActions;
     },
-    dwarfsActions(state) {
-        return state.dwarfsActions;
+    dwarvesActions(state) {
+        return state.dwarvesActions;
     },
     round(state) {
         return state.round;
@@ -20,8 +20,8 @@ export default {
     numberOfMoves(state) {
         return state.numberOfMoves;
     },
-    stepDwarfs(state) {
-        return state.stepDwarfs;
+    stepDwarves(state) {
+        return state.stepDwarves;
     },
     stepDragon(state) {
         return state.stepDragon;

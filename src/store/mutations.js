@@ -35,10 +35,10 @@ export default {
             const searchCharacter = _searchCharacter(searchField.character);
 
             if (actionSelected && searchCharacter) {
-                const isDwarfGroup = searchCharacter.group === 'dwarfs';
+                const isDwarfGroup = searchCharacter.group === 'dwarves';
                 const isDragonGroup = searchCharacter.group === 'dragon';
 
-                if ((isDwarfGroup && state.stepDragon) || (isDragonGroup && state.stepDwarfs)) {
+                if ((isDwarfGroup && state.stepDragon) || (isDragonGroup && state.stepDwarves)) {
                     _changeSelected(searchField, fieldSelected);
                     _takeAction(actionSelected.name, searchCharacter);
                 }
@@ -70,13 +70,13 @@ export default {
         if (actionSelected) actionSelected.selected = false;
         state.activeAction = null
 
-        if (state.numberOfMoves >= 3 && state.stepDwarfs) {
+        if (state.numberOfMoves >= 3 && state.stepDwarves) {
             state.round += 1;
         }
 
         if ((state.numberOfMoves === 2 && state.stepDragon && state.round === 1) || state.numberOfMoves === 3) {
             state.stepDragon = !state.stepDragon;
-            state.stepDwarfs = !state.stepDwarfs;
+            state.stepDwarves = !state.stepDwarves;
             state.numberOfMoves = 1;
         }
     }

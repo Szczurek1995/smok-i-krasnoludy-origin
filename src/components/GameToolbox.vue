@@ -2,7 +2,7 @@
     <div class="toolbox">
         <div class="toolbox-inner">
             <h2 class="toolbox-header" v-if="stepDragon">Ruch SMOKA</h2>
-            <h2 class="toolbox-header" v-if="stepDwarfs">Ruch KRASNOLUDÓW</h2>
+            <h2 class="toolbox-header" v-if="stepDwarves">Ruch KRASNOLUDÓW</h2>
 
             <h3 class="toolbox-header">
                 <template v-if="round > 0">
@@ -25,14 +25,14 @@
                 </div>
             </template>
 
-            <div v-for="({ actions, type }) in [{ actions: dwarfsActions, type: 'dwarfs' }, { actions: dragonActions, type: 'dragon' }]"
+            <div v-for="({ actions, type }) in [{ actions: dwarvesActions, type: 'dwarves' }, { actions: dragonActions, type: 'dragon' }]"
                 :key="type" class="toolbox-carts__wrapper" v-if="round > 0">
                 <div class="toolbox-carts__header">
-                    Karty dla {{ type === 'dwarfs' ? 'krasnoludów' : 'smoka' }}
+                    Karty dla {{ type === 'dwarves' ? 'krasnoludów' : 'smoka' }}
                 </div>
 
                 <div v-for="action in actions" :key="action.name" class="toolbox-cart" :data-cart-name="action.name"
-                    :class="{ 'disabled': (type === 'dwarfs' ? stepDragon : stepDwarfs) || round === 0, 'active': action.selected }"
+                    :class="{ 'disabled': (type === 'dwarves' ? stepDragon : stepDwarves) || round === 0, 'active': action.selected }"
                     @click="selectAction(action.name, type)" v-html="action.descritpion">
                 </div>
             </div>
@@ -55,11 +55,11 @@ const store = useStore();
 
 // Computed properties
 const characters = computed(() => store.getters.characters);
-const dwarfsActions = computed(() => store.getters.dwarfsActions);
+const dwarvesActions = computed(() => store.getters.dwarvesActions);
 const dragonActions = computed(() => store.getters.dragonActions);
 const round = computed(() => store.getters.round);
 const roundInfo = computed(() => store.getters.roundInfo);
-const stepDwarfs = computed(() => store.getters.stepDwarfs);
+const stepDwarves = computed(() => store.getters.stepDwarves);
 const stepDragon = computed(() => store.getters.stepDragon);
 const numberOfMoves = computed(() => store.getters.numberOfMoves);
 

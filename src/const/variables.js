@@ -1,3 +1,6 @@
+// 38 kart smoka
+// 38 kart krasnoludów
+
 const roundInfo = [
     { round: 0, info: 'Wybierz krasnoluda, a następnie umieść go na planszy.' },
     { round: 1, info: '- Zaczyna SMOK, ma tylko jeden ruch w pierwszej rundzie <br> - KRASNOLUDY mają dwa ruchy' },
@@ -5,9 +8,9 @@ const roundInfo = [
 ];
 
 const arrayCharacters = [
-    { name: 'dwarf1', group:'dwarfs', life: 100, selected: false, disabled: false },
-    { name: 'dwarf2', group:'dwarfs', life: 100, selected: false, disabled: false },
-    { name: 'dwarf3', group:'dwarfs', life: 100, selected: false, disabled: false },
+    { name: 'dwarf1', group:'dwarves', life: 100, selected: false, disabled: false },
+    { name: 'dwarf2', group:'dwarves', life: 100, selected: false, disabled: false },
+    { name: 'dwarf3', group:'dwarves', life: 100, selected: false, disabled: false },
     { name: 'dragon', group:'dragon', life: 100, selected: false, disabled: true }
 ];
 
@@ -36,11 +39,11 @@ const arrayFields = [
     { id: 19, character: '', selected: false, disabled: false, accessField: [15, 16, 18] }
 ];
 
-const arrayDwarfsActions = [
-    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarfs' },
-    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarfs' },
-    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarfs' },
-    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarfs' }
+const arrayDwarvesActions = [
+    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
+    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
+    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
+    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
 ]
 
 const arrayDragonActions = [
@@ -51,4 +54,4 @@ const arrayDragonActions = [
     { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
 ]
 
-export { roundInfo, arrayCharacters, arrayFields, arrayDwarfsActions, arrayDragonActions };
+export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions };

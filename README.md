@@ -1,4 +1,4 @@
-# dragon-dwarfs-game
+# dragon-dwarves-game
 
 ## Project setup
 ```

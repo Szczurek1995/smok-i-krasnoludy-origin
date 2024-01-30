@@ -10,10 +10,10 @@ const ActionTypes = {
 
 const useCards = () => {
     const _selectedAction = () => {
-        const dwarfs = store.state.dwarfsActions.find(action => action.selected);
+        const dwarves = store.state.dwarvesActions.find(action => action.selected);
         const dragon = store.state.dragonActions.find(action => action.selected);
 
-        return dwarfs || dragon;
+        return dwarves || dragon;
     }
 
     const _searchAction = (payload) => {
