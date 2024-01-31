@@ -10,36 +10,36 @@ import { computed, watch, ref } from 'vue';
 import { useStore } from 'vuex';
 
 const end = ref(false);
+const dwarvesKilled = ref(0);
 const store = useStore();
 
 const characters = computed(() => store.getters.characters);
 
-watch(() => characters.value, (newCharacters) => {
-    for (let i = 0; i < newCharacters.length; i++) {
-        if (newCharacters[i].life <= 0) {
+watch(characters, (newCharacters) => {
+  dwarvesKilled.value = 0;
 
-            //TODO 
-            //Sprawdzić czy zostały ubite wszystkie krasnoludy:
-            //Tak - koniec gry; Nie - graj dalej
-            //Zabity smok = koniec gry
-
-            end.value = true;
-        }
+  for (const character of newCharacters) {
+    if (character.life <= 0) {
+      if (character.name === 'dragon' || (character.group === 'dwarves' && ++dwarvesKilled.value === 3)) {
+        end.value = true;
+        break;
+      }
     }
+  }
 }, { deep: true });
 
 const reload = () => {
     location.reload();
 }
-
 </script>
+
 <style lang="scss">
 .game-end {
     &__wrapper {
         display: none;
         align-items: center;
         justify-content: center;
-        background-color: rgb(0 0 0 / 75%);
+        background-color: rgb(0 0 0 / 95%);
         position: fixed;
         top: 0;
         left: 0;
