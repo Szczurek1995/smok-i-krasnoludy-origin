@@ -25,7 +25,6 @@ body {
     margin: 0;
     font-weight: 400;
     font-size: 14px;
-    // background-image: url('./assets/bg.jpg') ;
 }
 
 .button {
@@ -151,6 +150,7 @@ body {
 
         .character {
             opacity: 0.1;
+            animation: none;
         }
     }
 
@@ -201,8 +201,8 @@ body {
     width: 350px;
     background-color: black;
     box-shadow: 0px -5px 10px rgb(0 0 0 / 75%);
-    ;
     border-radius: 0 0 0 10px;
+    animation: 1s ease-in showToolbox;
 
     &__inner {
         display: flex;
@@ -237,18 +237,21 @@ body {
 
 .cards {
     position: fixed;
-    bottom: 0;
     left: 0;
+    bottom: 0;
     display: flex;
     justify-content: center;
     width: 100%;
 
     &__wrapper {
+        position: relative;
         display: flex;
         justify-content: center;
+        align-items: flex-end;
         flex-flow: wrap;
         gap: 15px;
         transition: .3s linear;
+        animation: 1s ease-in showCards;
 
         &.disabled {
             opacity: 0.1;
@@ -286,10 +289,15 @@ body {
         transition: .3s linear;
         box-shadow: none;
 
+        &:hover {
+            transition: .3s linear;
+            box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
+        }
+
         &.active {
             bottom: 12px;
             border-radius: 10px;
-            background-color: green;
+            background-color: black;
             color: white;
             box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
             transition: .3s linear;
@@ -303,6 +311,8 @@ body {
         justify-content: center;
         width: 100%;
         gap: 10px;
+        position: relative;
+        animation: 1s ease-in showCards;
 
         .dwarf {
             position: relative;
@@ -367,14 +377,33 @@ body {
     color: white;
 }
 
-
-@keyframes showField {
+@keyframes showCards {
     0% {
-        opacity: 1;
+        bottom: -185px;
     }
 
     100% {
+        bottom: 0;
+    }
+}
+
+@keyframes showField {
+    0% {
         opacity: 0.5;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes showToolbox {
+    0% {
+        right: -350px;
+    }
+
+    100% {
+        right: 0;
     }
 }
 </style>

@@ -70,7 +70,6 @@ const useCards = () => {
                         break;
                 }
             } else if (!characterInField && selectedField && selectedAction.group !== 'attack') {
-
                 _move(searchField, selectedAction.type);
             }
         } else {
