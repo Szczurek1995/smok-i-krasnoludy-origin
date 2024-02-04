@@ -6,7 +6,7 @@ import useModal from './useModal';
 
 const { _hit } = hitAction();
 const { _move, _enablingDisabledFields } = useMove();
-const { _selectedField } = useFields();
+const { _selectedField, _availableFieldsToAction } = useFields();
 const { _openModalNotification } = useModal();
 
 const useCards = () => {
@@ -33,33 +33,6 @@ const useCards = () => {
         }
     }
 
-    const _availableFieldsToAction = (type) => {
-        const selectedField = _selectedField();
-
-        if (!selectedField) {
-            // No selected field, enabling disabled fields
-            _enablingDisabledFields();
-            return;
-        }
-
-        if (type === 'custom') {
-            return;
-        }
-
-        // Disabling active fields
-        store.state.arrayFields.forEach((field) => {
-            if (!field.disabled) field.disabled = true;
-        });
-
-        // Enabling available fields
-        selectedField.accessField.forEach((idField) => {
-            const field = store.state.arrayFields.find(field => field.id == idField && !field.character);
-            if (field) field.disabled = false;
-        });
-
-        selectedField.disabled = false;
-    };
-
     const _takeAction = async (searchField, characterInField) => {
         const selectedAction = _selectedAction();
         const selectedField = _selectedField();
@@ -70,18 +43,25 @@ const useCards = () => {
                 const isDragonGroup = characterInField.group === 'dragon';
                 const isStepDragon = store.state.stepDragon;
                 const isStepDwarves = store.state.stepDwarves;
-                const isValidAttack = (isDwarfGroup && isStepDragon) || (isDragonGroup && isStepDwarves);
-                const isValidMove = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
+                const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
                 switch (selectedAction.group) {
                     case 'move':
-                        if (isValidMove) {
+                        if (isValid) {
                             _changeSelected(searchField, selectedField);
                             _availableFieldsToAction(selectedAction.type);
                         }
                         break;
                     case 'attack':
-                        if (isValidAttack) {
+                        if (isValid) {
+                            _changeSelected(searchField, selectedField);
+
+                            if (selectedAction.type === 'single') {
+                                _availableFieldsToAction(selectedAction.type);
+                            } else {
+                                _availableFieldsToAction(selectedAction.group);
+                            }
+                        } else if (selectedField) {
                             _hit(characterInField, selectedAction.type);
                         }
                         break;
@@ -89,7 +69,8 @@ const useCards = () => {
                         console.log('default - selectAction')
                         break;
                 }
-            } else if (!characterInField && selectedField) {
+            } else if (!characterInField && selectedField && selectedAction.group !== 'attack') {
+
                 _move(searchField, selectedAction.type);
             }
         } else {

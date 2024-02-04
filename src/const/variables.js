@@ -15,28 +15,25 @@ const arrayCharacters = [
 ];
 
 const arrayFields = [
-    // { id: 1, character: 'dwarf1', selected: false, disabled: false, accessField: [2, 4, 5] },
-    { id: 1, character: '', selected: false, disabled: false, accessField: [2, 4, 5] },
-    // { id: 2, character: 'dwarf2', selected: false, disabled: false, accessField: [1, 3, 5, 6] },
-    { id: 2, character: '', selected: false, disabled: false, accessField: [1, 3, 5, 6] },
-    // { id: 3, character: 'dwarf3', selected: false, disabled: false, accessField: [2, 6, 7] },
-    { id: 3, character: '', selected: false, disabled: false, accessField: [2, 6, 7] },
-    { id: 4, character: '', selected: false, disabled: false, accessField: [1, 5, 8, 9] },
-    { id: 5, character: '', selected: false, disabled: true, accessField: [1, 2, 4, 6, 9, 10] },
-    { id: 6, character: '', selected: false, disabled: true, accessField: [2, 3, 5, 7, 10, 11] },
-    { id: 7, character: '', selected: false, disabled: false, accessField: [3, 6, 11, 12] },
-    { id: 8, character: '', selected: false, disabled: false, accessField: [4, 9, 13] },
-    { id: 9, character: '', selected: false, disabled: true, accessField: [4, 5, 8, 10, 13, 14] },
-    { id: 10, character: 'dragon', selected: false, disabled: true, accessField: [5, 6, 9, 11, 14, 15] },
-    { id: 11, character: '', selected: false, disabled: true, accessField: [6, 7, 10, 12, 15, 16] },
-    { id: 12, character: '', selected: false, disabled: false, accessField: [7, 11, 16] },
-    { id: 13, character: '', selected: false, disabled: false, accessField: [8, 9, 14, 17] },
-    { id: 14, character: '', selected: false, disabled: true, accessField: [9, 10, 13, 15, 17, 18] },
-    { id: 15, character: '', selected: false, disabled: true, accessField: [10, 11, 14, 16, 18, 19] },
-    { id: 16, character: '', selected: false, disabled: false, accessField: [11, 12, 15, 19] },
-    { id: 17, character: '', selected: false, disabled: false, accessField: [13, 14, 18] },
-    { id: 18, character: '', selected: false, disabled: false, accessField: [14, 15, 17, 19] },
-    { id: 19, character: '', selected: false, disabled: false, accessField: [15, 16, 18] }
+    { id: 1, character: '', selected: false, disabled: false, accessFields: [2, 4, 5], attackFields: [2, 3, 4, 8, 5, 10, 15, 19] },
+    { id: 2, character: '', selected: false, disabled: false, accessFields: [1, 3, 5, 6], attackFields: [1, 3, 5, 9, 13, 6, 11, 16] },
+    { id: 3, character: '', selected: false, disabled: false, accessFields: [2, 6, 7], attackFields: [1, 2, 6, 10, 14, 17, 7, 12] },
+    { id: 4, character: '', selected: false, disabled: false, accessFields: [1, 5, 8, 9], attackFields: [1, 8, 5, 6, 7, 9, 14, 18] },
+    { id: 5, character: '', selected: false, disabled: true, accessFields: [1, 2, 4, 6, 9, 10], attackFields: [1, 2, 4, 6, 7, 10, 15, 19, 9, 13] },
+    { id: 6, character: '', selected: false, disabled: true, accessFields: [2, 3, 5, 7, 10, 11], attackFields: [2, 3, 4, 5, 7, 10, 14, 17, 11, 16] },
+    { id: 7, character: '', selected: false, disabled: false, accessFields: [3, 6, 11, 12], attackFields: [3, 12, 4, 5, 6, 11, 15, 18] },
+    { id: 8, character: '', selected: false, disabled: false, accessFields: [4, 9, 13], attackFields: [1, 4, 13, 17, 9, 10, 11, 12] },
+    { id: 9, character: '', selected: false, disabled: true, accessFields: [4, 5, 8, 10, 13, 14], attackFields: [8, 4, 13, 10, 11, 12, 14, 18] },
+    { id: 10, character: 'dragon', selected: false, disabled: true, accessFields: [5, 6, 9, 11, 14, 15], attackFields: [8, 9, 11, 12, 1, 5, 19, 15, 3, 6, 14, 17] },
+    { id: 11, character: '', selected: false, disabled: true, accessFields: [6, 7, 10, 12, 15, 16], attackFields: [8, 9, 10, 14, 8, 13, 18, 19] },
+    { id: 12, character: '', selected: false, disabled: false, accessFields: [7, 11, 16], attackFields: [8, 9, 10, 11, 3, 7, 16, 19] },
+    { id: 13, character: '', selected: false, disabled: false, accessFields: [8, 9, 14, 17], attackFields: [8, 17, 14, 15, 16, 9, 5, 2] },
+    { id: 14, character: '', selected: false, disabled: true, accessFields: [9, 10, 13, 15, 17, 18], attackFields: [4, 9, 18, 13, 15, 16, 3, 6, 10, 17] },
+    { id: 15, character: '', selected: false, disabled: true, accessFields: [10, 11, 14, 16, 18, 19], attackFields: [13, 14, 16, 7, 11, 18, 1, 5, 10, 19] },
+    { id: 16, character: '', selected: false, disabled: false, accessFields: [11, 12, 15, 19], attackFields: [12, 19, 2, 6, 11] },
+    { id: 17, character: '', selected: false, disabled: false, accessFields: [13, 14, 18], attackFields: [3, 6, 10, 14, 8, 13, 19, 19] },
+    { id: 18, character: '', selected: false, disabled: false, accessFields: [14, 15, 17, 19], attackFields: [17, 19, 4, 9, 14, 7, 11, 15] },
+    { id: 19, character: '', selected: false, disabled: false, accessFields: [15, 16, 18], attackFields: [12, 16, 17, 18, 1, 5, 10, 15] }
 ];
 
 const arrayDwarvesActions = [

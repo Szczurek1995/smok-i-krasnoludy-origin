@@ -5,7 +5,7 @@ import useFields from '@/composables/useFields';
 
 const { _openModalConfirm } = useModal();
 const { _defense } = useDefense();
-const { _selectedField } = useFields();
+const { _selectedField, _enablingDisabledFields } = useFields();
 
 const hitAction = () => {
     const _hit = async (searchCharacter, type) => {
@@ -23,9 +23,10 @@ const hitAction = () => {
                 } else {
                     searchCharacter.life -= 20;
                 }
-
-                if (selectedField) selectedField.selected = false;
             }
+            
+            if (selectedField) selectedField.selected = false;
+            _enablingDisabledFields();
         }
     };
 

@@ -4,9 +4,8 @@ import useCards from '@/composables/useCards.js';
 import useMove from '@/composables/typesOfActions/useMove';
 
 const { _searchCharacter, _selectedCharacter } = useCharacter();
-const { _searchField, _selectedField } = useFields();
+const { _searchField, _enablingDisabledFields } = useFields();
 const { _selectedAction, _searchAction, _changeSelected, _takeAction } = useCards();
-const { _enablingDisabledFields } = useMove();
 
 export default {
     actionField(state, payload) {
@@ -46,11 +45,6 @@ export default {
         const actionSelected = _selectedAction();
 
         _enablingDisabledFields();
-
-        state.arrayFields.forEach((field) => {
-            field.disabled = false;
-            field.selected = false;
-        })
 
         _changeSelected(searchAction, actionSelected);
 
