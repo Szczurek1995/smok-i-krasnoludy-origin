@@ -16,9 +16,7 @@ const store = createStore({
             numberOfMoves: 1,
             setCharacterCount: 0,
             round: 0,
-            // stepDragon: false,
             // stepDwarves: true,
-            // numberOfMoves: 1,
             // setCharacterCount: 3,
             // round: 1,
             roundInfo: roundInfo,
@@ -27,7 +25,8 @@ const store = createStore({
             dwarvesActions: arrayDwarvesActions,
             dragonActions: arrayDragonActions,
             activeAction: null,
-            modeGame: null
+            modeGame: null,
+            doubleMove: 1
         }
     },
     getters: getters,

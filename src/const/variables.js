@@ -2,16 +2,16 @@
 // 38 kart krasnoludów
 
 const roundInfo = [
-    { round: 0, info: 'Wybierz krasnoluda, a następnie umieść go na planszy.' },
+    { round: 0, info: 'Wybierz krasnoluda, a następnie umieść na jasnych polach planszy.' },
     { round: 1, info: '- Zaczyna SMOK, ma tylko jeden ruch w pierwszej rundzie <br> - KRASNOLUDY mają dwa ruchy' },
     { round: 2, info: '- Dwa ruchy na przemian' }
 ];
 
 const arrayCharacters = [
-    { name: 'dwarf1', group:'dwarves', life: 100, selected: false, disabled: false },
-    { name: 'dwarf2', group:'dwarves', life: 100, selected: false, disabled: false },
-    { name: 'dwarf3', group:'dwarves', life: 100, selected: false, disabled: false },
-    { name: 'dragon', group:'dragon', life: 100, selected: false, disabled: true }
+    { name: 'dwarf1', group: 'dwarves', life: 100, selected: false, disabled: false },
+    { name: 'dwarf2', group: 'dwarves', life: 100, selected: false, disabled: false },
+    { name: 'dwarf3', group: 'dwarves', life: 100, selected: false, disabled: false },
+    { name: 'dragon', group: 'dragon', life: 100, selected: false, disabled: true }
 ];
 
 const arrayFields = [
@@ -40,18 +40,18 @@ const arrayFields = [
 ];
 
 const arrayDwarvesActions = [
-    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
-    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
-    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
-    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
+    { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
+    { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
+    { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
+    { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
 ]
 
 const arrayDragonActions = [
-    { name: 'custom-move', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
-    { name: 'single-move', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
-    { name: 'double-move', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
-    { name: 'single-hit', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
-    { name: 'double-hit', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
+    { name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
+    { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
+    { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
+    { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
+    { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
 ]
 
 export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions };

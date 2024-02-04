@@ -31,19 +31,21 @@ const useModal = () => {
     };
 
     const _openModalNotification = () => {
+        let timeout = null;
         const modal = document.querySelector('#game-modal-notification');
         const close = modal.querySelector('.close');
 
         const handleClose = () => {
             modal.classList.remove('active');
             close.removeEventListener('click', handleClose);
+            clearTimeout(timeout);
         };
 
+        timeout = setTimeout(handleClose, 1500);
+        
         modal.classList.add('active');
 
         close.addEventListener('click', handleClose);
-
-        setTimeout(handleClose, 1500);
     };
     return {
         _openModalConfirm,

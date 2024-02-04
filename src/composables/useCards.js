@@ -1,12 +1,13 @@
 import hitAction from '@/composables/typesOfActions/useHit.js';
 import store from '@/main.js';
+import useMove from './typesOfActions/useMove';
+import useFields from './useFields';
+import useModal from './useModal';
 
 const { _hit } = hitAction();
-
-const ActionTypes = {
-    SINGLE: 'single',
-    DOUBLE: 'double',
-};
+const { _move, _enablingDisabledFields } = useMove();
+const { _selectedField } = useFields();
+const { _openModalNotification } = useModal();
 
 const useCards = () => {
     const _selectedAction = () => {
@@ -32,29 +33,67 @@ const useCards = () => {
         }
     }
 
-    const _takeAction = async (actionName, selectedCharacter) => {
-        switch (actionName) {
-            case 'custom-move':
-                console.log('cm');
-                numberOfMoves += 1;
-                break;
-            case 'single-move':
-                console.log('sm');
-                numberOfMoves += 1;
-                break;
-            case 'double-move':
-                console.log('dm');
-                numberOfMoves += 1;
-                break;
-            case 'single-hit':
-                _hit(selectedCharacter, ActionTypes.SINGLE);
-                break;
-            case 'double-hit':
-                _hit(selectedCharacter, ActionTypes.DOUBLE);
-                break;
-            default:
-                console.log('default - selectAction')
-                break;
+    const _availableFieldsToAction = (type) => {
+        const selectedField = _selectedField();
+
+        if (!selectedField) {
+            // No selected field, enabling disabled fields
+            _enablingDisabledFields();
+            return;
+        }
+
+        if (type === 'custom') {
+            return;
+        }
+
+        // Disabling active fields
+        store.state.arrayFields.forEach((field) => {
+            if (!field.disabled) field.disabled = true;
+        });
+
+        // Enabling available fields
+        selectedField.accessField.forEach((idField) => {
+            const field = store.state.arrayFields.find(field => field.id == idField && !field.character);
+            if (field) field.disabled = false;
+        });
+
+        selectedField.disabled = false;
+    };
+
+    const _takeAction = async (searchField, characterInField) => {
+        const selectedAction = _selectedAction();
+        const selectedField = _selectedField();
+
+        if (selectedAction) {
+            if (characterInField) {
+                const isDwarfGroup = characterInField.group === 'dwarves';
+                const isDragonGroup = characterInField.group === 'dragon';
+                const isStepDragon = store.state.stepDragon;
+                const isStepDwarves = store.state.stepDwarves;
+                const isValidAttack = (isDwarfGroup && isStepDragon) || (isDragonGroup && isStepDwarves);
+                const isValidMove = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
+
+                switch (selectedAction.group) {
+                    case 'move':
+                        if (isValidMove) {
+                            _changeSelected(searchField, selectedField);
+                            _availableFieldsToAction(selectedAction.type);
+                        }
+                        break;
+                    case 'attack':
+                        if (isValidAttack) {
+                            _hit(characterInField, selectedAction.type);
+                        }
+                        break;
+                    default:
+                        console.log('default - selectAction')
+                        break;
+                }
+            } else if (!characterInField && selectedField) {
+                _move(searchField, selectedAction.type);
+            }
+        } else {
+            _openModalNotification();
         }
     }
 
@@ -62,7 +101,8 @@ const useCards = () => {
         _selectedAction,
         _searchAction,
         _changeSelected,
-        _takeAction
+        _takeAction,
+        _availableFieldsToAction
     }
 }
 

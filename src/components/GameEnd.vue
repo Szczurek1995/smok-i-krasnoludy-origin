@@ -16,16 +16,16 @@ const store = useStore();
 const characters = computed(() => store.getters.characters);
 
 watch(characters, (newCharacters) => {
-  dwarvesKilled.value = 0;
+    dwarvesKilled.value = 0;
 
-  for (const character of newCharacters) {
-    if (character.life <= 0) {
-      if (character.name === 'dragon' || (character.group === 'dwarves' && ++dwarvesKilled.value === 3)) {
-        end.value = true;
-        break;
-      }
+    for (const character of newCharacters) {
+        if (character.life <= 0) {
+            if (character.name === 'dragon' || (character.group === 'dwarves' && ++dwarvesKilled.value === 3)) {
+                end.value = true;
+                break;
+            }
+        }
     }
-  }
 }, { deep: true });
 
 const reload = () => {

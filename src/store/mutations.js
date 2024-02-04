@@ -1,19 +1,17 @@
 import useCharacter from '@/composables/useCharacter.js';
 import useFields from '@/composables/useFields.js';
 import useCards from '@/composables/useCards.js';
-import useModal from '@/composables/useModal';
+import useMove from '@/composables/typesOfActions/useMove';
 
-const { _searchCharacter, _characterSelected } = useCharacter();
+const { _searchCharacter, _selectedCharacter } = useCharacter();
 const { _searchField, _selectedField } = useFields();
 const { _selectedAction, _searchAction, _changeSelected, _takeAction } = useCards();
-const { _openModalNotification } = useModal();
+const { _enablingDisabledFields } = useMove();
 
 export default {
     actionField(state, payload) {
-        const characterSelected = _characterSelected();
+        const characterSelected = _selectedCharacter();
         const searchField = _searchField(payload.id);
-        const fieldSelected = _selectedField();
-        const actionSelected = _selectedAction();
 
         if (state.round === 0) {
             if (characterSelected && !searchField.character) {
@@ -34,22 +32,12 @@ export default {
         } else {
             const searchCharacter = _searchCharacter(searchField.character);
 
-            if (actionSelected && searchCharacter) {
-                const isDwarfGroup = searchCharacter.group === 'dwarves';
-                const isDragonGroup = searchCharacter.group === 'dragon';
-
-                if ((isDwarfGroup && state.stepDragon) || (isDragonGroup && state.stepDwarves)) {
-                    _changeSelected(searchField, fieldSelected);
-                    _takeAction(actionSelected.name, searchCharacter);
-                }
-            } else {
-                if (!actionSelected) _openModalNotification();
-            }
+            _takeAction(searchField, searchCharacter);
         }
     },
     setPositionCharacter(state, payload) {
         const searchCharacter = _searchCharacter(payload);
-        const characterSelected = _characterSelected();
+        const characterSelected = _selectedCharacter();
 
         _changeSelected(searchCharacter, characterSelected);
     },
@@ -57,12 +45,16 @@ export default {
         const searchAction = _searchAction(payload);
         const actionSelected = _selectedAction();
 
+        _enablingDisabledFields();
+
+        state.arrayFields.forEach((field) => {
+            field.disabled = false;
+            field.selected = false;
+        })
+
         _changeSelected(searchAction, actionSelected);
 
         state.activeAction = (state.activeAction === payload.nameAction) ? null : payload.nameAction;
-    },
-    updateGameMode(state, payload) {
-        state.modeGame = payload;
     },
     handleRoundEnd(state) {
         const actionSelected = _selectedAction();
@@ -79,5 +71,8 @@ export default {
             state.stepDwarves = !state.stepDwarves;
             state.numberOfMoves = 1;
         }
+    },
+    updateGameMode(state, payload) {
+        state.modeGame = payload;
     }
 };

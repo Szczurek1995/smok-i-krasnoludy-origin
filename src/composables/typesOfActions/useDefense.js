@@ -9,6 +9,7 @@ const useDefense = () => {
 
         try {
             const defenseConfirm = await _openModalConfirm();
+
             return defenseConfirm;
         } finally {
             store.dispatch('setGameMode', null);

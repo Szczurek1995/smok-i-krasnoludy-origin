@@ -5,13 +5,13 @@ const useCharacter = () => {
         return store.state.arrayCharacters.find(character => character.name === nameCharacter);
     }
 
-    const _characterSelected = () => {
+    const _selectedCharacter= () => {
         return store.state.arrayCharacters.find(character => character.selected);
     }
 
     return {
         _searchCharacter,
-        _characterSelected
+        _selectedCharacter
     }
 }
 

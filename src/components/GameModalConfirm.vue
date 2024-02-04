@@ -54,7 +54,7 @@ const modeGamePL = computed(() => store.getters.modeGame === 'attack' ? 'Atak' :
         background-color: #fff;
         width: 450px;
         border-radius: 10px;
-        padding: 50px 15px 50px 15px;
+        padding: 50px 15px 35px 15px;
     }
 
     &__header {
