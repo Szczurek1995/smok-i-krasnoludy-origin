@@ -77,12 +77,17 @@ const useCards = () => {
         }
     }
 
+    const _randomizeCards = (array, count) => {
+        return Array.from({ length: count }, () => array[Math.floor(Math.random() * array.length)]);
+    }
+
     return {
         _selectedAction,
         _searchAction,
         _changeSelected,
         _takeAction,
-        _availableFieldsToAction
+        _availableFieldsToAction,
+        _randomizeCards
     }
 }
 

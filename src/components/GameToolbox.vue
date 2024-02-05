@@ -29,7 +29,49 @@
             </template>
         </div>
 
-        <div v-for="({ actions, type }) in [{ actions: dwarvesActions, type: 'dwarves' }, { actions: dragonActions, type: 'dragon' }]"
+        <div class="cards__wrapper" v-if="round > 0" :class="{ 'disabled': stepDragon || round === 0 }">
+            <div class="cards__header">
+                Karty dla krasnoludów
+            </div>
+            <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name">
+                <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
+                    {{ type }}<br>
+                    {{ action.name }}<br>
+
+                    <span v-if="action.move > 0">move: {{ action.move }}<br></span>
+                    <span v-if="action.doublemove > 0">doublemove: {{ action.doublemove }}<br></span>
+                    <span v-if="action.attack > 0">attack: {{ action.attack }}<br></span>
+                    <span v-if="action.doubleattack > 0">doubleattack: {{ action.doubleattack }}<br></span>
+                    <span v-if="action.defense > 0">defense: {{ action.defense }}<br></span>
+                    <span v-if="action.net > 0">net: {{ action.net }}<br></span>
+                    <span v-if="action.crossbow > 0">crossbow: {{ action.crossbow }}<br></span>
+                    <!-- <span v-if="action.count > 0">count: {{ action.count }}</span> -->
+                </div>
+            </div>
+        </div>
+
+        <div class="cards__wrapper" v-if="round > 0" :class="{ 'disabled': stepDwarves || round === 0 }">
+            <div class="cards__header">
+                Karty dla smoka
+            </div>
+            <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name">
+                
+                {{ action.name }}<br><br>
+                
+                <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
+                    {{ type }}<br>
+
+                    <span v-if="action.move > 0 && type === 'move'">move: {{ action.move }}<br></span>
+                    <span v-if="action.fly > 0 && type === 'move'">fly: {{ action.fly }}<br></span>
+                    <span v-if="action.attack > 0 && type === 'attack'">attack: {{ action.attack }}<br></span>
+                    <span v-if="action.fire > 0 && type === 'attack'">fire: {{ action.fire }}<br></span>
+                    <span v-if="action.defense > 0 && type === 'defense'">defense: {{ action.defense }}<br></span>
+                    <!-- <span v-if="action.count > 0">count: {{ action.count }}</span> -->
+                </div>
+            </div>
+        </div>
+
+        <!-- <div v-for="({ actions, type }) in [{ actions: dwarvesActions, type: 'dwarves' }, { actions: dragonActions, type: 'dragon' }]"
             :key="type" class="cards__wrapper" v-if="round > 0"
             :class="{ 'disabled': (type === 'dwarves' ? stepDragon : stepDwarves) || round === 0 }">
             <div class="cards__header">
@@ -39,7 +81,7 @@
             <div v-for="action in actions" :key="action.name" class="cart" :data-cart-name="action.name"
                 :class="{ 'active': action.selected }" @click="selectAction(action.name, type)" v-html="action.descritpion">
             </div>
-        </div>
+        </div> -->
     </div>
 
     <game-modal></game-modal>
@@ -51,7 +93,7 @@
 import GameModal from './GameModalConfirm.vue';
 import GameEnd from './GameEnd.vue';
 import GameNotification from './GameModalNotification.vue';
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 
 const store = useStore();
@@ -66,6 +108,10 @@ const stepDwarves = computed(() => store.getters.stepDwarves);
 const stepDragon = computed(() => store.getters.stepDragon);
 const numberOfMoves = computed(() => store.getters.numberOfMoves);
 
+onMounted(() => {
+    randomizeCards();
+})
+
 // Methods
 const setPositionCharacter = (characterName) => {
     store.dispatch('setPositionCharacter', characterName);
@@ -73,5 +119,9 @@ const setPositionCharacter = (characterName) => {
 
 const selectAction = (nameAction, type) => {
     store.dispatch('selectAction', { nameAction, type });
+};
+
+const randomizeCards = () => {
+    store.dispatch('randomizeCards');
 };
 </script>

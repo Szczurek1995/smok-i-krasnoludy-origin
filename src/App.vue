@@ -274,6 +274,7 @@ body {
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-flow: wrap;
         position: relative;
         cursor: pointer;
         background-color: white;
@@ -282,9 +283,9 @@ body {
         min-width: 100px;
         max-width: 100px;
         text-align: center;
-        font-size: 17px;
+        font-size: 12px;
         line-height: 1.25;
-        height: 90px;
+        height: 120px;
         bottom: 0;
         transition: .3s linear;
         box-shadow: none;

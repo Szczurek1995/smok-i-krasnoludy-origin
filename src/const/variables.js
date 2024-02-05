@@ -1,5 +1,68 @@
 // 38 kart smoka
+//Ruch smoka - o 1 pole - 1 / o 2 pola - 2
+//Latanie - 5
+//Atak smoka - za 3 - 3 
+//Obrona - 5
+//Zianie ogniem - za 1 - 2 / za 2 - 3 
+
+// Multikarty
+// Atak za 2 i ruch o 1 pole - 6
+// Atak za 1 i ruch o 2 pola - 7
+// Atak za 2 i ruch o 2 pola - 1
+// Ruch o 1 pole i obrona - 3
+
+const arrayDragonActions = [
+    { name: 'move1', type: ['move'], move: 1, fly: 0, attack: 0, fire: 0, defense: 0, count: 1, selected: false },
+    { name: 'move2', type: ['move'], move: 2, fly: 0, attack: 0, fire: 0, defense: 0, count: 2, selected: false },
+    { name: 'fly', type: ['move'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, count: 5, selected: false },
+    { name: 'attack3', type: ['attack'], move: 0, fly: 0, attack: 3, fire: 0, defense: 0, count: 3, selected: false },
+    { name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, count: 5, selected: false },
+    { name: 'fire1', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 1, defense: 0, count: 2, selected: false },
+    { name: 'fire2', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 2, defense: 0, count: 3, selected: false },
+    { name: 'move1attack2', type: ['move', 'attack'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, count: 6, selected: false },
+    { name: 'move1defense', type: ['move', 'defense'], move: 1, fly: 0, attack: 0, fire: 0, defense: 1, count: 3, selected: false },
+    { name: 'move2attack1', type: ['move', 'attack'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, count: 7, selected: false },
+    { name: 'move2attack2', type: ['move', 'attack'], move: 2, fly: 0, attack: 2, fire: 0, defense: 0, count: 1, selected: false }
+]
+
 // 38 kart krasnoludów
+//Symbole na kartach krasnoludów:
+//Ruch 1 krasnoluda - wszystkie w multi
+//Ruch 2 krasnoludów - za 1 - 2
+//Atak 1 krasnoluda - za 1 - 1 / za 2 - 3
+//Atak 2 krasnoludów - za 1 - 4
+//Obrona - 4
+//Strzał z kuszy - za 1 - 2
+//Sieć - 1
+
+//Multikarty
+//Atak za 1 i kusza - 1
+//Ruch krasnoluda za 1 i atak za 1 - 5
+//Ruch krasnoluda za 1 i obrona - 2
+//Ruch krasnoluda za 2 i obrona - 5
+//Ruch krasnoluda za 2 i kusza - 1
+//Ruch dwóch krasnoludów za 1 i obrona - 4
+//Ruch dwóch krasnoludów za 1 i sieć - 1
+//Ruch dwóch krasnoludów za 1 i kusza- 1
+//Sieć i obrona - 1
+
+const arrayDwarvesActions = [
+    { name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 2, selected: false },
+    { name: 'attack1', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 1, selected: false },
+    { name: 'attack2', type: ['attack'], move: 0, doublemove: 0, attack: 2, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 3, selected: false },
+    { name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, count: 4, selected: false },
+    { name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 4, selected: false },
+    { name: 'crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 2, selected: false },
+    { name: 'attack1crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
+    { name: 'move1attack1', type: ['move', 'attack'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 5, selected: false },
+    { name: 'move1defense', type: ['move', 'defense'], move: 1, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 2, selected: false },
+    { name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 5, selected: false },
+    { name: 'move2crossbow', type: ['move', 'attack'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
+    { name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 4, selected: false },
+    { name: 'movedoublednet', type: ['move', 'net'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
+    { name: 'movedoublecrossbow', type: ['move', 'attack'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
+    { name: 'netdefense', type: ['net', 'defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 1, crossbow: 0, count: 1, selected: false }
+]
 
 const roundInfo = [
     { round: 0, info: 'Wybierz krasnoluda, a następnie umieść na jasnych polach planszy.' },
@@ -36,19 +99,19 @@ const arrayFields = [
     { id: 19, character: '', selected: false, disabled: false, accessFields: [15, 16, 18], attackFields: [12, 16, 17, 18, 1, 5, 10, 15] }
 ];
 
-const arrayDwarvesActions = [
-    { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
-    { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
-    { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
-    { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
-]
+// const arrayDwarvesActions = [
+//     { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
+//     { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
+//     { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
+//     { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
+// ]
 
-const arrayDragonActions = [
-    { name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
-    { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
-    { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
-    { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
-    { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
-]
+// const arrayDragonActions = [
+//     { name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
+//     { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
+//     { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
+//     { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
+//     { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
+// ]
 
 export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions };

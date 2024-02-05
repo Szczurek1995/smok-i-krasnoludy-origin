@@ -13,5 +13,8 @@ export default {
     },
     changeStep(context, payload) {
         context.commit('handleRoundEnd', payload);
+    },
+    randomizeCards(context, payload) {
+        context.commit('randomizeCards', payload);
     }
 }

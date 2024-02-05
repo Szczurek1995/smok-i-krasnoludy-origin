@@ -19,8 +19,8 @@ const store = createStore({
             roundInfo: roundInfo,
             arrayCharacters: arrayCharacters,
             arrayFields: arrayFields,
-            dwarvesActions: arrayDwarvesActions,
-            dragonActions: arrayDragonActions,
+            dwarvesActions: null,
+            dragonActions: null,
             activeAction: null,
             modeGame: null,
             doubleMove: 1
