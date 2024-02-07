@@ -97,7 +97,7 @@ body {
     &-wrapper {
         display: flex;
         max-width: 750px;
-        margin: 100px auto 0;
+        margin: 60px auto 0;
     }
 }
 
@@ -249,12 +249,17 @@ body {
         justify-content: center;
         align-items: flex-end;
         flex-flow: wrap;
-        gap: 15px;
+        gap: 15px 8px;
         transition: .3s linear;
-        animation: 1s ease-in showCards;
+        bottom: 0;
+
+        &:not(.disabled) {
+            animation: 1s ease-in showCards;
+        }
 
         &.disabled {
-            opacity: 0.1;
+            bottom: -85px;
+            // animation: 1s ease-in showCardsDisabled;
             transition: .3s linear;
 
             .cart {
@@ -278,17 +283,24 @@ body {
         position: relative;
         cursor: pointer;
         background-color: white;
-        padding: 15px;
+        // padding: 15px;
         border-radius: 10px 10px 0 0;
-        min-width: 100px;
-        max-width: 100px;
+        min-width: 140px;
+        max-width: 140px;
         text-align: center;
         font-size: 12px;
         line-height: 1.25;
-        height: 120px;
+        // height: 120px;
         bottom: 0;
         transition: .3s linear;
         box-shadow: none;
+        overflow: hidden;
+
+        img {
+            max-width: 100%;
+            height: auto;
+            width: 100%;
+        }
 
         &:hover {
             transition: .3s linear;
@@ -318,18 +330,15 @@ body {
         .dwarf {
             position: relative;
             cursor: pointer;
-            width: 148px;
-            height: 185px;
-            border-radius: 10px 10px 0 0;
-            flex-flow: wrap column;
+            width: 190px;
+            height: 190px;
+            margin-bottom: 20px;
             bottom: 0;
             transition: .3s linear;
-            box-shadow: none;
+            background-size: contain;
 
             &.selected {
                 bottom: 12px;
-                border-radius: 10px;
-                box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
                 transition: .3s linear;
             }
         }
@@ -342,8 +351,9 @@ body {
     align-items: center;
     justify-content: center;
     justify-content: flex-end;
-    background-size: cover;
+    background-size: 62%;
     background-repeat: no-repeat;
+    background-position: center;
 
     .character__life {
         color: white;
@@ -363,7 +373,7 @@ body {
     }
 
     &.dwarf2 {
-        background-image: url('./assets/dwarf2.jpg');
+        background-image: url('./assets/dwarf2-small.png');
     }
 
     &.dwarf3 {
@@ -385,6 +395,16 @@ body {
 
     100% {
         bottom: 0;
+    }
+}
+
+@keyframes showCardsDisabled {
+    0% {
+        bottom: -185px;
+    }
+
+    100% {
+        bottom: -85px;
     }
 }
 

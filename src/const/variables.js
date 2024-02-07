@@ -59,9 +59,10 @@ const arrayDwarvesActions = [
     { name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 5, selected: false },
     { name: 'move2crossbow', type: ['move', 'attack'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
     { name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 4, selected: false },
-    { name: 'movedoublednet', type: ['move', 'net'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
+    { name: 'movedoublenet', type: ['move', 'net'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
     { name: 'movedoublecrossbow', type: ['move', 'attack'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
-    { name: 'netdefense', type: ['net', 'defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 1, crossbow: 0, count: 1, selected: false }
+    { name: 'netdefense', type: ['net', 'defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 1, crossbow: 0, count: 1, selected: false },
+    { name: 'net', type: ['net'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
 ]
 
 const roundInfo = [

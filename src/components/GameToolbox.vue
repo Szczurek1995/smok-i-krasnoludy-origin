@@ -33,8 +33,13 @@
             <div class="cards__header">
                 Karty dla krasnoludów
             </div>
-            <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name">
-                <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
+            <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name" @click="selectAction(action.name, type)">
+                <img :src="'./images/dwarves/' + action.name + '.jpg'" v-if="stepDwarves">
+                <img :src="'./images/dwarves/dwarvesback.jpg'" v-else>
+
+                <!-- <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
+                
+                   
                     {{ type }}<br>
                     {{ action.name }}<br>
 
@@ -45,8 +50,8 @@
                     <span v-if="action.defense > 0">defense: {{ action.defense }}<br></span>
                     <span v-if="action.net > 0">net: {{ action.net }}<br></span>
                     <span v-if="action.crossbow > 0">crossbow: {{ action.crossbow }}<br></span>
-                    <!-- <span v-if="action.count > 0">count: {{ action.count }}</span> -->
-                </div>
+                    <span v-if="action.count > 0">count: {{ action.count }}</span>
+                </div> -->
             </div>
         </div>
 
@@ -54,10 +59,12 @@
             <div class="cards__header">
                 Karty dla smoka
             </div>
-            <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name">
+            <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name" @click="selectAction(action.name, type)">
                 
-                {{ action.name }}<br><br>
-                
+                <img :src="'./images/dragon/' + action.name + '.jpg'" v-if="stepDragon">
+                <img :src="'./images/dragon/dragonback.jpg'" v-else>
+                <!-- {{ action.name }}<br><br>
+                <img :src="'./images/dwarves/' + action.name + '.jpg'">
                 <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
                     {{ type }}<br>
 
@@ -66,8 +73,8 @@
                     <span v-if="action.attack > 0 && type === 'attack'">attack: {{ action.attack }}<br></span>
                     <span v-if="action.fire > 0 && type === 'attack'">fire: {{ action.fire }}<br></span>
                     <span v-if="action.defense > 0 && type === 'defense'">defense: {{ action.defense }}<br></span>
-                    <!-- <span v-if="action.count > 0">count: {{ action.count }}</span> -->
-                </div>
+                    <span v-if="action.count > 0">count: {{ action.count }}</span>
+                </div> -->
             </div>
         </div>
 

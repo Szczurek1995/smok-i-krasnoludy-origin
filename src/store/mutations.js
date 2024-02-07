@@ -48,15 +48,16 @@ export default {
     selectAction(state, payload) {
         console.log('selectAction');
         console.log(payload);
+        state.stepDragon = !state.stepDragon;
+        state.stepDwarves = !state.stepDwarves;
+        // const searchAction = _searchAction(payload);
+        // const actionSelected = _selectedAction();
 
-        const searchAction = _searchAction(payload);
-        const actionSelected = _selectedAction();
+        // _enablingDisabledFields();
 
-        _enablingDisabledFields();
+        // _changeSelected(searchAction, actionSelected);
 
-        _changeSelected(searchAction, actionSelected);
-
-        state.activeAction = (state.activeAction === payload.nameAction) ? null : payload.nameAction;
+        // state.activeAction = (state.activeAction === payload.nameAction) ? null : payload.nameAction;
     },
     handleRoundEnd(state) {
         const actionSelected = _selectedAction();
