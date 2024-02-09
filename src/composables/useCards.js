@@ -18,7 +18,9 @@ const useCards = () => {
     }
 
     const _searchAction = (payload) => {
-        return store.state[payload.type + 'Actions'].find(action => action.name === payload.nameAction);
+        console.log(payload);
+
+        return store.state[payload.type + 'Actions'].find(action => action.id === payload.actionId);
     };
 
     const _changeSelected = (search, selectedEl) => {
@@ -45,32 +47,33 @@ const useCards = () => {
                 const isStepDwarves = store.state.stepDwarves;
                 const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
-                switch (selectedAction.group) {
+                switch (selectedAction.type[0]) {
                     case 'move':
+                    case 'fly':
                         if (isValid) {
                             _changeSelected(searchField, selectedField);
-                            _availableFieldsToAction(selectedAction.type);
+                            _availableFieldsToAction(selectedAction.type[0]);
                         }
                         break;
                     case 'attack':
                         if (isValid) {
                             _changeSelected(searchField, selectedField);
 
-                            if (selectedAction.type === 'single') {
-                                _availableFieldsToAction(selectedAction.type);
+                            if (selectedAction.crossbow || selectedAction.fire) {
+                                _availableFieldsToAction('attack');
                             } else {
-                                _availableFieldsToAction(selectedAction.group);
+                                _availableFieldsToAction(false);
                             }
                         } else if (selectedField) {
-                            _hit(characterInField, selectedAction.type);
+                            _hit(characterInField, selectedAction.type[0]);
                         }
                         break;
                     default:
                         console.log('default - selectAction')
                         break;
                 }
-            } else if (!characterInField && selectedField && selectedAction.group !== 'attack') {
-                _move(searchField, selectedAction.type);
+            } else if (!characterInField && selectedField && selectedAction.type[0] !== 'attack') {
+                _move(searchField, selectedAction.type[0]);
             }
         } else {
             _openModalNotification();
@@ -78,7 +81,15 @@ const useCards = () => {
     }
 
     const _randomizeCards = (array, count) => {
-        return Array.from({ length: count }, () => array[Math.floor(Math.random() * array.length)]);
+        let newArray = [];
+
+        for (let i = 0; i < count; i++) {
+            const randomIndex = Math.floor(Math.random() * array.length);
+            const randomObject = array.splice(randomIndex, 1)[0];
+            newArray.push(randomObject);
+        }
+
+        return newArray;
     }
 
     return {

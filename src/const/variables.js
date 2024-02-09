@@ -12,17 +12,44 @@
 // Ruch o 1 pole i obrona - 3
 
 const arrayDragonActions = [
-    { name: 'move1', type: ['move'], move: 1, fly: 0, attack: 0, fire: 0, defense: 0, count: 1, selected: false },
-    { name: 'move2', type: ['move'], move: 2, fly: 0, attack: 0, fire: 0, defense: 0, count: 2, selected: false },
-    { name: 'fly', type: ['move'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, count: 5, selected: false },
-    { name: 'attack3', type: ['attack'], move: 0, fly: 0, attack: 3, fire: 0, defense: 0, count: 3, selected: false },
-    { name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, count: 5, selected: false },
-    { name: 'fire1', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 1, defense: 0, count: 2, selected: false },
-    { name: 'fire2', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 2, defense: 0, count: 3, selected: false },
-    { name: 'move1attack2', type: ['move', 'attack'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, count: 6, selected: false },
-    { name: 'move1defense', type: ['move', 'defense'], move: 1, fly: 0, attack: 0, fire: 0, defense: 1, count: 3, selected: false },
-    { name: 'move2attack1', type: ['move', 'attack'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, count: 7, selected: false },
-    { name: 'move2attack2', type: ['move', 'attack'], move: 2, fly: 0, attack: 2, fire: 0, defense: 0, count: 1, selected: false }
+    { id: '0', name: 'move2attack2', type: ['attack', 'move'], move: 2, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '1', name: 'move1', type: ['move'], move: 1, fly: 0, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '2', name: 'move2', type: ['move'], move: 2, fly: 0, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '3', name: 'move2', type: ['move'], move: 2, fly: 0, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '4', name: 'fly', type: ['fly'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '5', name: 'fly', type: ['fly'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '6', name: 'fly', type: ['fly'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '7', name: 'fly', type: ['fly'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '8', name: 'fly', type: ['fly'], move: 0, fly: 1, attack: 0, fire: 0, defense: 0, selected: false },
+    { id: '9', name: 'attack3', type: ['attack'], move: 0, fly: 0, attack: 3, fire: 0, defense: 0, selected: false },
+    { id: '10', name: 'attack3', type: ['attack'], move: 0, fly: 0, attack: 3, fire: 0, defense: 0, selected: false },
+    { id: '11', name: 'attack3', type: ['attack'], move: 0, fly: 0, attack: 3, fire: 0, defense: 0, selected: false },
+    { id: '12', name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '13', name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '14', name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '15', name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '16', name: 'defense', type: ['defense'], move: 0, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '17', name: 'fire1', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 1, defense: 0, selected: false },
+    { id: '18', name: 'fire1', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 1, defense: 0, selected: false },
+    { id: '19', name: 'fire2', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 2, defense: 0, selected: false },
+    { id: '20', name: 'fire2', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 2, defense: 0, selected: false },
+    { id: '21', name: 'fire2', type: ['attack'], move: 0, fly: 0, attack: 0, fire: 2, defense: 0, selected: false },
+    { id: '22', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '23', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, elected: false },
+    { id: '24', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '25', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '26', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '27', name: 'move1attack2', type: ['attack', 'move'], move: 1, fly: 0, attack: 2, fire: 0, defense: 0, selected: false },
+    { id: '28', name: 'move1defense', type: ['move', 'defense'], move: 1, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '29', name: 'move1defense', type: ['move', 'defense'], move: 1, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '30', name: 'move1defense', type: ['move', 'defense'], move: 1, fly: 0, attack: 0, fire: 0, defense: 1, selected: false },
+    { id: '31', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '32', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '33', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '34', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '35', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '36', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false },
+    { id: '37', name: 'move2attack1', type: ['attack', 'move'], move: 2, fly: 0, attack: 1, fire: 0, defense: 0, selected: false }
 ]
 
 // 38 kart krasnoludów
@@ -47,22 +74,45 @@ const arrayDragonActions = [
 //Sieć i obrona - 1
 
 const arrayDwarvesActions = [
-    { name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 2, selected: false },
-    { name: 'attack1', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 1, selected: false },
-    { name: 'attack2', type: ['attack'], move: 0, doublemove: 0, attack: 2, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 3, selected: false },
-    { name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, count: 4, selected: false },
-    { name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 4, selected: false },
-    { name: 'crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 2, selected: false },
-    { name: 'attack1crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
-    { name: 'move1attack1', type: ['move', 'attack'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, count: 5, selected: false },
-    { name: 'move1defense', type: ['move', 'defense'], move: 1, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 2, selected: false },
-    { name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 5, selected: false },
-    { name: 'move2crossbow', type: ['move', 'attack'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
-    { name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, count: 4, selected: false },
-    { name: 'movedoublenet', type: ['move', 'net'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
-    { name: 'movedoublecrossbow', type: ['move', 'attack'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, count: 1, selected: false },
-    { name: 'netdefense', type: ['net', 'defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 1, crossbow: 0, count: 1, selected: false },
-    { name: 'net', type: ['net'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, count: 1, selected: false },
+    { id: '0', name: 'net', type: ['net'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, selected: false },
+    { id: '1', name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '2', name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '3', name: 'attack1', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '4', name: 'attack2', type: ['attack'], move: 0, doublemove: 0, attack: 2, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '5', name: 'attack2', type: ['attack'], move: 0, doublemove: 0, attack: 2, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '6', name: 'attack2', type: ['attack'], move: 0, doublemove: 0, attack: 2, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '7', name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '8', name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '9', name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '10', name: 'attackdouble', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 1, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '11', name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '12', name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '13', name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '14', name: 'defense', type: ['defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '15', name: 'crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, selected: false },
+    { id: '16', name: 'crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, selected: false },
+    { id: '17', name: 'attack1crossbow', type: ['attack'], move: 0, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 1, selected: false },
+    { id: '18', name: 'move1attack1', type: ['attack', 'move'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '19', name: 'move1attack1', type: ['attack', 'move'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '20', name: 'move1attack1', type: ['attack', 'move'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '21', name: 'move1attack1', type: ['attack', 'move'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '22', name: 'move1attack1', type: ['attack', 'move'], move: 1, doublemove: 0, attack: 1, doubleattack: 0, defense: 0, net: 0, crossbow: 0, selected: false },
+    { id: '23', name: 'move1defense', type: ['move', 'defense'], move: 1, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '24', name: 'move1defense', type: ['move', 'defense'], move: 1, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '25', name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '26', name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '27', name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '28', name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '29', name: 'move2defense', type: ['move', 'defense'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '30', name: 'move2crossbow', type: ['attack', 'move'], move: 2, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, selected: false },
+    { id: '31', name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '32', name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '33', name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '34', name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '35', name: 'movedoubledefense', type: ['move', 'defense'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 1, net: 0, crossbow: 0, selected: false },
+    { id: '36', name: 'movedoublenet', type: ['move', 'net'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 1, crossbow: 0, selected: false },
+    { id: '37', name: 'movedoublecrossbow', type: ['attack', 'move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, crossbow: 1, selected: false },
+    { id: '38', name: 'netdefense', type: ['net', 'defense'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 1, net: 1, crossbow: 0, selected: false }
 ]
 
 const roundInfo = [
@@ -101,18 +151,18 @@ const arrayFields = [
 ];
 
 // const arrayDwarvesActions = [
-//     { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
-//     { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
-//     { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
-//     { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
+//     { id: '', name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
+//     { id: '', name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
+//     { id: '', name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
+//     { id: '', name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
 // ]
 
 // const arrayDragonActions = [
-//     { name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
-//     { name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
-//     { name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
-//     { name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
-//     { name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
+//     { id: '', name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
+//     { id: '', name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
+//     { id: '', name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
+//     { id: '', name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dragon' },
+//     { id: '', name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
 // ]
 
 export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions };

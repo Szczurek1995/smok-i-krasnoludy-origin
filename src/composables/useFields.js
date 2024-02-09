@@ -19,13 +19,16 @@ const useFields = () => {
     const _availableFieldsToAction = (type) => {
         const selectedField = _selectedField();
 
+        console.log('selectedField');
+        console.log(type);
+
         if (!selectedField) {
             // No selected field, enabling disabled fields
             _enablingDisabledFields();
             return;
         }
 
-        if (type === 'custom') {
+        if (type === 'fly') {
             return;
         }
 

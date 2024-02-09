@@ -33,7 +33,8 @@
             <div class="cards__header">
                 Karty dla krasnoludów
             </div>
-            <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name" @click="selectAction(action.name, type)">
+            <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name"
+                @click="selectAction(action.id, 'dwarves')">
                 <img :src="'./images/dwarves/' + action.name + '.jpg'" v-if="stepDwarves">
                 <img :src="'./images/dwarves/dwarvesback.jpg'" v-else>
 
@@ -59,8 +60,8 @@
             <div class="cards__header">
                 Karty dla smoka
             </div>
-            <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name" @click="selectAction(action.name, type)">
-                
+            <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name"
+                @click="selectAction(action.id, 'dragon')">
                 <img :src="'./images/dragon/' + action.name + '.jpg'" v-if="stepDragon">
                 <img :src="'./images/dragon/dragonback.jpg'" v-else>
                 <!-- {{ action.name }}<br><br>
@@ -124,8 +125,8 @@ const setPositionCharacter = (characterName) => {
     store.dispatch('setPositionCharacter', characterName);
 };
 
-const selectAction = (nameAction, type) => {
-    store.dispatch('selectAction', { nameAction, type });
+const selectAction = (actionId, type) => {
+    store.dispatch('selectAction', { actionId, type });
 };
 
 const randomizeCards = () => {
