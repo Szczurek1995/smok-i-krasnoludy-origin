@@ -73,7 +73,7 @@ const useCards = () => {
                         break;
                 }
             } else if (!characterInField && selectedField && selectedAction.type[0] !== 'attack') {
-                _move(searchField, selectedAction.type[0]);
+                _move(searchField, selectedAction);
             }
         } else {
             _openModalNotification();
