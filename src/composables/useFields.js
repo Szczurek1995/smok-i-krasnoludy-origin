@@ -5,6 +5,10 @@ const useFields = () => {
         return store.state.arrayFields.find(field => field.id == id);
     }
 
+    const _searchFieldCharacter = (nameCharacter) => {
+        return store.state.arrayFields.find(field => field.character == nameCharacter);
+    }
+
     const _selectedField = () => {
         return store.state.arrayFields.find(field => field.selected);
     }
@@ -16,12 +20,9 @@ const useFields = () => {
         })
     };
 
-    const _availableFieldsToAction = (type) => {
+    const _availableFieldsToAction = (type, type2) => {
         const selectedField = _selectedField();
-
-        console.log('selectedField');
-        console.log(type);
-
+        
         if (!selectedField) {
             // No selected field, enabling disabled fields
             _enablingDisabledFields();
@@ -39,10 +40,17 @@ const useFields = () => {
 
         // Enabling available fields
         if (type === 'attack') {
-            selectedField.attackFields.forEach((idField) => {
-                const field = store.state.arrayFields.find(field => field.id === idField);
-                field.disabled = false;
-            });
+            if (type2 === 'long') {
+                selectedField.attackFields.forEach((idField) => {
+                    const field = store.state.arrayFields.find(field => field.id === idField);
+                    field.disabled = false;
+                });
+            } else {
+                selectedField.accessFields.forEach((idField) => {
+                    const field = store.state.arrayFields.find(field => field.id === idField);
+                    field.disabled = false;
+                });
+            }
         } else {
             selectedField.accessFields.forEach((idField) => {
                 const field = store.state.arrayFields.find(field => field.id === idField && !field.character);
@@ -57,7 +65,8 @@ const useFields = () => {
         _searchField,
         _selectedField,
         _enablingDisabledFields,
-        _availableFieldsToAction
+        _availableFieldsToAction,
+        _searchFieldCharacter
     }
 }
 

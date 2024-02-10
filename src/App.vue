@@ -163,22 +163,22 @@ body {
             aspect-ratio: auto;
             border-radius: 70px;
             transition: .3s ease-in;
-            background-size: 100%;
-
-            .character__life {
-                background-color: transparent;
-                transition: .3s ease-out;
-            }
         }
     }
 
     .dwarf1 {
-        background-size: 90%;
-        background-position: top center;
+        background-size: 110%;
+        background-position: -20px 10px;
+    }
+
+    .dwarf2 {
+        background-size: 85%;
+        background-position: 8px 15px;
     }
 
     .dwarf3 {
-        background-size: 90%;
+        background-size: 95%;
+        background-position: -3px 15px;
     }
 
     .dragon,
@@ -199,7 +199,7 @@ body {
     top: 0;
     right: 0;
     width: 350px;
-    background-color: black;
+    background-color: #afafaf;
     box-shadow: 0px -5px 10px rgb(0 0 0 / 75%);
     border-radius: 0 0 0 10px;
     animation: 1s ease-in showToolbox;
@@ -220,7 +220,7 @@ body {
         text-align: center;
         margin: 0;
         text-transform: uppercase;
-        background-color: white;
+        background-color: #dbdbdb;
         padding: 10px;
         border-radius: 10px;
         color: #e5202e;
@@ -228,10 +228,10 @@ body {
 
     &__desc {
         width: 100%;
-        color: white;
         line-height: 1.5;
         font-size: 15px;
         margin: 0;
+        font-weight: 600;
     }
 }
 
@@ -283,14 +283,12 @@ body {
         position: relative;
         cursor: pointer;
         background-color: white;
-        // padding: 15px;
         border-radius: 10px 10px 0 0;
         min-width: 140px;
         max-width: 140px;
         text-align: center;
         font-size: 12px;
         line-height: 1.25;
-        // height: 120px;
         bottom: 0;
         transition: .3s linear;
         box-shadow: none;
@@ -316,30 +314,102 @@ body {
             transition: .3s linear;
         }
     }
+
+    .characters {
+        &__wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            height: 70px;
+            gap: 10px;
+            position: relative;
+            animation: 1s ease-in showCards;
+            background-color: rgba(0, 0, 0, 0.08);
+            box-shadow: 0 -5px 20px rgb(0 0 0 / 20%);
+
+            .dwarf {
+                position: relative;
+                cursor: pointer;
+                width: 190px;
+                height: 190px;
+                margin-bottom: 10px;
+                bottom: 119px;
+                transition: .3s linear;
+                background-size: contain;
+
+                &.selected {
+                    bottom: 140px;
+                    transition: .3s linear;
+                }
+            }
+        }
+    }
 }
 
-.characters {
-    &__wrapper {
+.characters-life {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 305px;
+    animation: 1s ease-in showCharactersLife;
+    padding-top: 10px;
+    display: flex;
+    flex-flow: wrap;
+    gap: 10px;
+
+    .character {
         display: flex;
-        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        background-color: #afafaf;
+        border-radius: 0 12px 12px 0;
+        padding: 8px;
         width: 100%;
-        gap: 10px;
-        position: relative;
-        animation: 1s ease-in showCards;
+        box-shadow: 5px 0px 10px rgba(0, 0, 0, 0.25);
 
-        .dwarf {
-            position: relative;
-            cursor: pointer;
-            width: 190px;
-            height: 190px;
-            margin-bottom: 20px;
-            bottom: 0;
-            transition: .3s linear;
-            background-size: contain;
+        &.died {
+            opacity: 0.5;
+        }
 
-            &.selected {
-                bottom: 12px;
-                transition: .3s linear;
+        img {
+            width: 65px;
+        }
+
+        .life {
+            display: flex;
+            flex-flow: wrap;
+            gap: 5px;
+
+            &__wrapper {
+                position: relative;
+            }
+
+            &>span {
+                display: block;
+                min-width: 30px;
+                height: 30px;
+                border-radius: 30px;
+                background-size: cover;
+            }
+
+            &--start {
+                &>span {
+                    opacity: 0.5;
+                    background-image: url('./assets/lifeback.png');
+                }
+            }
+
+            &--current {
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 1;
+
+                &>span {
+                    opacity: 1;
+                    box-shadow: 3px 4px 3px rgba(0, 0, 0, 0.2);
+                    background-image: url('./assets/lifefront.png');
+                }
             }
         }
     }
@@ -351,41 +421,30 @@ body {
     align-items: center;
     justify-content: center;
     justify-content: flex-end;
-    background-size: 62%;
     background-repeat: no-repeat;
     background-position: center;
-
-    .character__life {
-        color: white;
-        display: block;
-        width: 100%;
-        text-align: center;
-        background-color: black;
-        padding: 5px 5px 15px 0;
-        transition: .3s ease-out;
-        font-size: 12px;
-    }
 }
 
 .dwarf {
     &.dwarf1 {
-        background-image: url('./assets/dwarf1.jpg');
+        background-image: url('./assets/dwarf1.png');
     }
 
     &.dwarf2 {
-        background-image: url('./assets/dwarf2-small.png');
+        background-image: url('./assets/dwarf2.png');
     }
 
     &.dwarf3 {
-        background-image: url('./assets/dwarf3.jpg');
-        background-position: bottom;
+        background-image: url('./assets/dwarf3.png');
     }
 }
 
 .dragon {
-    background-color: black;
-    background-image: url('./assets/dragon.jpg');
+    background-color: #474747;
+    background-image: url('./assets/dragon.png');
     color: white;
+    background-size: 135%;
+    background-position: -35px 15px;
 }
 
 @keyframes showCards {
@@ -425,6 +484,16 @@ body {
 
     100% {
         right: 0;
+    }
+}
+
+@keyframes showCharactersLife {
+    0% {
+        left: -350px;
+    }
+
+    100% {
+        left: 0;
     }
 }
 </style>

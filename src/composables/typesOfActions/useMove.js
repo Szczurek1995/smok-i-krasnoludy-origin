@@ -10,9 +10,6 @@ const useMove = () => {
         selectedField.character = '';
         selectedField.selected = false;
 
-        console.log('_move');
-        console.log(selectedAction);
-
         if (selectedAction.move > 1 && store.state.doubleMove !== 2) {
             searchField.selected = true;
 

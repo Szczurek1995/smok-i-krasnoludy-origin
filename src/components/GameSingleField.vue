@@ -1,12 +1,8 @@
 <template>
     <div class="field" :data-id="props.field.id" @click="handleActionField(props.field.id, props.field.character)"
         :class="{ 'disabled': field.disabled, 'active': field.selected }" :disabled="field.disabled">
-        <div class="character dragon" v-if="isDragon && characterLifeName > 0">
-            <b class="character__life">{{ characterLifeName }}hp</b>
-        </div>
-        <div class="character dwarf" :class="props.field.character" v-if="isDwarf && characterLifeName > 0">
-            <b class="character__life">{{ characterLifeName }}hp</b>
-        </div>
+        <div class="character dragon" v-if="isDragon && characterLifeName > 0"></div>
+        <div class="character dwarf" :class="props.field.character" v-if="isDwarf && characterLifeName > 0"></div>
     </div>
 </template>
 

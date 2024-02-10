@@ -18,8 +18,6 @@ const useCards = () => {
     }
 
     const _searchAction = (payload) => {
-        console.log(payload);
-
         return store.state[payload.type + 'Actions'].find(action => action.id === payload.actionId);
     };
 
@@ -47,6 +45,7 @@ const useCards = () => {
                 const isStepDwarves = store.state.stepDwarves;
                 const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
+                console.log(selectedAction.type[0]);
                 switch (selectedAction.type[0]) {
                     case 'move':
                     case 'fly':
@@ -59,13 +58,9 @@ const useCards = () => {
                         if (isValid) {
                             _changeSelected(searchField, selectedField);
 
-                            if (selectedAction.crossbow || selectedAction.fire) {
-                                _availableFieldsToAction('attack');
-                            } else {
-                                _availableFieldsToAction(false);
-                            }
+                            _availableFieldsToAction('attack', selectedAction.attackRange);
                         } else if (selectedField) {
-                            _hit(characterInField, selectedAction.type[0]);
+                            _hit(characterInField, selectedAction);
                         }
                         break;
                     default:

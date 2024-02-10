@@ -92,6 +92,27 @@
         </div> -->
     </div>
 
+    <div class="characters-life" v-if="round > 0">
+        <template v-for="character in characters" :key="character.name">
+            <div class="character" :class="{ 'died': character.life <= 0 }">
+                <img :src="'./images/' + character.name + '.png'">
+
+                <div class="life__wrapper">
+                    <div class="life life--current">
+                        <template v-for="life in character.life">
+                            <span></span>
+                        </template>
+                    </div>
+                    <div class="life life--start">
+                        <template v-for="life in character.startlife">
+                            <span></span>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
     <game-modal></game-modal>
     <game-notification></game-notification>
     <game-end></game-end>

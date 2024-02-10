@@ -46,15 +46,10 @@ export default {
         _changeSelected(searchCharacter, characterSelected);
     },
     selectAction(state, payload) {
-        console.log('selectAction');
-        console.log(payload);
-        // state.stepDragon = !state.stepDragon;
-        // state.stepDwarves = !state.stepDwarves;
         const searchAction = _searchAction(payload);
         const actionSelected = _selectedAction();
 
         _enablingDisabledFields();
-
         _changeSelected(searchAction, actionSelected);
 
         state.activeAction = (state.activeAction === payload.actionId) ? null : payload.actionId;
