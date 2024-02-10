@@ -167,12 +167,12 @@ body {
     }
 
     .dwarf1 {
-        background-size: 110%;
-        background-position: -20px 10px;
+        background-size: 88%;
+        background-position: -10px 12px;
     }
 
     .dwarf2 {
-        background-size: 85%;
+        background-size: 80%;
         background-position: 8px 15px;
     }
 
@@ -185,7 +185,6 @@ body {
     .dwarf {
         width: 100%;
         height: 115%;
-        z-index: -1;
         pointer-events: none;
         flex-flow: wrap column;
         transition: .3s linear;
@@ -199,9 +198,6 @@ body {
     top: 0;
     right: 0;
     width: 350px;
-    background-color: #afafaf;
-    box-shadow: 0px -5px 10px rgb(0 0 0 / 75%);
-    border-radius: 0 0 0 10px;
     animation: 1s ease-in showToolbox;
 
     &__inner {
@@ -209,8 +205,8 @@ body {
         align-items: center;
         justify-content: center;
         flex-flow: wrap;
-        gap: 15px;
-        padding: 20px;
+        gap: 10px;
+        padding-top: 15px;
     }
 
     &__header {
@@ -221,9 +217,9 @@ body {
         margin: 0;
         text-transform: uppercase;
         background-color: #dbdbdb;
-        padding: 10px;
-        border-radius: 10px;
-        color: #e5202e;
+        padding: 10px 20px 10px;
+        border-radius: 10px 0 0 10px;
+        box-shadow: -5px 0px 10px rgba(0, 0, 0, 0.25);
     }
 
     &__desc {
@@ -232,6 +228,10 @@ body {
         font-size: 15px;
         margin: 0;
         font-weight: 600;
+        background-color: #dbdbdb;
+        border-radius: 10px 0 0 10px;
+        padding: 10px 20px 10px;
+        box-shadow: -5px 0px 10px rgba(0, 0, 0, 0.25);
     }
 }
 
@@ -259,7 +259,6 @@ body {
 
         &.disabled {
             bottom: -85px;
-            // animation: 1s ease-in showCardsDisabled;
             transition: .3s linear;
 
             .cart {
@@ -321,11 +320,21 @@ body {
             justify-content: center;
             width: 100%;
             height: 70px;
-            gap: 10px;
+            gap: 45px;
             position: relative;
-            animation: 1s ease-in showCards;
-            background-color: rgba(0, 0, 0, 0.08);
-            box-shadow: 0 -5px 20px rgb(0 0 0 / 20%);
+
+            &:before {
+                content: '';
+                background: linear-gradient(0deg, rgba(110, 110, 110, 0.90) 35%, rgba(255, 255, 255, 0) 100%);
+                clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+                transform: scaleX(0.5);
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                height: 140%;
+                animation: 1s ease-in showCharactersBg;
+            }
 
             .dwarf {
                 position: relative;
@@ -333,14 +342,26 @@ body {
                 width: 190px;
                 height: 190px;
                 margin-bottom: 10px;
-                bottom: 119px;
-                transition: .3s linear;
+                bottom: 130px;
+                transition: bottom .3s linear;
                 background-size: contain;
 
                 &.selected {
                     bottom: 140px;
-                    transition: .3s linear;
+                    transition: bottom .3s linear;
                 }
+            }
+
+            .dwarf1 {
+                animation: 1.75s ease-in showCharacters1;
+            }
+
+            .dwarf2 {
+                animation: 2s ease-in showCharacters2;
+            }
+
+            .dwarf3 {
+                animation: 1.75s ease-in showCharacters3;
             }
         }
     }
@@ -361,14 +382,15 @@ body {
         display: flex;
         align-items: center;
         gap: 15px;
-        background-color: #afafaf;
+        background-color: #dbdbdb;
         border-radius: 0 12px 12px 0;
         padding: 8px;
         width: 100%;
         box-shadow: 5px 0px 10px rgba(0, 0, 0, 0.25);
 
         &.died {
-            opacity: 0.5;
+            opacity: 0.25;
+            box-shadow: none;
         }
 
         img {
@@ -456,6 +478,85 @@ body {
         bottom: 0;
     }
 }
+
+@keyframes showCharactersBg {
+    0% {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scaleX(0.5);
+    }
+}
+
+@keyframes showCharacters1 {
+    0% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0);
+        right: -160px;
+    }
+
+    60% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0.5);
+        right: -160px;
+    }
+
+    100% {
+        bottom: 130px;
+        opacity: 1;
+        transform: scale(1);
+        right: 0;
+    }
+}
+
+@keyframes showCharacters2 {
+    0% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0);
+    }
+
+    60% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    100% {
+        bottom: 130px;
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes showCharacters3 {
+    0% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0);
+        left: -160px;
+    }
+
+    60% {
+        bottom: 145px;
+        opacity: 0;
+        transform: scale(0.5);
+        left: -160px;
+    }
+
+    100% {
+        bottom: 130px;
+        opacity: 1;
+        transform: scale(1);
+        left: 0;
+    }
+}
+
 
 @keyframes showCardsDisabled {
     0% {
