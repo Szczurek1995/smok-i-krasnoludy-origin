@@ -18,7 +18,7 @@ const useCards = () => {
     }
 
     const _searchAction = (payload) => {
-        return store.state[payload.type + 'Actions'].find(action => action.id === payload.actionId);
+        return store.state[payload.character + 'Actions'].find(action => action.id === payload.actionId);
     };
 
     const _changeSelected = (search, selectedEl) => {

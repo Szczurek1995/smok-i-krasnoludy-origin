@@ -198,7 +198,7 @@ body {
     top: 0;
     right: 0;
     width: 350px;
-    animation: 1s ease-in showToolbox;
+    animation: 1.05s ease-in showToolbox;
 
     &__inner {
         display: flex;
@@ -325,7 +325,7 @@ body {
 
             &:before {
                 content: '';
-                background: linear-gradient(0deg, rgba(110, 110, 110, 0.90) 35%, rgba(255, 255, 255, 0) 100%);
+                background: linear-gradient(0deg, #7e7e7e 35%, rgba(255, 255, 255, 0) 100%);
                 clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
                 transform: scaleX(0.5);
                 position: absolute;
@@ -357,7 +357,7 @@ body {
             }
 
             .dwarf2 {
-                animation: 2s ease-in showCharacters2;
+                animation: 1.75s ease-in showCharacters2;
             }
 
             .dwarf3 {

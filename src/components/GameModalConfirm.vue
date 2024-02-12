@@ -29,7 +29,7 @@ const store = useStore();
 
 // Computed properties
 const modeGame = computed(() => store.getters.modeGame);
-const modeGamePL = computed(() => store.getters.modeGame === 'attack' ? 'Atak' : 'Obrona');
+const modeGamePL = computed(() => modeGame.value === 'attack' ? 'Atak' : 'Obrona');
 </script>
 
 <style lang="scss">

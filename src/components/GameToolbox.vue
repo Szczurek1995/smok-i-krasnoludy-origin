@@ -15,7 +15,10 @@
             </h3>
             <p class="toolbox__desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
             <p class="toolbox__desc" v-if="round > 0">
-                - Najpierw wybierz kartę, a później bohatera którego chcesz przemieścić lub zaatakować
+                1. Wybierz kartę<br>
+                2. Wybierz bohatera którym chcesz wykonać akcję, a następnie: <br>
+                - Jeśli chcesz się przemieścić wybierz dostępne miejsce na planszy<br>
+                - Jeśli chcesz zatakować wybierz oponenta w zasięgu ataku
             </p>
         </div>
     </div>
@@ -61,21 +64,17 @@
                 Karty dla smoka
             </div>
             <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name"
-                @click="selectAction(action.id, 'dragon')">
+                @click="action.type.length === 1 ? selectAction(action.id, 'dragon') : ''">
+
                 <img :src="'./images/dragon/' + action.name + '.jpg'" v-if="stepDragon">
                 <img :src="'./images/dragon/dragonback.jpg'" v-else>
-                <!-- {{ action.name }}<br><br>
-                <img :src="'./images/dwarves/' + action.name + '.jpg'">
-                <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
-                    {{ type }}<br>
 
-                    <span v-if="action.move > 0 && type === 'move'">move: {{ action.move }}<br></span>
-                    <span v-if="action.fly > 0 && type === 'move'">fly: {{ action.fly }}<br></span>
-                    <span v-if="action.attack > 0 && type === 'attack'">attack: {{ action.attack }}<br></span>
-                    <span v-if="action.fire > 0 && type === 'attack'">fire: {{ action.fire }}<br></span>
-                    <span v-if="action.defense > 0 && type === 'defense'">defense: {{ action.defense }}<br></span>
-                    <span v-if="action.count > 0">count: {{ action.count }}</span>
-                </div> -->
+                <div class="card_types-wrapper">
+                    <div v-for="element in action.type" @click="selectAction(action.id, 'dragon')"
+                        :key="action.name + element">
+                        {{ element }}
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -113,17 +112,18 @@
         </template>
     </div>
 
-    <game-modal></game-modal>
+    <game-modal-confirm></game-modal-confirm>
     <game-notification></game-notification>
     <game-end></game-end>
 </template>
 
 <script setup>
-import GameModal from './GameModalConfirm.vue';
-import GameEnd from './GameEnd.vue';
-import GameNotification from './GameModalNotification.vue';
 import { computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
+
+import GameModalConfirm from './GameModalConfirm.vue';
+import GameNotification from './GameModalNotification.vue';
+import GameEnd from './GameEnd.vue';
 
 const store = useStore();
 
@@ -146,8 +146,8 @@ const setPositionCharacter = (characterName) => {
     store.dispatch('setPositionCharacter', characterName);
 };
 
-const selectAction = (actionId, type) => {
-    store.dispatch('selectAction', { actionId, type });
+const selectAction = (actionId, character) => {
+    store.dispatch('selectAction', { actionId, character });
 };
 
 const randomizeCards = () => {
