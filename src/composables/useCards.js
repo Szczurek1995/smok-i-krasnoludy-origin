@@ -21,17 +21,23 @@ const useCards = () => {
         return store.state[payload.character + 'Actions'].find(action => action.id === payload.actionId);
     };
 
-    const _changeSelected = (search, selectedEl) => {
+    const _changeSelected = (search, selectedEl, chosenAction) => {
+        const resetSelection = (item) => {
+            item.selected = false;
+            if (chosenAction) search.chosen = '';
+        };
+    
         if (search && search.selected) {
-            search.selected = false;
+            resetSelection(search);
         } else {
             if (selectedEl) {
-                selectedEl.selected = false;
+                resetSelection(selectedEl);
             }
-
+    
+            if (chosenAction) search.chosen = chosenAction;
             search.selected = true;
         }
-    }
+    };
 
     const _takeAction = async (searchField, characterInField) => {
         const selectedAction = _selectedAction();
@@ -45,13 +51,12 @@ const useCards = () => {
                 const isStepDwarves = store.state.stepDwarves;
                 const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
-                console.log(selectedAction.type[0]);
-                switch (selectedAction.type[0]) {
+                switch (selectedAction.chosen) {
                     case 'move':
                     case 'fly':
                         if (isValid) {
                             _changeSelected(searchField, selectedField);
-                            _availableFieldsToAction(selectedAction.type[0]);
+                            _availableFieldsToAction(selectedAction.chosen);
                         }
                         break;
                     case 'attack':
@@ -67,7 +72,7 @@ const useCards = () => {
                         console.log('default - selectAction')
                         break;
                 }
-            } else if (!characterInField && selectedField && selectedAction.type[0] !== 'attack') {
+            } else if (!characterInField && selectedField && selectedAction.chosen !== 'attack') {
                 _move(searchField, selectedAction);
             }
         } else {

@@ -37,9 +37,27 @@
                 Karty dla krasnoludów
             </div>
             <div v-for="action in dwarvesActions" class="cart" :class="{ 'active': action.selected }" :key="action.name"
-                @click="selectAction(action.id, 'dwarves')">
+                @click="action.type.length === 1 ? selectAction(action.id, 'dwarves', action.type[0]) : ''">
                 <img :src="'./images/dwarves/' + action.name + '.jpg'" v-if="stepDwarves">
                 <img :src="'./images/dwarves/dwarvesback.jpg'" v-else>
+
+                <div class="card_types-wrapper" v-if="action.type.length === 2">
+                    <div v-for="element in action.type" @click="selectAction(action.id, 'dwarves', element)"
+                        :key="action.name + element">
+                        
+                        <template v-if="element === 'attack'">
+                            {{ action.attack }}
+                        </template>
+                        <template v-if="element === 'move'">
+                            {{ action.move }}
+                        </template>
+                        <template v-if="element === 'defense'">
+                            {{ action.defense }}
+                        </template>                        
+
+                        {{ element }}
+                    </div>
+                </div>
 
                 <!-- <div v-for="type in action.type" @click="selectAction(action.name, type)" :key="action.name + type">
                 
@@ -64,14 +82,25 @@
                 Karty dla smoka
             </div>
             <div v-for="action in dragonActions" class="cart" :class="{ 'active': action.selected }" :key="action.name"
-                @click="action.type.length === 1 ? selectAction(action.id, 'dragon') : ''">
+                @click="action.type.length === 1 ? selectAction(action.id, 'dragon', action.type[0]) : ''">
 
                 <img :src="'./images/dragon/' + action.name + '.jpg'" v-if="stepDragon">
                 <img :src="'./images/dragon/dragonback.jpg'" v-else>
 
-                <div class="card_types-wrapper">
-                    <div v-for="element in action.type" @click="selectAction(action.id, 'dragon')"
+                <div class="card_types-wrapper" v-if="action.type.length === 2">
+                    <div v-for="element in action.type" @click="selectAction(action.id, 'dragon', element)"
                         :key="action.name + element">
+                        
+                        <template v-if="element === 'attack'">
+                            {{ action.attack }}
+                        </template>
+                        <template v-if="element === 'move'">
+                            {{ action.move }}
+                        </template>
+                        <template v-if="element === 'defense'">
+                            {{ action.defense }}
+                        </template>                        
+
                         {{ element }}
                     </div>
                 </div>
@@ -146,8 +175,8 @@ const setPositionCharacter = (characterName) => {
     store.dispatch('setPositionCharacter', characterName);
 };
 
-const selectAction = (actionId, character) => {
-    store.dispatch('selectAction', { actionId, character });
+const selectAction = (actionId, character, chosenAction) => {
+    store.dispatch('selectAction', { actionId, character, chosenAction });
 };
 
 const randomizeCards = () => {

@@ -48,9 +48,9 @@ export default {
     selectAction(state, payload) {
         const searchAction = _searchAction(payload);
         const actionSelected = _selectedAction();
-
+        
         _enablingDisabledFields();
-        _changeSelected(searchAction, actionSelected);
+        _changeSelected(searchAction, actionSelected, payload.chosenAction);
 
         state.activeAction = (state.activeAction === payload.actionId) ? null : payload.actionId;
     },
