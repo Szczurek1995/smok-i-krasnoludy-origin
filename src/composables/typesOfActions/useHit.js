@@ -18,9 +18,6 @@ const hitAction = () => {
         if (modalAccepted) {
             const defenseConfirm = await _defense();
             if (!defenseConfirm) {
-                
-                console.log('hit');
-
                 if (selectedAction.attack === 1) {
                     searchCharacter.life -= 1;
                 } else if (selectedAction.attack === 2) {
@@ -30,8 +27,6 @@ const hitAction = () => {
                 }
 
                 if (searchCharacter.life <= 0) {
-                    console.log(searchFieldCharacter);
-                    
                     searchFieldCharacter.character = '';
                     searchCharacter.life = 0;
                 }

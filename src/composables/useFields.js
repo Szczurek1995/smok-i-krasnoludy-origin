@@ -20,37 +20,29 @@ const useFields = () => {
         })
     };
 
-    const _availableFieldsToAction = (type, type2) => {
+    const _availableFieldsToAction = (attackType, attackRange) => {
         const selectedField = _selectedField();
-        
+
         if (!selectedField) {
-            // No selected field, enabling disabled fields
             _enablingDisabledFields();
             return;
         }
 
-        if (type === 'fly') {
-            return;
-        }
+        if (attackType === 'fly') return;
 
-        // Disabling active fields
-        store.state.arrayFields.forEach((field) => {
-            if (!field.disabled) field.disabled = true;
-        });
+        store.state.arrayFields.forEach(field => field.disabled = true);
 
-        // Enabling available fields
-        if (type === 'attack') {
-            if (type2 === 'long') {
-                selectedField.attackFields.forEach((idField) => {
-                    const field = store.state.arrayFields.find(field => field.id === idField);
-                    field.disabled = false;
-                });
-            } else {
-                selectedField.accessFields.forEach((idField) => {
-                    const field = store.state.arrayFields.find(field => field.id === idField);
-                    field.disabled = false;
-                });
+        if (attackType === 'attack') {
+            let typeFields = 'accessFields';
+
+            if (attackRange === 'long') {
+                typeFields = 'attackFields';
             }
+
+            selectedField[typeFields].forEach((idField) => {
+                const field = store.state.arrayFields.find(field => field.id === idField);
+                field.disabled = false;
+            });
         } else {
             selectedField.accessFields.forEach((idField) => {
                 const field = store.state.arrayFields.find(field => field.id === idField && !field.character);

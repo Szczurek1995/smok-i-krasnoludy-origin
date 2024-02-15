@@ -261,7 +261,7 @@ body {
             bottom: -85px;
             transition: .3s linear;
 
-            .cart {
+            .card {
                 pointer-events: none;
             }
         }
@@ -274,14 +274,13 @@ body {
         width: 100%;
     }
 
-    .cart {
+    .card {
         display: flex;
         align-items: center;
         justify-content: center;
         flex-flow: wrap;
         position: relative;
         cursor: pointer;
-        background-color: white;
         border-radius: 10px 10px 0 0;
         min-width: 140px;
         max-width: 140px;
@@ -291,26 +290,53 @@ body {
         bottom: 0;
         transition: .3s linear;
         box-shadow: none;
-        overflow: hidden;
 
         img {
             max-width: 100%;
             height: auto;
             width: 100%;
+            border-radius: 10px 10px 0 0;
         }
 
         &:hover {
             transition: .3s linear;
-            box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
+
+            img {
+                transition: .3s linear;
+                box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
+            }
         }
 
         &.active {
             bottom: 12px;
             border-radius: 10px;
-            background-color: black;
-            color: white;
-            box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
-            transition: .3s linear;
+
+            img {
+                transition: .3s linear;
+                box-shadow: 5px 5px 10px rgb(0 0 0 / 75%);
+                border-radius: 10px;
+            }
+
+            .card_types-wrapper {
+                display: flex;
+            }
+        }
+
+        &_types {
+            &-wrapper {
+                display: none;
+                position: absolute;
+                top: -45px;
+                gap: 15px;
+
+                &>div {
+                    background-color: #dbdbdb;
+                    font-size: 20px;
+                    padding: 5px 10px;
+                    border-radius: 10px;
+                    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.75);
+                }
+            }
         }
     }
 

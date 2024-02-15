@@ -1,12 +1,11 @@
 import useCharacter from '@/composables/useCharacter.js';
 import useFields from '@/composables/useFields.js';
 import useCards from '@/composables/useCards.js';
-import useMove from '@/composables/typesOfActions/useMove';
 import { arrayDwarvesActions, arrayDragonActions } from '@/const/variables.js';
 
-const { _searchCharacter, _selectedCharacter } = useCharacter();
+const { _searchCharacter, _selectedCharacter, _disabledCharacter } = useCharacter();
 const { _searchField, _enablingDisabledFields } = useFields();
-const { _selectedAction, _searchAction, _changeSelected, _takeAction, _randomizeCards } = useCards();
+const { _selectedAction, _searchAction, _changeSelected, _takeAction, _randomizeCards, _removeUsedAction } = useCards();
 
 export default {
     randomizeCards(state) {
@@ -15,6 +14,7 @@ export default {
     },
     actionField(state, payload) {
         const characterSelected = _selectedCharacter();
+        const disabledCharacter = _disabledCharacter();
         const searchField = _searchField(payload.id);
 
         if (state.round === 0) {
@@ -22,9 +22,8 @@ export default {
                 searchField.character = characterSelected.name;
                 characterSelected.selected = false;
                 characterSelected.disabled = true;
-                state.setCharacterCount += 1;
 
-                if (state.setCharacterCount === 3) {
+                if (disabledCharacter.length === 3) {
                     state.round = 1;
                     state.stepDragon = true;
 
@@ -51,15 +50,12 @@ export default {
         
         _enablingDisabledFields();
         _changeSelected(searchAction, actionSelected, payload.chosenAction);
-
-        state.activeAction = (state.activeAction === payload.actionId) ? null : payload.actionId;
     },
     handleRoundEnd(state) {
-        const actionSelected = _selectedAction();
+        // const actionSelected = _selectedAction();
 
-        if (actionSelected) actionSelected.selected = false;
-        state.activeAction = null
-
+        _removeUsedAction();
+        
         if (state.numberOfMoves >= 3 && state.stepDwarves) {
             state.round += 1;
         }

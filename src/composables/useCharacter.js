@@ -5,13 +5,18 @@ const useCharacter = () => {
         return store.state.arrayCharacters.find(character => character.name === nameCharacter);
     }
 
-    const _selectedCharacter= () => {
+    const _disabledCharacter = () => {
+        return store.state.arrayCharacters.filter(character => character.disabled);
+    }
+
+    const _selectedCharacter = () => {
         return store.state.arrayCharacters.find(character => character.selected);
     }
 
     return {
         _searchCharacter,
-        _selectedCharacter
+        _selectedCharacter,
+        _disabledCharacter
     }
 }
 

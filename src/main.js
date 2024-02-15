@@ -14,14 +14,12 @@ const store = createStore({
             stepDragon: false,
             stepDwarves: false,
             numberOfMoves: 1,
-            setCharacterCount: 0,
             round: 0,
             roundInfo: roundInfo,
             arrayCharacters: arrayCharacters,
             arrayFields: arrayFields,
             dwarvesActions: null,
             dragonActions: null,
-            activeAction: null,
             modeGame: null,
             doubleMove: 1
         }
