@@ -1,7 +1,6 @@
 import useCharacter from '@/composables/useCharacter.js';
 import useFields from '@/composables/useFields.js';
 import useCards from '@/composables/useCards.js';
-import { arrayDwarvesActions, arrayDragonActions } from '@/const/variables.js';
 
 const { _searchCharacter, _selectedCharacter, _disabledCharacter } = useCharacter();
 const { _searchField, _enablingDisabledFields } = useFields();
@@ -9,8 +8,8 @@ const { _selectedAction, _searchAction, _changeSelected, _takeAction, _randomize
 
 export default {
     randomizeCards(state) {
-        state.dwarvesActions = _randomizeCards(arrayDwarvesActions, 6);
-        state.dragonActions = _randomizeCards(arrayDragonActions, 6);
+        state.dwarvesActions = _randomizeCards(state.allDwarvesActions, 6);
+        state.dragonActions = _randomizeCards(state.allDragonActions, 6);
     },
     actionField(state, payload) {
         const characterSelected = _selectedCharacter();
@@ -47,7 +46,7 @@ export default {
     selectAction(state, payload) {
         const searchAction = _searchAction(payload);
         const actionSelected = _selectedAction();
-        
+
         _enablingDisabledFields();
         _changeSelected(searchAction, actionSelected, payload.chosenAction);
     },
@@ -55,7 +54,7 @@ export default {
         // const actionSelected = _selectedAction();
 
         _removeUsedAction();
-        
+
         if (state.numberOfMoves >= 3 && state.stepDwarves) {
             state.round += 1;
         }

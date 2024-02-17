@@ -14,7 +14,7 @@ const useMove = () => {
             searchField.selected = true;
 
             store.state.doubleMove += 1;
-            _availableFieldsToAction();
+            _availableFieldsToAction('move', 'double');
         } else {
             _enablingDisabledFields();
             store.state.doubleMove = 1;
@@ -24,8 +24,7 @@ const useMove = () => {
     };
 
     return {
-        _move,
-        _enablingDisabledFields
+        _move
     };
 };
 

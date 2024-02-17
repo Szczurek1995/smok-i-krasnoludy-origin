@@ -20,7 +20,7 @@ const useFields = () => {
         })
     };
 
-    const _availableFieldsToAction = (attackType, attackRange) => {
+    const _availableFieldsToAction = (selectedAction) => {
         const selectedField = _selectedField();
 
         if (!selectedField) {
@@ -28,14 +28,14 @@ const useFields = () => {
             return;
         }
 
-        if (attackType === 'fly') return;
+        if (selectedAction.chosen === 'fly') return;
 
         store.state.arrayFields.forEach(field => field.disabled = true);
 
-        if (attackType === 'attack') {
+        if (selectedAction.chosen ===  'attack') {
             let typeFields = 'accessFields';
 
-            if (attackRange === 'long') {
+            if (selectedAction.attackRange === 'long') {
                 typeFields = 'attackFields';
             }
 

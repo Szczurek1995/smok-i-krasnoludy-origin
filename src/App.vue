@@ -1,18 +1,23 @@
 <template>
-    <GameFields />
-    <GameToolbox />
+    <game-fields />
+    <game-toolbox />
 </template>
 
-<script>
+<script setup>
+import { onMounted } from 'vue';
+import { useStore } from 'vuex';
 import GameToolbox from './components/GameToolbox.vue'
 import GameFields from './components/GameFields.vue'
 
-export default {
-    components: {
-        GameToolbox,
-        GameFields
-    }
-}
+const store = useStore();
+
+onMounted(() => {
+    randomizeCards();
+})
+
+const randomizeCards = () => {
+    store.dispatch('randomizeCards');
+};
 </script>
 
 <style lang="scss">
@@ -188,7 +193,7 @@ body {
         pointer-events: none;
         flex-flow: wrap column;
         transition: .3s linear;
-        animation: 1s ease-in 0s 1 showField;
+        // animation: 1s ease-in 0s 1 showField;
         transform: rotate(90deg);
     }
 }
@@ -236,42 +241,52 @@ body {
 }
 
 .cards {
-    position: fixed;
-    left: 0;
-    bottom: 0;
     display: flex;
-    justify-content: center;
-    width: 100%;
+    justify-content: space-between;
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%, 0);
+    bottom: 0;
+    padding: 0 0 0 65px;
+    gap: 30px;
+    max-width: 1815px;
+    width: calc(100% - 60px);
+
+    &__header {
+        text-align: center;
+        text-transform: uppercase;
+        background-color: #dbdbdb;
+        padding: 4px 0;
+        font-size: 16px;
+        font-weight: bold;
+        line-height: 1;
+        transform: rotate(270deg);
+        border-radius: 0 8px 8px 0;
+        position: absolute;
+        width: 216px;
+        left: -134px;
+        bottom: 88px;
+    }
 
     &__wrapper {
         position: relative;
         display: flex;
-        justify-content: center;
         align-items: flex-end;
         flex-flow: wrap;
-        gap: 15px 8px;
-        transition: .3s linear;
-        bottom: 0;
-
-        &:not(.disabled) {
-            animation: 1s ease-in showCards;
-        }
+        gap: 0 5px;
+        transition: opacity .3s linear;
+        opacity: 1;
+        width: calc(50% - 30px);
+        animation: 1s ease-in showCards;
 
         &.disabled {
-            bottom: -85px;
-            transition: .3s linear;
+            opacity: 0.5;
+            transition: opacity .3s linear;
 
             .card {
                 pointer-events: none;
             }
         }
-    }
-
-    &__header {
-        text-align: center;
-        text-transform: uppercase;
-        color: white;
-        width: 100%;
     }
 
     .card {
@@ -582,7 +597,6 @@ body {
         left: 0;
     }
 }
-
 
 @keyframes showCardsDisabled {
     0% {

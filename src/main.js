@@ -20,6 +20,8 @@ const store = createStore({
             arrayFields: arrayFields,
             dwarvesActions: null,
             dragonActions: null,
+            allDwarvesActions: arrayDwarvesActions,
+            allDragonActions: arrayDragonActions,
             modeGame: null,
             doubleMove: 1
         }

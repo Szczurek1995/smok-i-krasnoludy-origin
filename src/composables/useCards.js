@@ -62,35 +62,34 @@ const useCards = () => {
             const isStepDwarves = store.state.stepDwarves;
             const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
-            switch (selectedAction.chosen) {
-                case 'move':
-                case 'fly':
-                    if (isValid) {
-                        _changeSelected(searchField, selectedField);
-                        _availableFieldsToAction(selectedAction.chosen);
-                    }
-                    break;
-                case 'attack':
-                    if (isValid) {
-                        _changeSelected(searchField, selectedField);
-                        _availableFieldsToAction('attack', selectedAction.attackRange);
-                    } else if (selectedField) {
-                        _hit(characterInField, selectedAction);
-                    }
-                    break;
-                default:
-                    console.log('default - selectAction');
-                    break;
+            if (isValid) {
+                _changeSelected(searchField, selectedField);
+                _availableFieldsToAction(selectedAction);
             }
+
+            if (selectedAction.chosen === 'attack' && !isValid && selectedField) {
+                _hit(characterInField, selectedAction);
+            }
+
         } else if (selectedField && selectedAction.chosen !== 'attack') {
             _move(searchField, selectedAction);
         }
     };
 
     const _randomizeCards = (array, count) => {
-        const shuffledArray = array.slice().sort(() => Math.random() - 0.5);
+        var newArray = [];
 
-        return shuffledArray.slice(0, count);
+        if (array.length <= count) {
+            return array;
+        }
+
+        while (newArray.length < count) {
+            var randomIndex = Math.floor(Math.random() * array.length);
+            var randomElement = array.splice(randomIndex, 1)[0];
+            newArray.push(randomElement);
+        }
+
+        return newArray;
     };
 
     const _removeUsedAction = () => {

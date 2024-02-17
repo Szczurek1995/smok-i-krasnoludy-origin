@@ -18,12 +18,12 @@ const useModal = () => {
 
             accept.addEventListener('click', handleAccept);
             discard.addEventListener('click', handleDiscard);
-            close.addEventListener('click', handleDiscard);
+            if (close) close.addEventListener('click', handleDiscard);
 
             const cleanup = () => {
                 accept.removeEventListener('click', handleAccept);
                 discard.removeEventListener('click', handleDiscard);
-                close.removeEventListener('click', handleDiscard);
+                if (close) close.removeEventListener('click', handleDiscard);
             };
 
             modal.addEventListener('animationend', cleanup);
@@ -42,7 +42,7 @@ const useModal = () => {
         };
 
         timeout = setTimeout(handleClose, 1500);
-        
+
         modal.classList.add('active');
 
         close.addEventListener('click', handleClose);
