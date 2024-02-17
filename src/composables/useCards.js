@@ -51,31 +51,72 @@ const useCards = () => {
         }
     };
 
+    // const _takeCard = async (searchField, characterInField) => {
+    //     const selectedCard = _selectedCard();
+    //     const selectedField = _selectedField();
+    //     const { group } = characterInField;
+    //     const isDwarfGroup = group === 'dwarves';
+    //     const isDragonGroup = group === 'dragon';
+    //     const isStepDragon = store.state.stepDragon;
+    //     const isStepDwarves = store.state.stepDwarves;
+    //     const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
+
+    //     if (!selectedCard.chosen) {
+    //         _openModalNotification();
+    //         return;
+    //     }
+        
+    //     if (selectedCard.chosen && isValid && selectedCard.chosen !== 'defense') {
+    //         _changeSelectedField(searchField, selectedField);
+    //         _availableFieldsToCard(selectedCard);
+    //     } else {
+    //         if (selectedCard.chosen === 'attack' && selectedField && characterInField && !isValid) {
+    //             console.log(characterInField);
+    //             _hit(characterInField, selectedCard);
+    //         } else if (!characterInField && selectedField && selectedCard.chosen !== 'attack' && selectedCard.chosen !== 'defense') {
+    //             _move(searchField, selectedCard);
+    //         }
+    //     }
+    // };
+
     const _takeCard = async (searchField, characterInField) => {
         const selectedCard = _selectedCard();
         const selectedField = _selectedField();
-        const { group } = characterInField;
-        const isDwarfGroup = group === 'dwarves';
-        const isDragonGroup = group === 'dragon';
-        const isStepDragon = store.state.stepDragon;
-        const isStepDwarves = store.state.stepDwarves;
-        const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
         if (!selectedCard.chosen) {
             _openModalNotification();
             return;
         }
-        
-        if (selectedCard.chosen && isValid && selectedCard.chosen !== 'defense') {
-            _changeSelectedField(searchField, selectedField);
-            _availableFieldsToCard(selectedCard);
-        } else {
-            if (selectedCard.chosen === 'attack' && selectedField && characterInField && !isValid) {
-                console.log(characterInField);
-                _hit(characterInField, selectedCard);
-            } else if (!characterInField && selectedField && selectedCard.chosen !== 'attack' && selectedCard.chosen !== 'defense') {
-                _move(searchField, selectedCard);
+
+        if (characterInField) {
+            const isDwarfGroup = characterInField.group === 'dwarves';
+            const isDragonGroup = characterInField.group === 'dragon';
+            const isStepDragon = store.state.stepDragon;
+            const isStepDwarves = store.state.stepDwarves;
+            const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
+
+            switch (selectedCard.chosen) {
+                case 'move':
+                case 'fly':
+                    if (isValid) {
+                        _changeSelectedField(searchField, selectedField);
+                        _availableFieldsToCard(selectedCard);
+                    }
+                    break;
+                case 'attack':
+                    if (isValid) {
+                        _changeSelectedField(searchField, selectedField);
+                        _availableFieldsToCard(selectedCard);
+                    } else if (selectedField) {
+                        _hit(characterInField, selectedCard);
+                    }
+                    break;
+                default:
+                    console.log('default - selectCard');
+                    break;
             }
+        } else if (selectedField && selectedCard.chosen !== 'attack') {
+            _move(searchField, selectedCard);
         }
     };
 
