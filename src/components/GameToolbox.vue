@@ -35,7 +35,7 @@
         <div class="cards__wrapper cards__wrapper--dwarves" v-if="round > 0"
             :class="{ 'disabled': stepDragon || round === 0 }">
             <div class="cards__header">
-                Karty dla<br>krasnoludów
+                Krasnoludy
             </div>
             <div v-for="card in dwarvesCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dwarves', card.type[0]) : selectCard(card.id, 'dwarves', null)">
@@ -64,7 +64,7 @@
         <div class="cards__wrapper cards__wrapper--dragon" v-if="round > 0"
             :class="{ 'disabled': stepDwarves || round === 0 }">
             <div class="cards__header">
-                Karty dla<br>smoka
+                Smok
             </div>
             <div v-for="card in dragonCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dragon', card.type[0]) : selectCard(card.id, 'dragon', null)">

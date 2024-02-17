@@ -256,16 +256,16 @@ body {
         text-align: center;
         text-transform: uppercase;
         background-color: #dbdbdb;
-        padding: 4px 0;
-        font-size: 16px;
+        padding: 8px 0;
+        font-size: 18px;
         font-weight: bold;
         line-height: 1;
         transform: rotate(270deg);
         border-radius: 0 8px 8px 0;
         position: absolute;
         width: 216px;
-        left: -134px;
-        bottom: 88px;
+        left: -130px;
+        bottom: 92px;
     }
 
     &__wrapper {
