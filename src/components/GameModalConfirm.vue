@@ -1,5 +1,5 @@
 <template>
-    <div id="game-modal-action" class="game-modal">
+    <div id="game-modal-card" class="game-modal">
         <div class="game-modal__inner">
             <button class="button close" v-if="modeGame === 'attack'">
                 &#x2715;

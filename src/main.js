@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import { createStore } from 'vuex';
 import App from './App.vue'
 
-import { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions } from './const/variables.js';
+import { roundInfo, arrayCharacters, arrayFields, arrayDwarvesCards, arrayDragonCards } from './const/variables.js';
 
 import getters from './store/getters.js'
 import mutations from './store/mutations.js'
@@ -18,10 +18,10 @@ const store = createStore({
             roundInfo: roundInfo,
             arrayCharacters: arrayCharacters,
             arrayFields: arrayFields,
-            dwarvesActions: null,
-            dragonActions: null,
-            allDwarvesActions: arrayDwarvesActions,
-            allDragonActions: arrayDragonActions,
+            dwarvesCards: null,
+            dragonCards: null,
+            allDwarvesCards: arrayDwarvesCards,
+            allDragonCards: arrayDragonCards,
             modeGame: null,
             doubleMove: 1
         }

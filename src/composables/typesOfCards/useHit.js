@@ -1,14 +1,14 @@
 import store from '@/main.js';
 import useModal from '@/composables/useModal.js';
-import useDefense from '@/composables/typesOfActions/useDefense.js';
+import useDefense from '@/composables/typesOfCards/useDefense.js';
 import useFields from '@/composables/useFields';
 
 const { _openModalConfirm } = useModal();
 const { _defense } = useDefense();
 const { _selectedField, _enablingDisabledFields, _searchFieldCharacter } = useFields();
 
-const hitAction = () => {
-    const _hit = async (searchCharacter, selectedAction) => {
+const hitCard = () => {
+    const _hit = async (searchCharacter, selectedCard) => {
         store.dispatch('setGameMode', 'attack');
 
         const selectedField = _selectedField();
@@ -18,11 +18,11 @@ const hitAction = () => {
         if (modalAccepted) {
             const defenseConfirm = await _defense();
             if (!defenseConfirm) {
-                if (selectedAction.attack === 1) {
+                if (selectedCard.attack === 1 || selectedCard.doubleattack === 1) {
                     searchCharacter.life -= 1;
-                } else if (selectedAction.attack === 2) {
+                } else if (selectedCard.attack === 2) {
                     searchCharacter.life -= 2;
-                } else if (selectedAction.attack === 3) {
+                } else if (selectedCard.attack === 3) {
                     searchCharacter.life -= 3;
                 }
 
@@ -40,4 +40,4 @@ const hitAction = () => {
     return { _hit };
 };
 
-export default hitAction;
+export default hitCard;

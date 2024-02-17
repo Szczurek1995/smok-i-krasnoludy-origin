@@ -37,12 +37,12 @@
             <div class="cards__header">
                 Karty dla<br>krasnoludów
             </div>
-            <div v-for="action in dwarvesActions" class="card" :class="{ 'active': action.selected }" :key="action.name"
-                @click="action.type.length === 1 ? selectAction(action.id, 'dwarves', action.type[0]) : selectAction(action.id, 'dwarves')">
+            <div v-for="card in dwarvesCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
+                @click="card.type.length === 1 ? selectCard(card.id, 'dwarves', card.type[0]) : selectCard(card.id, 'dwarves', null)">
 
-                <div class="card_types-wrapper" v-if="action.type.length === 2">
-                    <div v-for="element in action.type" @click="selectAction(action.id, 'dwarves', element)"
-                        :key="'dwarves' + action.id">
+                <div class="card_types-wrapper" v-if="card.type.length === 2">
+                    <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dwarves', element)"
+                        :key="'dwarves' + card.id" :class="{ 'active': card.chosen === element }">
 
                         <template v-if="element === 'attack'">
                             Atak
@@ -56,7 +56,7 @@
                     </div>
                 </div>
 
-                <img :src="'./images/dwarves/' + action.name + '.jpg'" v-if="stepDwarves">
+                <img :src="'./images/dwarves/' + card.name + '.jpg'" v-if="stepDwarves">
                 <img :src="'./images/dwarves/dwarvesback.jpg'" v-else>
             </div>
         </div>
@@ -66,12 +66,12 @@
             <div class="cards__header">
                 Karty dla<br>smoka
             </div>
-            <div v-for="action in dragonActions" class="card" :class="{ 'active': action.selected }" :key="action.name"
-                @click="action.type.length === 1 ? selectAction(action.id, 'dragon', action.type[0]) : selectAction(action.id, 'dragon')">
+            <div v-for="card in dragonCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
+                @click="card.type.length === 1 ? selectCard(card.id, 'dragon', card.type[0]) : selectCard(card.id, 'dragon', null)">
 
-                <div class="card_types-wrapper" v-if="action.type.length === 2">
-                    <div v-for="element in action.type" @click="selectAction(action.id, 'dragon', element)"
-                        :key="'dragon' + action.id">
+                <div class="card_types-wrapper" v-if="card.type.length === 2">
+                    <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dragon', element)"
+                        :key="'dragon' + card.id" :class="{ 'active': card.chosen === element }">
 
                         <template v-if="element === 'attack'">
                             Atak
@@ -85,7 +85,7 @@
                     </div>
                 </div>
 
-                <img :src="'./images/dragon/' + action.name + '.jpg'" v-if="stepDragon">
+                <img :src="'./images/dragon/' + card.name + '.jpg'" v-if="stepDragon">
                 <img :src="'./images/dragon/dragonback.jpg'" v-else>
             </div>
         </div>
@@ -129,8 +129,8 @@ const store = useStore();
 
 // Computed properties
 const characters = computed(() => store.getters.characters);
-const dwarvesActions = computed(() => store.getters.dwarvesActions);
-const dragonActions = computed(() => store.getters.dragonActions);
+const dwarvesCards = computed(() => store.getters.dwarvesCards);
+const dragonCards = computed(() => store.getters.dragonCards);
 const round = computed(() => store.getters.round);
 const roundInfo = computed(() => store.getters.roundInfo);
 const stepDwarves = computed(() => store.getters.stepDwarves);
@@ -142,7 +142,7 @@ const setPositionCharacter = (characterName) => {
     store.dispatch('setPositionCharacter', characterName);
 };
 
-const selectAction = (actionId, character, chosenAction) => {
-    store.dispatch('selectAction', { actionId, character, chosenAction });
+const selectCard = (id, character, chosen) => {
+    store.dispatch('selectCard', { id, character, chosen });
 };
 </script>

@@ -349,7 +349,12 @@ body {
                     font-size: 20px;
                     padding: 5px 10px;
                     border-radius: 10px;
-                    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.75);
+
+                    &.active {
+                        color: #ffff;
+                        background-color: rgba(0, 0, 0, 0.65);
+                        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.75);
+                    }
                 }
             }
         }

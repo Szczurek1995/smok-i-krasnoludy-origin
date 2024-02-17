@@ -8,11 +8,11 @@ export default {
     characterLifeName: (state) => (name) => {
         return state.arrayCharacters.find(character => character.name === name).life;
     },
-    dragonActions(state) {
-        return state.dragonActions;
+    dragonCards(state) {
+        return state.dragonCards;
     },
-    dwarvesActions(state) {
-        return state.dwarvesActions;
+    dwarvesCards(state) {
+        return state.dwarvesCards;
     },
     round(state) {
         return state.round;

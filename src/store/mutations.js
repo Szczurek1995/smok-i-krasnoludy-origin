@@ -2,16 +2,16 @@ import useCharacter from '@/composables/useCharacter.js';
 import useFields from '@/composables/useFields.js';
 import useCards from '@/composables/useCards.js';
 
-const { _searchCharacter, _selectedCharacter, _disabledCharacter } = useCharacter();
-const { _searchField, _enablingDisabledFields } = useFields();
-const { _selectedAction, _searchAction, _changeSelected, _takeAction, _randomizeCards, _removeUsedAction } = useCards();
+const { _searchCharacter, _selectedCharacter, _disabledCharacter, _changeSelectedCharacter } = useCharacter();
+const { _searchField } = useFields();
+const { _changeSelectedCard, _takeCard, _randomizeCards, _removeUsedCard } = useCards();
 
 export default {
     randomizeCards(state) {
-        state.dwarvesActions = _randomizeCards(state.allDwarvesActions, 6);
-        state.dragonActions = _randomizeCards(state.allDragonActions, 6);
+        state.dwarvesCards = _randomizeCards(state.allDwarvesCards, 6);
+        state.dragonCards = _randomizeCards(state.allDragonCards, 6);
     },
-    actionField(state, payload) {
+    cardField(state, payload) {
         const characterSelected = _selectedCharacter();
         const disabledCharacter = _disabledCharacter();
         const searchField = _searchField(payload.id);
@@ -34,26 +34,17 @@ export default {
         } else {
             const searchCharacter = _searchCharacter(searchField.character);
 
-            _takeAction(searchField, searchCharacter);
+            _takeCard(searchField, searchCharacter);
         }
     },
     setPositionCharacter(state, payload) {
-        const searchCharacter = _searchCharacter(payload);
-        const characterSelected = _selectedCharacter();
-
-        _changeSelected(searchCharacter, characterSelected);
+        _changeSelectedCharacter(payload);
     },
-    selectAction(state, payload) {
-        const searchAction = _searchAction(payload);
-        const actionSelected = _selectedAction();
-
-        _enablingDisabledFields();
-        _changeSelected(searchAction, actionSelected, payload.chosenAction);
+    selectCard(state, payload) {
+        _changeSelectedCard(payload);
     },
     handleRoundEnd(state) {
-        // const actionSelected = _selectedAction();
-
-        _removeUsedAction();
+        _removeUsedCard();
 
         if (state.numberOfMoves >= 3 && state.stepDwarves) {
             state.round += 1;

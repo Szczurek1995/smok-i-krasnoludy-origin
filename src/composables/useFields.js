@@ -20,7 +20,7 @@ const useFields = () => {
         })
     };
 
-    const _availableFieldsToAction = (selectedAction) => {
+    const _availableFieldsToCard = (selectedCard) => {
         const selectedField = _selectedField();
 
         if (!selectedField) {
@@ -28,14 +28,15 @@ const useFields = () => {
             return;
         }
 
-        if (selectedAction.chosen === 'fly') return;
+        if (selectedCard.chosen === 'fly') return;
 
         store.state.arrayFields.forEach(field => field.disabled = true);
-
-        if (selectedAction.chosen ===  'attack') {
+        console.log('selectedCard');
+        console.log(selectedCard);
+        if (selectedCard.chosen === 'attack') {
             let typeFields = 'accessFields';
 
-            if (selectedAction.attackRange === 'long') {
+            if (selectedCard.attackRange === 'long') {
                 typeFields = 'attackFields';
             }
 
@@ -53,12 +54,23 @@ const useFields = () => {
         selectedField.disabled = false;
     };
 
+    const _changeSelectedField = (field, selectedField) => {
+        if (selectedField) {
+            selectedField.selected = false;
+        }
+
+        if (!selectedField || selectedField.id !== selectedField.id) {
+            field.selected = true;
+        }
+    };
+
     return {
         _searchField,
         _selectedField,
         _enablingDisabledFields,
-        _availableFieldsToAction,
-        _searchFieldCharacter
+        _availableFieldsToCard,
+        _searchFieldCharacter,
+        _changeSelectedField
     }
 }
 

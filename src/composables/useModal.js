@@ -1,20 +1,20 @@
 const useModal = () => {
     const _openModalConfirm = () => {
         return new Promise((resolve) => {
-            const modal = document.querySelector('#game-modal-action');
+            const modal = document.querySelector('#game-modal-card');
             const close = modal.querySelector('.close');
             const accept = modal.querySelector('.accept');
             const discard = modal.querySelector('.cancel');
 
             modal.classList.add('active');
 
-            const handleAction = (actionResult) => {
+            const handleCard = (cardResult) => {
                 modal.classList.remove('active');
-                resolve(actionResult);
+                resolve(cardResult);
             };
 
-            const handleAccept = () => handleAction(true);
-            const handleDiscard = () => handleAction(false);
+            const handleAccept = () => handleCard(true);
+            const handleDiscard = () => handleCard(false);
 
             accept.addEventListener('click', handleAccept);
             discard.addEventListener('click', handleDiscard);

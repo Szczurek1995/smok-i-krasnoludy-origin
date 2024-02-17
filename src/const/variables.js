@@ -11,7 +11,7 @@
 // Atak za 2 i ruch o 2 pola - 1
 // Ruch o 1 pole i obrona - 3
 
-const arrayDragonActions = [
+const arrayDragonCards = [
     { id: '0', name: 'move2attack2', type: ['attack', 'move'], move: 2, fly: 0, attack: 2, defense: 0, attackRange: 'short', selected: false, chosen: '' },
     { id: '1', name: 'move1', type: ['move'], move: 1, fly: 0, attack: 0, defense: 0, attackRange: 'short', selected: false, chosen: '' },
     { id: '2', name: 'move2', type: ['move'], move: 2, fly: 0, attack: 0, defense: 0, attackRange: 'short', selected: false, chosen: '' },
@@ -73,7 +73,7 @@ const arrayDragonActions = [
 //Ruch dwóch krasnoludów za 1 i kusza- 1
 //Sieć i obrona - 1
 
-const arrayDwarvesActions = [
+const arrayDwarvesCards = [
     { id: '0', name: 'net', type: ['net'], move: 0, doublemove: 0, attack: 0, doubleattack: 0, defense: 0, net: 1, attackRange: 'short', selected: false, chosen: '' },
     { id: '1', name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, attackRange: 'short', selected: false, chosen: '' },
     { id: '2', name: 'move2dwarves', type: ['move'], move: 0, doublemove: 1, attack: 0, doubleattack: 0, defense: 0, net: 0, attackRange: 'short', selected: false, chosen: '' },
@@ -144,20 +144,20 @@ const arrayFields = [
     { id: 13, character: '', selected: false, disabled: false, accessFields: [8, 9, 14, 17], attackFields: [8, 17, 14, 15, 16, 9, 5, 2] },
     { id: 14, character: '', selected: false, disabled: true, accessFields: [9, 10, 13, 15, 17, 18], attackFields: [4, 9, 18, 13, 15, 16, 3, 6, 10, 17] },
     { id: 15, character: '', selected: false, disabled: true, accessFields: [10, 11, 14, 16, 18, 19], attackFields: [13, 14, 16, 7, 11, 18, 1, 5, 10, 19] },
-    { id: 16, character: '', selected: false, disabled: false, accessFields: [11, 12, 15, 19], attackFields: [12, 19, 2, 6, 11] },
+    { id: 16, character: '', selected: false, disabled: false, accessFields: [11, 12, 15, 19], attackFields: [13, 14, 15, 12, 19, 2, 6, 11] },
     { id: 17, character: '', selected: false, disabled: false, accessFields: [13, 14, 18], attackFields: [3, 6, 10, 14, 8, 13, 19, 19] },
     { id: 18, character: '', selected: false, disabled: false, accessFields: [14, 15, 17, 19], attackFields: [17, 19, 4, 9, 14, 7, 11, 15] },
     { id: 19, character: '', selected: false, disabled: false, accessFields: [15, 16, 18], attackFields: [12, 16, 17, 18, 1, 5, 10, 15] }
 ];
 
-// const arrayDwarvesActions = [
+// const arrayDwarvesCards = [
 //     { id: '', name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dwarves' },
 //     { id: '', name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dwarves' },
 //     { id: '', name: 'single-hit', group: 'attack', type: 'single', descritpion: 'Pojedyncze uderzenie', selected: false, character: 'dwarves' },
 //     { id: '', name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dwarves' }
 // ]
 
-// const arrayDragonActions = [
+// const arrayDragonCards = [
 //     { id: '', name: 'custom-move', group: 'move', type: 'custom', descritpion: 'Leć w dowolne miejsce', selected: false, character: 'dragon' },
 //     { id: '', name: 'single-move', group: 'move', type: 'single', descritpion: 'Przesunięcie<br> o jedno pole', selected: false, character: 'dragon' },
 //     { id: '', name: 'double-move', group: 'move', type: 'double', descritpion: 'Przesunięcie<br> o dwa pola', selected: false, character: 'dragon' },
@@ -165,4 +165,4 @@ const arrayFields = [
 //     { id: '', name: 'double-hit', group: 'attack', type: 'double', descritpion: 'Podwójne uderzenie', selected: false, character: 'dragon' }
 // ]
 
-export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesActions, arrayDragonActions };
+export { roundInfo, arrayCharacters, arrayFields, arrayDwarvesCards, arrayDragonCards };

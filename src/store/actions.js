@@ -1,12 +1,12 @@
 export default {
-    actionField(context, payload) {
-        context.commit('actionField', payload);
+    cardField(context, payload) {
+        context.commit('cardField', payload);
     },
     setPositionCharacter(context, payload) {
         context.commit('setPositionCharacter', payload);
     },
-    selectAction(context, payload) {
-        context.commit('selectAction', payload);
+    selectCard(context, payload) {
+        context.commit('selectCard', payload);
     },
     setGameMode(context, payload) {
         context.commit('updateGameMode', payload);

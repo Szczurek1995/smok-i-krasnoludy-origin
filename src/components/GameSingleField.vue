@@ -1,5 +1,5 @@
 <template>
-    <div class="field" :data-id="props.field.id" @click="handleActionField(props.field.id, props.field.character)"
+    <div class="field" :data-id="props.field.id" @click="handleCardField(props.field.id, props.field.character)"
         :class="{ 'disabled': props.field.disabled, 'active': props.field.selected }" :disabled="props.field.disabled">
         <div class="character dragon" v-if="isDragon && characterLifeName > 0"></div>
         <div class="character dwarf" :class="props.field.character" v-if="isDwarf && characterLifeName > 0"></div>
@@ -22,8 +22,8 @@ const isDwarf = computed(() => props.field.character.includes('dwarf'));
 const isDragon = computed(() => props.field.character === 'dragon');
 
 // Methods
-const handleActionField = (id, characterName) => {
-    store.dispatch('actionField', { id: id, characterName: characterName })
+const handleCardField = (id, characterName) => {
+    store.dispatch('cardField', { id: id, characterName: characterName })
 }
 </script>
 

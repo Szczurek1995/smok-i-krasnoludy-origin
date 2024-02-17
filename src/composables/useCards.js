@@ -1,78 +1,81 @@
-import hitAction from '@/composables/typesOfActions/useHit.js';
+import hitCard from '@/composables/typesOfCards/useHit.js';
 import store from '@/main.js';
-import useMove from './typesOfActions/useMove';
+import useMove from './typesOfCards/useMove';
 import useFields from './useFields';
 import useModal from './useModal';
 
-const { _hit } = hitAction();
+const { _hit } = hitCard();
 const { _move } = useMove();
-const { _selectedField, _availableFieldsToAction } = useFields();
+const { _selectedField, _availableFieldsToCard, _enablingDisabledFields, _changeSelectedField } = useFields();
 const { _openModalNotification } = useModal();
 
 const useCards = () => {
-    const _selectedAction = () => {
-        const dwarves = store.state.dwarvesActions.find(action => action.selected);
-        const dragon = store.state.dragonActions.find(action => action.selected);
+    const _selectedCard = () => {
+        const dwarves = store.state.dwarvesCards.find(card => card.selected);
+        const dragon = store.state.dragonCards.find(card => card.selected);
 
         return dwarves || dragon;
     };
 
-    const _searchAction = (payload) => {
-        return store.state[payload.character + 'Actions'].find(action => action.id === payload.actionId);
+    const _searchCard = (payload) => {
+        return store.state[payload.character + 'Cards'].find(card => card.id === payload.id);
     };
 
-    const _changeSelected = (search, selectedEl, chosenAction) => {
-        const resetSelection = (item) => {
-            item.selected = false;
-            item.chosen = '';
-        };
+    const _changeSelectedCard = (card) => {
+        const searchCard = _searchCard(card);
+        const selectedCard = _selectedCard();
 
-        const selectItem = (item) => {
-            resetSelection(item);
-            item.selected = true;
-            item.chosen = chosenAction;
-        };
+        _enablingDisabledFields();
 
-        if (search && search.selected) {
-            resetSelection(search);
-        } else {
-            if (selectedEl) {
-                resetSelection(selectedEl);
+        if (selectedCard) {
+            if (selectedCard.id === card.id && card.chosen != null) {
+                if (selectedCard.chosen == null) {
+                    searchCard.chosen = card.chosen;
+                } else {
+                    if (searchCard.chosen === card.chosen) {
+                        selectedCard.selected = false;
+                        searchCard.chosen = null;
+                    } else {
+                        searchCard.chosen = card.chosen;
+                    }
+                }
+            } else {
+                selectedCard.selected = false;
+                selectedCard.chosen = null;
             }
-            if (search) {
-                selectItem(search);
-            }
+        }
+
+        if (!selectedCard || selectedCard.id !== card.id) {
+            searchCard.selected = true;
+            searchCard.chosen = card.chosen;
         }
     };
 
-    const _takeAction = async (searchField, characterInField) => {
-        const selectedAction = _selectedAction();
+    const _takeCard = async (searchField, characterInField) => {
+        const selectedCard = _selectedCard();
         const selectedField = _selectedField();
+        const { group } = characterInField;
+        const isDwarfGroup = group === 'dwarves';
+        const isDragonGroup = group === 'dragon';
+        const isStepDragon = store.state.stepDragon;
+        const isStepDwarves = store.state.stepDwarves;
+        const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
 
-        if (!selectedAction) {
+        if (!selectedCard.chosen) {
             _openModalNotification();
             return;
         }
-
-        if (characterInField) {
-            const { group } = characterInField;
-            const isDwarfGroup = group === 'dwarves';
-            const isDragonGroup = group === 'dragon';
-            const isStepDragon = store.state.stepDragon;
-            const isStepDwarves = store.state.stepDwarves;
-            const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
-
-            if (isValid) {
-                _changeSelected(searchField, selectedField);
-                _availableFieldsToAction(selectedAction);
+        
+        if (selectedCard.chosen && isValid && selectedCard.chosen !== 'defense') {
+            _changeSelectedField(searchField, selectedField);
+            _availableFieldsToCard(selectedCard);
+        } else {
+            if (selectedCard.chosen === 'attack' && selectedField && characterInField && !isValid) {
+                console.log(characterInField);
+                _hit(characterInField, selectedCard);
+            } else if (!characterInField && selectedField && selectedCard.chosen !== 'attack' && selectedCard.chosen !== 'defense') {
+                _move(searchField, selectedCard);
             }
-
-            if (selectedAction.chosen === 'attack' && !isValid && selectedField) {
-                _hit(characterInField, selectedAction);
-            }
-
-        } else if (selectedField && selectedAction.chosen !== 'attack') {
-            _move(searchField, selectedAction);
         }
     };
 
@@ -92,24 +95,24 @@ const useCards = () => {
         return newArray;
     };
 
-    const _removeUsedAction = () => {
-        const dwarvesIndex = store.state.dwarvesActions.findIndex(action => action.selected);
-        const dragonIndex = store.state.dragonActions.findIndex(action => action.selected);
+    const _removeUsedCard = () => {
+        const dwarvesIndex = store.state.dwarvesCards.findIndex(card => card.selected);
+        const dragonIndex = store.state.dragonCards.findIndex(card => card.selected);
 
         if (dwarvesIndex !== -1) {
-            store.state.dwarvesActions.splice(dwarvesIndex, 1);
+            store.state.dwarvesCards.splice(dwarvesIndex, 1);
         } else if (dragonIndex !== -1) {
-            store.state.dragonActions.splice(dragonIndex, 1);
+            store.state.dragonCards.splice(dragonIndex, 1);
         }
     };
 
     return {
-        _selectedAction,
-        _searchAction,
-        _changeSelected,
-        _takeAction,
+        _selectedCard,
+        _searchCard,
+        _changeSelectedCard,
+        _takeCard,
         _randomizeCards,
-        _removeUsedAction
+        _removeUsedCard
     };
 };
 
