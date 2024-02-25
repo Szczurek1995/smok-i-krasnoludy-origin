@@ -1,7 +1,7 @@
 <template>
     <div id="game-modal-card" class="game-modal">
         <div class="game-modal__inner">
-            <button class="button close" v-if="modeGame === 'attack'">
+            <button class="button close" v-show="modeGame === 'attack'">
                 &#x2715;
             </button>
             <div class="game-modal__header">

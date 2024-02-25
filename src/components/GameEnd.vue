@@ -20,6 +20,8 @@ watch(characters, (newCharacters) => {
 
     for (const character of newCharacters) {
         if (character.life <= 0) {
+            setDisableCarts(character.action, character.group);
+
             if (character.name === 'dragon' || (character.group === 'dwarves' && ++dwarvesKilled.value === 3)) {
                 end.value = true;
                 break;
@@ -31,6 +33,11 @@ watch(characters, (newCharacters) => {
 const reload = () => {
     location.reload();
 }
+
+// Methods
+const setDisableCarts = (characterAction, characterGroup) => {
+    store.dispatch('setDisableCarts', { characterAction, characterGroup });
+};
 </script>
 
 <style lang="scss">

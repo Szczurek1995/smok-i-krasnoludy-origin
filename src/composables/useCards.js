@@ -60,49 +60,54 @@ const useCards = () => {
             return;
         }
 
-        if (characterInField) {
-            const isDwarfGroup = characterInField.group === 'dwarves';
-            const isDragonGroup = characterInField.group === 'dragon';
-            const isStepDragon = store.state.stepDragon;
-            const isStepDwarves = store.state.stepDwarves;
-            const isValid = (isDragonGroup && isStepDragon) || (isDwarfGroup && isStepDwarves);
+        const isMoveOrFly = ['move', 'fly'].includes(selectedCard.chosen);
+        const isAttack = selectedCard.chosen === 'attack';
 
-            switch (selectedCard.chosen) {
-                case 'move':
-                case 'fly':
-                    if (isValid) {
-                        _changeSelectedField(searchField, selectedField);
-                        _availableFieldsToCard(selectedCard);
-                    }
-                    break;
-                case 'attack':
-                    if (isValid) {
-                        _changeSelectedField(searchField, selectedField);
-                        _availableFieldsToCard(selectedCard);
-                    } else if (selectedField) {
-                        _hit(characterInField, selectedCard);
-                    }
-                    break;
-                default:
-                    console.log('default - selectCard');
-                    break;
+        if (characterInField) {
+            const isValid = (() => {
+                if (characterInField.group === 'dragon') {
+                    return store.state.stepDragon;
+                } else if (characterInField.group === 'dwarves') {
+                    return store.state.stepDwarves;
+                }
+                return false;
+            })();
+
+            if ((isMoveOrFly || isAttack) && isValid) {
+                _changeSelectedField(searchField);
+                _availableFieldsToCard(selectedCard);
+            } else if (isAttack && selectedField) {
+                _hit(characterInField, selectedCard);
             }
-        } else if (selectedField && selectedCard.chosen !== 'attack') {
+        } else if (selectedField && !isAttack) {
             _move(searchField, selectedCard);
         }
     };
 
-    const _randomizeCards = (array, count) => {
-        var newArray = [];
+    const _randomizeCards = (allCards, numberOfCards, countCurrentCards) => {
+        let newArray = [];
 
-        if (array.length <= count) {
-            return array;
+        if (countCurrentCards) {
+            if (countCurrentCards === 5) {
+                numberOfCards = 1;
+            } else if (countCurrentCards === 6) {
+                numberOfCards = 0;
+            }
         }
 
-        while (newArray.length < count) {
-            var randomIndex = Math.floor(Math.random() * array.length);
-            var randomElement = array.splice(randomIndex, 1)[0];
+        if (allCards.length <= numberOfCards) {
+            return allCards;
+        }
+
+        while (newArray.length < numberOfCards) {
+            const randomIndex = Math.floor(Math.random() * allCards.length);
+            const randomElement = allCards.splice(randomIndex, 1)[0];
             newArray.push(randomElement);
+        }
+
+        if (numberOfCards === 1 || numberOfCards === 2) {
+            store.state.numberOfMoves += 1;
+            store.dispatch('changeStep');
         }
 
         return newArray;
@@ -119,13 +124,28 @@ const useCards = () => {
         }
     };
 
+    const _disableCard = (character) => {
+        const { characterGroup, characterAction } = character;
+        const cardsInHandFound = store.state[characterGroup + 'Cards'].filter(card => card[characterAction]);
+        const otherCardsFound = store.state['all' + characterGroup.charAt(0).toUpperCase() + characterGroup.slice(1) + 'Cards'].filter(card => card[characterAction]);
+
+        cardsInHandFound.forEach(card => {
+            card.disabled = true;
+        });
+
+        otherCardsFound.forEach(card => {
+            card.disabled = true;
+        });
+    };
+
     return {
         _selectedCard,
         _searchCard,
         _changeSelectedCard,
         _takeCard,
         _randomizeCards,
-        _removeUsedCard
+        _removeUsedCard,
+        _disableCard
     };
 };
 

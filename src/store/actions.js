@@ -16,5 +16,8 @@ export default {
     },
     randomizeCards(context, payload) {
         context.commit('randomizeCards', payload);
+    },
+    setDisableCarts(context, payload) {
+        context.commit('setDisableCarts', payload);
     }
 }

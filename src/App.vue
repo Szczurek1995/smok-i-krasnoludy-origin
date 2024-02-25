@@ -217,8 +217,9 @@ body {
     &__header {
         display: flex;
         justify-content: center;
-        width: 100%;
         text-align: center;
+        line-height: 1;
+        width: 100%;
         margin: 0;
         text-transform: uppercase;
         background-color: #dbdbdb;
@@ -285,6 +286,10 @@ body {
 
             .card {
                 pointer-events: none;
+
+                .card__img-wrapper {
+                    transform: rotateY(180deg);
+                }
             }
         }
     }
@@ -332,12 +337,12 @@ body {
                 border-radius: 10px;
             }
 
-            .card_types-wrapper {
+            .card__types-wrapper {
                 display: flex;
             }
         }
 
-        &_types {
+        &__types {
             &-wrapper {
                 display: none;
                 position: absolute;
@@ -356,6 +361,24 @@ body {
                         box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.75);
                     }
                 }
+            }
+        }
+
+        &__img-wrapper {
+            transform-style: preserve-3d;
+            height: 216px;
+            transform: rotateY(360deg);
+            transition: transform .6s ease-in-out;
+
+            .card-front,
+            .card-back {
+                backface-visibility: hidden;
+            }
+
+            .card-back {
+                position: relative;
+                transform: rotateY(180deg);
+                bottom: calc(100% + 3px);
             }
         }
     }

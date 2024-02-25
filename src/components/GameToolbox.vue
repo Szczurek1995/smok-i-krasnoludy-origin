@@ -14,12 +14,13 @@
                 </template>
             </h3>
             <p class="toolbox__desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
-            <p class="toolbox__desc" v-if="round > 0">
-                1. Wybierz kartę<br>
-                2. Wybierz bohatera którym chcesz wykonać akcję, a następnie: <br>
-                - Jeśli chcesz się przemieścić wybierz dostępne miejsce na planszy<br>
-                - Jeśli chcesz zatakować wybierz oponenta w zasięgu ataku
-            </p>
+            <p class="toolbox__desc" v-if="round > 0" v-html="roundInfo[3].info"></p>
+
+            <div class="toolbox__header">
+                <button class="button" @click="randomizeCards">
+                    Losuj dwie karty!
+                </button>
+            </div>
         </div>
     </div>
 
@@ -37,12 +38,14 @@
             <div class="cards__header">
                 Krasnoludy
             </div>
-            <div v-for="card in dwarvesCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
+            <div v-for="card in dwarvesCards" class="card" :class="{ 'active': card.selected, 'disabled': card.disabled }"
+                :key="'dwarves' + card.id + card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dwarves', card.type[0]) : selectCard(card.id, 'dwarves', null)">
 
-                <div class="card_types-wrapper" v-if="card.type.length === 2">
+                <div class="card__types-wrapper" v-if="card.type.length === 2">
                     <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dwarves', element)"
-                        :key="'dwarves' + card.id" :class="{ 'active': card.chosen === element }">
+                        :key="'dwarves' + card.name + card.id"
+                        :class="{ 'active': card.chosen === element, [element]: true }">
 
                         <template v-if="element === 'attack'">
                             Atak
@@ -56,8 +59,10 @@
                     </div>
                 </div>
 
-                <img :src="'./images/dwarves/' + card.name + '.jpg'" v-if="stepDwarves">
-                <img :src="'./images/dwarves/dwarvesback.jpg'" v-else>
+                <div class="card__img-wrapper">
+                    <img :src="'./images/dwarves/' + card.name + '.jpg'" class="card-front">
+                    <img :src="'./images/dwarves/dwarvesback.jpg'" class="card-back">
+                </div>
             </div>
         </div>
 
@@ -66,12 +71,14 @@
             <div class="cards__header">
                 Smok
             </div>
-            <div v-for="card in dragonCards" class="card" :class="{ 'active': card.selected }" :key="card.name"
+            <div v-for="card in dragonCards" class="card" :class="{ 'active': card.selected, 'disabled': card.disabled }"
+                :key="'dragon' + card.id + card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dragon', card.type[0]) : selectCard(card.id, 'dragon', null)">
 
-                <div class="card_types-wrapper" v-if="card.type.length === 2">
+                <div class="card__types-wrapper" v-if="card.type.length === 2">
                     <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dragon', element)"
-                        :key="'dragon' + card.id" :class="{ 'active': card.chosen === element }">
+                        :key="'dragon' + card.name + card.id"
+                        :class="{ 'active': card.chosen === element, [element]: true }">
 
                         <template v-if="element === 'attack'">
                             Atak
@@ -85,8 +92,10 @@
                     </div>
                 </div>
 
-                <img :src="'./images/dragon/' + card.name + '.jpg'" v-if="stepDragon">
-                <img :src="'./images/dragon/dragonback.jpg'" v-else>
+                <div class="card__img-wrapper">
+                    <img :src="'./images/dragon/' + card.name + '.jpg'" class="card-front">
+                    <img :src="'./images/dragon/dragonback.jpg'" class="card-back">
+                </div>
             </div>
         </div>
     </div>
@@ -126,7 +135,6 @@ import GameNotification from './GameModalNotification.vue';
 import GameEnd from './GameEnd.vue';
 
 const store = useStore();
-
 // Computed properties
 const characters = computed(() => store.getters.characters);
 const dwarvesCards = computed(() => store.getters.dwarvesCards);
@@ -144,5 +152,9 @@ const setPositionCharacter = (characterName) => {
 
 const selectCard = (id, character, chosen) => {
     store.dispatch('selectCard', { id, character, chosen });
+};
+
+const randomizeCards = () => {
+    store.dispatch('randomizeCards');
 };
 </script>

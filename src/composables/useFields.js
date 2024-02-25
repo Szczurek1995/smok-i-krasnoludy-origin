@@ -31,8 +31,7 @@ const useFields = () => {
         if (selectedCard.chosen === 'fly') return;
 
         store.state.arrayFields.forEach(field => field.disabled = true);
-        console.log('selectedCard');
-        console.log(selectedCard);
+
         if (selectedCard.chosen === 'attack') {
             let typeFields = 'accessFields';
 
@@ -54,12 +53,14 @@ const useFields = () => {
         selectedField.disabled = false;
     };
 
-    const _changeSelectedField = (field, selectedField) => {
+    const _changeSelectedField = (field) => {
+        const selectedField = _selectedField();
+
         if (selectedField) {
             selectedField.selected = false;
         }
 
-        if (!selectedField || selectedField.id !== selectedField.id) {
+        if (!selectedField || selectedField.id !== field.id) {
             field.selected = true;
         }
     };

@@ -4,12 +4,22 @@ import useCards from '@/composables/useCards.js';
 
 const { _searchCharacter, _selectedCharacter, _disabledCharacter, _changeSelectedCharacter } = useCharacter();
 const { _searchField } = useFields();
-const { _changeSelectedCard, _takeCard, _randomizeCards, _removeUsedCard } = useCards();
+const { _changeSelectedCard, _takeCard, _randomizeCards, _removeUsedCard, _disableCard } = useCards();
 
 export default {
     randomizeCards(state) {
-        state.dwarvesCards = _randomizeCards(state.allDwarvesCards, 6);
-        state.dragonCards = _randomizeCards(state.allDragonCards, 6);
+        const numberOfCards = state.round === 0 ? 6 : 2;
+        const { allDwarvesCards, allDragonCards, stepDragon } = state;
+
+        if (state.round === 0 || !stepDragon) {
+            const newDwarvesCards = state.dwarvesCards ? [...state.dwarvesCards, ..._randomizeCards(allDwarvesCards, numberOfCards, state.dwarvesCards.length)] : _randomizeCards(allDwarvesCards, numberOfCards);
+            state.dwarvesCards = newDwarvesCards;
+        }
+
+        if (state.round === 0 || stepDragon) {
+            const newDragonCards = state.dragonCards ? [...state.dragonCards, ..._randomizeCards(allDragonCards, numberOfCards, state.dragonCards.length)] : _randomizeCards(allDragonCards, numberOfCards);
+            state.dragonCards = newDragonCards;
+        }
     },
     cardField(state, payload) {
         const characterSelected = _selectedCharacter();
@@ -58,5 +68,8 @@ export default {
     },
     updateGameMode(state, payload) {
         state.modeGame = payload;
+    },
+    setDisableCarts(state, payload) {
+        _disableCard(payload);
     }
 };
