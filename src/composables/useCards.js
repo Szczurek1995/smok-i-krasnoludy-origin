@@ -84,24 +84,33 @@ const useCards = () => {
         }
     };
 
-    const _randomizeCards = (allCards, numberOfCards, countCurrentCards) => {
+    const _randomizeCards = (allCards, numberOfCards, currentCards) => {
         let newArray = [];
 
-        if (countCurrentCards) {
-            if (countCurrentCards === 5) {
+        const currentIds = currentCards ? currentCards.map(card => card.id) : [];
+
+        const availableCards = allCards.filter(card => card.disabled === false && !currentIds.includes(card.id));
+
+        if (currentCards && currentCards.length) {
+            if (currentCards.length === 5) {
                 numberOfCards = 1;
-            } else if (countCurrentCards === 6) {
+            } else if (currentCards.length === 6) {
                 numberOfCards = 0;
             }
         }
 
-        if (allCards.length <= numberOfCards) {
-            return allCards;
+        if (availableCards.length === 0) {
+            store.dispatch('changeEndGame', true);
+            return availableCards;
+        }
+
+        if (availableCards.length <= numberOfCards) {
+            return availableCards;
         }
 
         while (newArray.length < numberOfCards) {
-            const randomIndex = Math.floor(Math.random() * allCards.length);
-            const randomElement = allCards.splice(randomIndex, 1)[0];
+            const randomIndex = Math.floor(Math.random() * availableCards.length);
+            const randomElement = availableCards.splice(randomIndex, 1)[0];
             newArray.push(randomElement);
         }
 
@@ -118,8 +127,12 @@ const useCards = () => {
         const dragonIndex = store.state.dragonCards.findIndex(card => card.selected);
 
         if (dwarvesIndex !== -1) {
+            store.state.dwarvesCards[dwarvesIndex].selected = false;
+            store.state.dwarvesCards[dwarvesIndex].disabled = true;
             store.state.dwarvesCards.splice(dwarvesIndex, 1);
         } else if (dragonIndex !== -1) {
+            store.state.dragonCards[dragonIndex].selected = false;
+            store.state.dragonCards[dragonIndex].disabled = true;
             store.state.dragonCards.splice(dragonIndex, 1);
         }
     };

@@ -140,7 +140,7 @@ const arrayFields = [
     { id: 8, character: '', selected: false, disabled: false, accessFields: [4, 9, 13], attackFields: [1, 4, 13, 17, 9, 10, 11, 12] },
     { id: 9, character: '', selected: false, disabled: true, accessFields: [4, 5, 8, 10, 13, 14], attackFields: [8, 4, 13, 10, 11, 12, 14, 18] },
     { id: 10, character: 'dragon', selected: false, disabled: true, accessFields: [5, 6, 9, 11, 14, 15], attackFields: [8, 9, 11, 12, 1, 5, 19, 15, 3, 6, 14, 17] },
-    { id: 11, character: '', selected: false, disabled: true, accessFields: [6, 7, 10, 12, 15, 16], attackFields: [8, 9, 10, 14, 8, 13, 18, 19] },
+    { id: 11, character: '', selected: false, disabled: true, accessFields: [6, 7, 10, 12, 15, 16], attackFields: [2, 6, 7, 8, 9, 10, 12, 15, 16, 18, 19] },
     { id: 12, character: '', selected: false, disabled: false, accessFields: [7, 11, 16], attackFields: [8, 9, 10, 11, 3, 7, 16, 19] },
     { id: 13, character: '', selected: false, disabled: false, accessFields: [8, 9, 14, 17], attackFields: [8, 17, 14, 15, 16, 9, 5, 2] },
     { id: 14, character: '', selected: false, disabled: true, accessFields: [9, 10, 13, 15, 17, 18], attackFields: [4, 9, 18, 13, 15, 16, 3, 6, 10, 17] },

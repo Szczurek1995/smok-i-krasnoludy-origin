@@ -16,7 +16,7 @@
             <p class="toolbox__desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
             <p class="toolbox__desc" v-if="round > 0" v-html="roundInfo[3].info"></p>
 
-            <div class="toolbox__header">
+            <div class="toolbox__header btn-wrapper" v-if="round > 0">
                 <button class="button" @click="randomizeCards">
                     Losuj dwie karty!
                 </button>

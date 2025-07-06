@@ -31,5 +31,8 @@ export default {
     },    
     modeGame(state) {
         return state.modeGame;
+    },
+    endGame(state) {
+        return state.endGame;
     }
 }

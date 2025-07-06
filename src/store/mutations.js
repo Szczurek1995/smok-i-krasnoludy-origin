@@ -12,12 +12,12 @@ export default {
         const { allDwarvesCards, allDragonCards, stepDragon } = state;
 
         if (state.round === 0 || !stepDragon) {
-            const newDwarvesCards = state.dwarvesCards ? [...state.dwarvesCards, ..._randomizeCards(allDwarvesCards, numberOfCards, state.dwarvesCards.length)] : _randomizeCards(allDwarvesCards, numberOfCards);
+            const newDwarvesCards = state.dwarvesCards ? [...state.dwarvesCards, ..._randomizeCards(allDwarvesCards, numberOfCards, state.dwarvesCards)] : _randomizeCards(allDwarvesCards, numberOfCards);
             state.dwarvesCards = newDwarvesCards;
         }
 
         if (state.round === 0 || stepDragon) {
-            const newDragonCards = state.dragonCards ? [...state.dragonCards, ..._randomizeCards(allDragonCards, numberOfCards, state.dragonCards.length)] : _randomizeCards(allDragonCards, numberOfCards);
+            const newDragonCards = state.dragonCards ? [...state.dragonCards, ..._randomizeCards(allDragonCards, numberOfCards, state.dragonCards)] : _randomizeCards(allDragonCards, numberOfCards);
             state.dragonCards = newDragonCards;
         }
     },
@@ -65,11 +65,14 @@ export default {
             state.stepDwarves = !state.stepDwarves;
             state.numberOfMoves = 1;
         }
+    },    
+    changeEndGame(state, payload) {
+        state.endGame = payload;
     },
     updateGameMode(state, payload) {
         state.modeGame = payload;
     },
-    setDisableCarts(state, payload) {
+    setDisableCards(state, payload) {
         _disableCard(payload);
     }
 };

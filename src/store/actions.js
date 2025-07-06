@@ -14,10 +14,13 @@ export default {
     changeStep(context, payload) {
         context.commit('handleRoundEnd', payload);
     },
+    changeEndGame(context, payload) {
+        context.commit('changeEndGame', payload);
+    },
     randomizeCards(context, payload) {
         context.commit('randomizeCards', payload);
     },
-    setDisableCarts(context, payload) {
-        context.commit('setDisableCarts', payload);
+    setDisableCards(context, payload) {
+        context.commit('setDisableCards', payload);
     }
 }

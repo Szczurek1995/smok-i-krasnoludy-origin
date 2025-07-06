@@ -23,7 +23,8 @@ const store = createStore({
             allDwarvesCards: arrayDwarvesCards,
             allDragonCards: arrayDragonCards,
             modeGame: null,
-            doubleMove: 1
+            doubleMove: 1,
+            endGame: false
         }
     },
     getters: getters,

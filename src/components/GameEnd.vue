@@ -1,5 +1,5 @@
 <template>
-    <div id="game-end" class="game-end__wrapper" :class="{ 'active': end }">
+    <div id="game-end" class="game-end__wrapper" :class="{ 'active': endGame }">
         <p class="game-end__header">KONIEC GRY!</p>
         <button class="button reload" @click="reload">Zagraj ponownie</button>
     </div>
@@ -9,7 +9,7 @@
 import { computed, watch, ref } from 'vue';
 import { useStore } from 'vuex';
 
-const end = ref(false);
+const endGame = computed(() => store.getters.endGame);
 const dwarvesKilled = ref(0);
 const store = useStore();
 
@@ -20,10 +20,11 @@ watch(characters, (newCharacters) => {
 
     for (const character of newCharacters) {
         if (character.life <= 0) {
-            setDisableCarts(character.action, character.group);
+            setDisableCards(character.action, character.group);
 
             if (character.name === 'dragon' || (character.group === 'dwarves' && ++dwarvesKilled.value === 3)) {
-                end.value = true;
+                
+                store.dispatch('changeEndGame', true);
                 break;
             }
         }
@@ -35,8 +36,8 @@ const reload = () => {
 }
 
 // Methods
-const setDisableCarts = (characterAction, characterGroup) => {
-    store.dispatch('setDisableCarts', { characterAction, characterGroup });
+const setDisableCards = (characterAction, characterGroup) => {
+    store.dispatch('setDisableCards', { characterAction, characterGroup });
 };
 </script>
 
