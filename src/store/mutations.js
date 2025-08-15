@@ -4,7 +4,7 @@ import useCards from '@/composables/useCards.js';
 
 const { _searchCharacter, _selectedCharacter, _disabledCharacter, _changeSelectedCharacter } = useCharacter();
 const { _searchField } = useFields();
-const { _changeSelectedCard, _takeCard, _randomizeCards, _removeUsedCard, _disableCard } = useCards();
+const { _changeSelectedCard, _takeCard, _randomizeCards, _removeUsedCard, _disableCard, _changeCards } = useCards();
 
 export default {
     randomizeCards(state) {
@@ -46,6 +46,9 @@ export default {
 
             _takeCard(searchField, searchCharacter);
         }
+    },
+    changeCards(state, payload) {
+        _changeCards(state, payload);
     },
     setPositionCharacter(state, payload) {
         _changeSelectedCharacter(payload);

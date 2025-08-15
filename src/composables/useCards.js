@@ -122,6 +122,17 @@ const useCards = () => {
         return newArray;
     };
 
+    const _changeCards = (state) => {
+        const dwarvesCards = state.dwarvesCards;
+        const dragonCards = state.dragonCards;
+        const stepDwarves = state.stepDwarves;
+        const stepDragon = state.stepDragon;
+
+        
+
+        console.log('_changeCards')
+    };
+
     const _removeUsedCard = () => {
         const dwarvesIndex = store.state.dwarvesCards.findIndex(card => card.selected);
         const dragonIndex = store.state.dragonCards.findIndex(card => card.selected);
@@ -158,7 +169,8 @@ const useCards = () => {
         _takeCard,
         _randomizeCards,
         _removeUsedCard,
-        _disableCard
+        _disableCard,
+        _changeCards
     };
 };
 

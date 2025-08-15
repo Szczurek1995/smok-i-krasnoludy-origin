@@ -17,8 +17,24 @@
             <p class="toolbox__desc" v-if="round > 0" v-html="roundInfo[3].info"></p>
 
             <div class="toolbox__header btn-wrapper" v-if="round > 0">
-                <button class="button" @click="randomizeCards">
-                    Losuj dwie karty!
+                <button class="button randomize" @click="changeCards"
+                    v-if="(dwarvesCards.length === 6 && stepDwarves) || (dragonCards.length === 6 && stepDragon)">
+
+                    Wymień kart/y
+                    <small>Posiadasz 6 kart - nie możesz więcej dobrać.</small>
+                    <small>Możesz wymienić max. 2 karty.</small>
+                </button>
+                
+                <button class="button randomize" @click="randomizeCards" v-else>
+                    <template
+                        v-if="(dwarvesCards.length <= 4 && stepDwarves) || (dragonCards.length <= 4 && stepDragon)">
+                        Losuj dwie karty!
+                    </template>
+                    <template
+                        v-if="(dwarvesCards.length === 5 && stepDwarves) || (dragonCards.length === 5 && stepDragon)">
+                        Losuj jedną kartę!
+                        <small>Posiadasz 5 kart - możesz wylosować jedną.</small>
+                    </template>
                 </button>
             </div>
         </div>
@@ -28,7 +44,8 @@
         <div class="characters__wrapper" v-if="round === 0">
             <template v-for="character in characters" :key="character.name">
                 <div class="character dwarf" :class="character.name, { 'selected': character.selected }"
-                    v-if="character.name !== 'dragon' && !character.disabled" @click="setPositionCharacter(character.name)">
+                    v-if="character.name !== 'dragon' && !character.disabled"
+                    @click="setPositionCharacter(character.name)">
                 </div>
             </template>
         </div>
@@ -38,8 +55,8 @@
             <div class="cards__header">
                 Krasnoludy
             </div>
-            <div v-for="card in dwarvesCards" class="card" :class="{ 'active': card.selected, 'disabled': card.disabled }"
-                :key="'dwarves' + card.id + card.name"
+            <div v-for="card in dwarvesCards" class="card"
+                :class="{ 'active': card.selected, 'disabled': card.disabled }" :key="'dwarves' + card.id + card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dwarves', card.type[0]) : selectCard(card.id, 'dwarves', null)">
 
                 <div class="card__types-wrapper" v-if="card.type.length === 2">
@@ -71,8 +88,8 @@
             <div class="cards__header">
                 Smok
             </div>
-            <div v-for="card in dragonCards" class="card" :class="{ 'active': card.selected, 'disabled': card.disabled }"
-                :key="'dragon' + card.id + card.name"
+            <div v-for="card in dragonCards" class="card"
+                :class="{ 'active': card.selected, 'disabled': card.disabled }" :key="'dragon' + card.id + card.name"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dragon', card.type[0]) : selectCard(card.id, 'dragon', null)">
 
                 <div class="card__types-wrapper" v-if="card.type.length === 2">
@@ -156,5 +173,9 @@ const selectCard = (id, character, chosen) => {
 
 const randomizeCards = () => {
     store.dispatch('randomizeCards');
+};
+
+const changeCards = () => {
+    store.dispatch('changeCards');
 };
 </script>
