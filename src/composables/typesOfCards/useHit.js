@@ -1,43 +1,25 @@
-import store from '@/main.js';
 import useModal from '@/composables/useModal.js';
-import useDefense from '@/composables/typesOfCards/useDefense.js';
-import useFields from '@/composables/useFields';
+import { chooseDefense } from './useDefense.js';
 
 const { _openModalConfirm } = useModal();
-const { _defense } = useDefense();
-const { _selectedField, _enablingDisabledFields, _searchFieldCharacter } = useFields();
 
-const hitCard = () => {
-    const _hit = async (searchCharacter, selectedCard) => {
-        store.dispatch('setGameMode', 'attack');
+export const takeAttack = async (game, targets, card) => {
+    game.modeGame = 'attack';
 
-        const selectedField = _selectedField();
-        const searchFieldCharacter = _searchFieldCharacter(searchCharacter.name);
-        const modalAccepted = await _openModalConfirm();
+    try {
+        const targetNames = [...new Set(targets.map(target => target.name))];
+        const hitCount = targets.length;
+        if (!await _openModalConfirm({ targetNames, hitCount })) return;
 
-        if (modalAccepted) {
-            const defenseConfirm = await _defense();
-            if (!defenseConfirm) {
-                if (selectedCard.attack === 1 || selectedCard.doubleattack === 1) {
-                    searchCharacter.life -= 1;
-                } else if (selectedCard.attack === 2) {
-                    searchCharacter.life -= 2;
-                } else if (selectedCard.attack === 3) {
-                    searchCharacter.life -= 3;
-                }
-
-                if (searchCharacter.life <= 0) {
-                    searchFieldCharacter.character = '';
-                    searchCharacter.life = 0;
-                }
-            }
-
-            if (selectedField) selectedField.selected = false;
-            _enablingDisabledFields();
+        const defenses = new Set();
+        const reactions = [];
+        for (const target of targets) {
+            const defenseCardId = await chooseDefense(game, target, defenses, { hitNumber: reactions.length + 1, hitCount });
+            if (defenseCardId != null) defenses.add(defenseCardId);
+            reactions.push({ targetName: target.name, defenseCardId });
         }
-    };
-
-    return { _hit };
+        await game.resolveAttack({ attackerCardId: card.id, reactions });
+    } finally {
+        game.modeGame = null;
+    }
 };
-
-export default hitCard;

@@ -1,71 +1,75 @@
 <template>
-    <div class="toolbox">
+    <aside class="toolbox" aria-label="Tura i akcje" :class="{ 'toolbox--dragon': stepDragon }">
         <div class="toolbox__inner">
-            <h2 class="toolbox__header" v-if="stepDragon">Ruch SMOKA</h2>
-            <h2 class="toolbox__header" v-if="stepDwarves">Ruch KRASNOLUDÓW</h2>
+            <h2 class="toolbox__header">{{ round === 0 ? 'Rozstaw krasnoludy' : stepDragon ? 'Ruch smoka' : 'Ruch krasnoludów' }}</h2>
+            <dl v-if="round > 0" class="toolbox__progress">
+                <div><dt>Runda</dt><dd>{{ round }}</dd></div>
+                <div><dt>Ruch</dt><dd>{{ moveProgress }}</dd></div>
+            </dl>
+            <p v-if="eyeBonusMove" class="toolbox__desc" role="status">Furia daje krasnoludom dodatkową akcję w tej turze.</p>
+            <p v-if="dragonTrapped" class="toolbox__desc" role="status">Smok jest w sieci. Nie może chodzić ani latać.</p>
+            <p v-if="dragonPassed" class="toolbox__desc" role="status">Smok spasował, bo skończyły mu się karty.</p>
 
-            <h3 class="toolbox__header">
-                <template v-if="round > 0">
-                    Runda: {{ round }}
-                    <hr>Ruch numer: {{ numberOfMoves }}
+            <div class="toolbox__actions" v-if="round > 0">
+                <template v-if="discardSelection">
+                    <button type="button" class="button randomize" data-guide="confirm-discard" :disabled="discardSelection.ids.length !== discardSelection.count"
+                        @click="game.confirmDiscard()">
+                        Odrzuć wybrane karty ({{ discardSelection.ids.length }}/{{ discardSelection.count }})
+                    </button>
                 </template>
                 <template v-else>
-                    Rozstaw KRASNOLUDY
+                    <button v-if="game.canFinishSelectedMove" type="button" class="button toolbox__secondary" data-guide="finish-move"
+                        @click="game.finishSelectedMove()">{{ game.doubleMove > 1 ? 'Zakończ ruch' : 'Zagraj bez ruchu' }}</button>
+                    <button type="button" class="button randomize" data-guide="draw" :disabled="!drawCount || cardActionsLocked" @click="game.randomizeCards()">
+                        {{ drawCount === 2 ? 'Dobierz dwie karty' : drawCount === 1 ? 'Dobierz jedną kartę' : 'Talia jest pusta' }}
+                    </button>
+                    <button v-if="eyeAvailable" class="button toolbox__secondary" data-guide="fury" @click="game.useEye()">Użyj furii (−1 życia)</button>
+                    <button v-if="escapeAvailable" type="button" class="button toolbox__secondary" data-guide="escape" :disabled="cardActionsLocked"
+                        @click="game.escapeNet()">Uwolnij smoka (cała tura)</button>
                 </template>
-            </h3>
-            <p class="toolbox__desc" v-html="round <= 2 ? roundInfo[round].info : roundInfo[2].info"></p>
-            <p class="toolbox__desc" v-if="round > 0" v-html="roundInfo[3].info"></p>
-
-            <div class="toolbox__header btn-wrapper" v-if="round > 0">
-                <button class="button randomize" @click="changeCards"
-                    v-if="(dwarvesCards.length === 6 && stepDwarves) || (dragonCards.length === 6 && stepDragon)">
-
-                    Wymień kart/y
-                    <small>Posiadasz 6 kart - nie możesz więcej dobrać.</small>
-                    <small>Możesz wymienić max. 2 karty.</small>
-                </button>
-                
-                <button class="button randomize" @click="randomizeCards" v-else>
-                    <template
-                        v-if="(dwarvesCards.length <= 4 && stepDwarves) || (dragonCards.length <= 4 && stepDragon)">
-                        Losuj dwie karty!
-                    </template>
-                    <template
-                        v-if="(dwarvesCards.length === 5 && stepDwarves) || (dragonCards.length === 5 && stepDragon)">
-                        Losuj jedną kartę!
-                        <small>Posiadasz 5 kart - możesz wylosować jedną.</small>
-                    </template>
-                </button>
             </div>
+            <game-hints />
         </div>
-    </div>
+    </aside>
 
-    <div class="cards">
-        <div class="characters__wrapper" v-if="round === 0">
+    <section class="cards" :aria-label="round === 0 ? 'Figury do rozstawienia' : 'Karty graczy'">
+        <div class="characters__wrapper" v-if="round === 0" data-guide="setup-figures">
             <template v-for="character in characters" :key="character.name">
-                <div class="character dwarf" :class="character.name, { 'selected': character.selected }"
+                <button type="button" class="character dwarf" :class="[character.name, { selected: character.selected }]"
                     v-if="character.name !== 'dragon' && !character.disabled"
-                    @click="setPositionCharacter(character.name)">
-                </div>
+                    :aria-pressed="character.selected" @click="game.setPositionCharacter(character.name)">
+                    <span class="characters__figure" aria-hidden="true"></span>
+                    <span>{{ characterLabels[character.name] }}</span>
+                </button>
             </template>
         </div>
 
-        <div class="cards__wrapper cards__wrapper--dwarves" v-if="round > 0"
-            :class="{ 'disabled': stepDragon || round === 0 }">
+        <div class="cards__wrapper cards__wrapper--dwarves" v-if="round > 0" data-guide="hand-dwarves"
+            :class="{ disabled: stepDragon }" :style="discardHandStyle(stepDwarves, dwarvesCards)">
             <div class="cards__header">
-                Krasnoludy
+                <h2>Krasnoludy</h2>
+                <div class="cards__counts">
+                    <span>W ręce {{ dwarvesCards.length }} / {{ HAND_LIMIT }}</span>
+                    <span>Zużyte {{ game.spentCards.dwarves }} / {{ game.allDwarvesCards.length }}</span>
+                </div>
             </div>
-            <div v-for="card in dwarvesCards" class="card"
-                :class="{ 'active': card.selected, 'disabled': card.disabled }" :key="'dwarves' + card.id + card.name"
+            <div v-for="(card, index) in dwarvesCards" class="card"
+                :class="{ active: cardSelected(card, stepDwarves), disabled: cardDisabled(card) }" :key="card.id"
+                v-bind="discardControls(card, index, 'dwarves', stepDwarves)"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dwarves', card.type[0]) : selectCard(card.id, 'dwarves', null)">
 
-                <div class="card__types-wrapper" v-if="card.type.length === 2">
-                    <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dwarves', element)"
-                        :key="'dwarves' + card.name + card.id"
-                        :class="{ 'active': card.chosen === element, [element]: true }">
+                <div class="card__types-wrapper" v-if="card.type.length === 2 && !discardSelection" data-guide="card-actions">
+                    <button type="button" v-for="element in card.type" @click.stop="selectCard(card.id, 'dwarves', element)"
+                        :key="element"
+                        :disabled="cardActionsLocked || isUnavailableDwarfAction(element)"
+                        :aria-pressed="card.chosen === element"
+                        :class="[element === 'crossbow' ? 'attack' : element, { active: card.chosen === element }]">
 
                         <template v-if="element === 'attack'">
                             Atak
+                        </template>
+                        <template v-if="element === 'crossbow'">
+                            Kusza
                         </template>
                         <template v-if="element === 'move'">
                             Ruch
@@ -73,28 +77,36 @@
                         <template v-if="element === 'net'">
                             Sieć
                         </template>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="card__img-wrapper">
-                    <img :src="'./images/dwarves/' + card.name + '.jpg'" class="card-front">
-                    <img :src="'./images/dwarves/dwarvesback.jpg'" class="card-back">
+                    <img :src="cardImageUrl('dwarves', card.name)" class="card-front">
+                    <img :src="cardImageUrl('dwarves', 'dwarvesback')" class="card-back">
                 </div>
             </div>
         </div>
 
-        <div class="cards__wrapper cards__wrapper--dragon" v-if="round > 0"
-            :class="{ 'disabled': stepDwarves || round === 0 }">
+        <div class="cards__wrapper cards__wrapper--dragon" v-if="round > 0" data-guide="hand-dragon"
+            :class="{ disabled: stepDwarves }" :style="discardHandStyle(stepDragon, dragonCards)">
             <div class="cards__header">
-                Smok
+                <h2>Smok</h2>
+                <div class="cards__counts">
+                    <span>W ręce {{ dragonCards.length }} / {{ HAND_LIMIT }}</span>
+                    <span>Zużyte {{ game.spentCards.dragon }} / {{ game.allDragonCards.length }}</span>
+                </div>
             </div>
-            <div v-for="card in dragonCards" class="card"
-                :class="{ 'active': card.selected, 'disabled': card.disabled }" :key="'dragon' + card.id + card.name"
+            <div v-for="(card, index) in dragonCards" class="card"
+                :class="{ active: cardSelected(card, stepDragon), disabled: dragonCardDisabled(card) }" :key="card.id"
+                :aria-disabled="dragonCardDisabled(card)"
+                v-bind="discardControls(card, index, 'dragon', stepDragon)"
                 @click="card.type.length === 1 ? selectCard(card.id, 'dragon', card.type[0]) : selectCard(card.id, 'dragon', null)">
 
-                <div class="card__types-wrapper" v-if="card.type.length === 2">
-                    <div v-for="element in card.type" @click.stop="selectCard(card.id, 'dragon', element)"
-                        :key="'dragon' + card.name + card.id"
+                <div class="card__types-wrapper" v-if="card.type.length === 2 && card.selected && stepDragon && !discardSelection" data-guide="card-actions">
+                    <button type="button" v-for="element in card.type" @click.stop="selectCard(card.id, 'dragon', element)"
+                        :key="element"
+                        :disabled="cardActionsLocked || !getAvailableDragonActions(game, card).includes(element)"
+                        :aria-pressed="card.chosen === element"
                         :class="{ 'active': card.chosen === element, [element]: true }">
 
                         <template v-if="element === 'attack'">
@@ -106,76 +118,109 @@
                         <template v-if="element === 'fly'">
                             Lot
                         </template>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="card__img-wrapper">
-                    <img :src="'./images/dragon/' + card.name + '.jpg'" class="card-front">
-                    <img :src="'./images/dragon/dragonback.jpg'" class="card-back">
+                    <img :src="cardImageUrl('dragon', card.name)" class="card-front">
+                    <img :src="cardImageUrl('dragon', 'dragonback')" class="card-back">
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="characters-life" v-if="round > 0">
-        <template v-for="character in characters" :key="character.name">
-            <div class="character" :class="{ 'died': character.life <= 0 }">
-                <img :src="'./images/' + character.name + '.png'">
-
-                <div class="life__wrapper">
-                    <div class="life life--current">
-                        <template v-for="life in character.life">
-                            <span></span>
-                        </template>
+    <aside class="characters-life" aria-label="Życie postaci">
+        <h2>Postacie</h2>
+        <div class="characters-life__list">
+            <article v-for="character in characters" :key="character.name" class="character"
+                :class="{ died: character.life <= 0, 'character--dragon': character.group === 'dragon' }">
+                <div class="character__portrait"><img :src="portraitUrls[character.name]" alt=""></div>
+                <div class="character__info">
+                    <h3>{{ characterLabels[character.name] }}</h3>
+                    <div class="life" aria-hidden="true">
+                        <span v-for="point in character.startlife" :key="point" :class="{ filled: point <= character.life }"></span>
                     </div>
-                    <div class="life life--start">
-                        <template v-for="life in character.startlife">
-                            <span></span>
-                        </template>
-                    </div>
+                    <span class="character__health" :aria-label="'Życie: ' + character.life + ' z ' + character.startlife">
+                        {{ character.life }} / {{ character.startlife }}
+                    </span>
                 </div>
-            </div>
-        </template>
-    </div>
+                <dl v-if="character.group === 'dragon'" class="character__abilities" aria-label="Pancerz i zdolności smoka">
+                    <div><dt>Pancerz</dt><dd>{{ getArmorRemaining(character) }} / {{ DRAGON_ARMOR }}</dd></div>
+                    <div v-for="(ability, id) in dragonAbilities" :key="id">
+                        <dt>{{ ability.label }}</dt>
+                        <dd>{{ ability.capacity - game.dragonWounds[id] }} / {{ ability.capacity }}</dd>
+                    </div>
+                </dl>
+            </article>
+        </div>
+    </aside>
 
-    <game-modal-confirm></game-modal-confirm>
-    <game-notification></game-notification>
+    <game-modal-confirm />
     <game-end></game-end>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { useStore } from 'vuex';
+import { storeToRefs } from 'pinia';
+import dragonPortrait from '@/assets/images/dragon.webp';
+import dwarf1Portrait from '@/assets/images/dwarf1.webp';
+import dwarf2Portrait from '@/assets/images/dwarf2.webp';
+import dwarf3Portrait from '@/assets/images/dwarf3.webp';
+import { canCastNet, canEscapeNet, canShootCrossbow, canUseEye } from '@/composables/dwarfTactics.js';
+import { dragonAbilities, DRAGON_ARMOR, getArmorRemaining } from '@/composables/dragonAbilities.js';
+import { getAvailableDragonActions, HAND_LIMIT, isDragonCardBlocked } from '@/composables/useCards.js';
+import { characterLabels } from '@/composables/useCharacter.js';
+import { useGameStore } from '@/store/game.js';
+import { getTurnMoveLimit } from '@/store/gameActions.js';
 
+import GameHints from './GameHints.vue';
 import GameModalConfirm from './GameModalConfirm.vue';
-import GameNotification from './GameModalNotification.vue';
 import GameEnd from './GameEnd.vue';
 
-const store = useStore();
-// Computed properties
-const characters = computed(() => store.getters.characters);
-const dwarvesCards = computed(() => store.getters.dwarvesCards);
-const dragonCards = computed(() => store.getters.dragonCards);
-const round = computed(() => store.getters.round);
-const roundInfo = computed(() => store.getters.roundInfo);
-const stepDwarves = computed(() => store.getters.stepDwarves);
-const stepDragon = computed(() => store.getters.stepDragon);
-const numberOfMoves = computed(() => store.getters.numberOfMoves);
+const game = useGameStore();
+const portraitUrls = { dragon: dragonPortrait, dwarf1: dwarf1Portrait, dwarf2: dwarf2Portrait, dwarf3: dwarf3Portrait };
+const cardImageUrl = (group, name) => `${process.env.BASE_URL}images/${group}/${name}.webp`;
+const {
+    arrayCharacters: characters, dwarvesCards, dragonCards, round, stepDwarves, stepDragon,
+    drawCount, discardSelection, eyeBonusMove, dragonTrapped, dragonPassed
+} = storeToRefs(game);
+const moveProgress = computed(() => `${game.numberOfMoves} / ${getTurnMoveLimit(game)}`);
+const cardActionsLocked = computed(() => Boolean(game.modeGame) || game.doubleMove > 1);
+const eyeAvailable = computed(() => canUseEye(game));
+const netAvailable = computed(() => canCastNet(game));
+const escapeAvailable = computed(() => !game.endGame && canEscapeNet(game));
+const crossbowAvailable = computed(() => canShootCrossbow(game));
+const isUnavailableDwarfAction = (action) => (action === 'net' && !netAvailable.value)
+    || (action === 'crossbow' && !crossbowAvailable.value);
 
-// Methods
-const setPositionCharacter = (characterName) => {
-    store.dispatch('setPositionCharacter', characterName);
-};
+const cardSelected = (card, activeSide) => discardSelection.value
+    ? activeSide && discardSelection.value.ids.includes(card.id)
+    : card.selected;
+
+const cardDisabled = (card) => !discardSelection.value && (card.disabled
+    || card.type.every(type => type === 'defense' || isUnavailableDwarfAction(type)));
+
+const dragonCardDisabled = (card) => cardDisabled(card) || (!discardSelection.value && isDragonCardBlocked(game, card));
 
 const selectCard = (id, character, chosen) => {
-    store.dispatch('selectCard', { id, character, chosen });
+    game.selectCard({ id, character, chosen });
 };
 
-const randomizeCards = () => {
-    store.dispatch('randomizeCards');
-};
+const discardHandStyle = (activeSide, hand) => discardSelection.value && activeSide
+    ? { '--cards-per-row': hand.length } : undefined;
 
-const changeCards = () => {
-    store.dispatch('changeCards');
+const discardControls = (card, index, group, activeSide) => {
+    if (!discardSelection.value || !activeSide) return {};
+    return {
+        role: 'button',
+        tabindex: 0,
+        'aria-label': `Karta ${index + 1} do odrzucenia`,
+        'aria-pressed': cardSelected(card, activeSide),
+        onKeydown(event) {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) selectCard(card.id, group, null);
+        }
+    };
 };
 </script>

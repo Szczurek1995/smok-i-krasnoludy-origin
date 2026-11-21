@@ -1,22 +1,22 @@
 <template>
+    <header class="game-masthead">
+        <span class="game-masthead__mark" aria-hidden="true"></span>
+        <h1>Smok <span>i</span> krasnoludy</h1>
+        <game-rulebook />
+    </header>
     <game-fields />
     <game-toolbox />
 </template>
 
 <script setup>
 import { onMounted } from 'vue';
-import { useStore } from 'vuex';
-import GameToolbox from './components/GameToolbox.vue'
-import GameFields from './components/GameFields.vue'
+import { useGameStore } from './store/game.js';
+import GameToolbox from './components/GameToolbox.vue';
+import GameFields from './components/GameFields.vue';
+import GameRulebook from './components/GameRulebook.vue';
 import './assets/css/style.scss';
 
-const store = useStore();
+const game = useGameStore();
 
-onMounted(() => {
-    randomizeCards();
-})
-
-const randomizeCards = () => {
-    store.dispatch('randomizeCards');
-};
+onMounted(() => game.randomizeCards());
 </script>

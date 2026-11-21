@@ -1,78 +1,86 @@
-import store from '@/main.js';
+import { canUseDwarfCardFrom, getDwarfTactic, getDwarfTacticTargets } from './dwarfTactics.js';
+import { isDragonActionBlocked } from './dragonAbilities.js';
 
-const useFields = () => {
-    const _searchField = (id) => {
-        return store.state.arrayFields.find(field => field.id == id);
+export const findField = (state, id) => state.arrayFields.find(field => field.id === Number(id));
+
+export const findCharacterField = (state, name) => state.arrayFields.find(field => field.character === name);
+
+export const findSelectedField = (state) => state.arrayFields.find(field => field.selected);
+
+export const findActionSource = (state) => state.stepDragon ? findCharacterField(state, 'dragon') : findSelectedField(state);
+
+const rayTo = (source, target) => source.attackRays.find(ray => ray.includes(target.id));
+
+export const getFieldsAlongRay = (state, source, target) =>
+    (rayTo(source, target) ?? []).map(id => findField(state, id));
+
+export const isMoveDestination = (source, target, action) =>
+    !target.character && (action === 'fly' || source.accessFields.includes(target.id));
+
+export const getDragonActionTargets = (state, card, action, source = findCharacterField(state, 'dragon')) => {
+    if (!source || isDragonActionBlocked(state, card, action)) return [];
+    if (action === 'attack') {
+        const opponents = state.arrayCharacters.filter(character => character.group === 'dwarves' && character.life > 0);
+        return state.arrayFields.filter(field => opponents.some(character => character.name === field.character)
+            && (card.attackRange === 'long' ? rayTo(source, field) : source.accessFields.includes(field.id)));
     }
 
-    const _searchFieldCharacter = (nameCharacter) => {
-        return store.state.arrayFields.find(field => field.character == nameCharacter);
+    if (action !== 'move' && action !== 'fly') return [];
+    return state.arrayFields.filter(field => isMoveDestination(source, field, action));
+};
+
+export const clearFieldSelection = (state) => {
+    state.supportFieldId = null;
+    state.arrayFields.forEach(field => {
+        field.disabled = false;
+        field.selected = false;
+    });
+};
+
+export const getDwarfActionTargets = (state, source, action) => {
+    if (!canUseDwarfCardFrom(state, source, action)) return [];
+    if (action === 'move') return state.arrayFields.filter(field => isMoveDestination(source, field, action));
+
+    const dragon = findCharacterField(state, 'dragon');
+    if (!dragon) return [];
+    if (action === 'attack') return source.accessFields.includes(dragon.id) ? [dragon] : [];
+    if (action !== 'crossbow') return [];
+
+    const ray = rayTo(source, dragon);
+    if (!ray) return [];
+    const blockers = ray.slice(0, ray.indexOf(dragon.id));
+    return blockers.every(id => !findField(state, id)?.character) ? [dragon] : [];
+};
+
+export const highlightCardFields = (state, card) => {
+    const selected = findActionSource(state);
+    const tactic = getDwarfTactic(card);
+    if (state.stepDragon || tactic) {
+        const targets = state.stepDragon ? getDragonActionTargets(state, card, card.chosen, selected)
+            : getDwarfTacticTargets(state, tactic, selected);
+        state.arrayFields.forEach(field => {
+            field.disabled = field !== selected && !targets.includes(field);
+        });
+        return;
     }
 
-    const _selectedField = () => {
-        return store.state.arrayFields.find(field => field.selected);
-    }
-
-    const _enablingDisabledFields = () => {
-        store.state.arrayFields.forEach((field) => {
-            if (field.disabled) field.disabled = false;
-            if (field.selected) field.selected = false;
-        })
-    };
-
-    const _availableFieldsToCard = (selectedCard) => {
-        const selectedField = _selectedField();
-
-        if (!selectedField) {
-            _enablingDisabledFields();
-            return;
-        }
-
-        if (selectedCard.chosen === 'fly') return;
-
-        store.state.arrayFields.forEach(field => field.disabled = true);
-
-        if (selectedCard.chosen === 'attack') {
-            let typeFields = 'accessFields';
-
-            if (selectedCard.attackRange === 'long') {
-                typeFields = 'attackFields';
-            }
-
-            selectedField[typeFields].forEach((idField) => {
-                const field = store.state.arrayFields.find(field => field.id === idField);
-                field.disabled = false;
-            });
+    if (!selected) {
+        if (card.chosen === 'crossbow') {
+            state.arrayFields.forEach(field => { field.disabled = !canUseDwarfCardFrom(state, field, 'crossbow'); });
         } else {
-            selectedField.accessFields.forEach((idField) => {
-                const field = store.state.arrayFields.find(field => field.id === idField && !field.character);
-                if (field) field.disabled = false;
-            });
+            clearFieldSelection(state);
         }
-
-        selectedField.disabled = false;
-    };
-
-    const _changeSelectedField = (field) => {
-        const selectedField = _selectedField();
-
-        if (selectedField) {
-            selectedField.selected = false;
-        }
-
-        if (!selectedField || selectedField.id !== field.id) {
-            field.selected = true;
-        }
-    };
-
-    return {
-        _searchField,
-        _selectedField,
-        _enablingDisabledFields,
-        _availableFieldsToCard,
-        _searchFieldCharacter,
-        _changeSelectedField
+        return;
     }
-}
 
-export default useFields;
+    const targets = getDwarfActionTargets(state, selected, card.chosen);
+    state.arrayFields.forEach(field => {
+        field.disabled = field !== selected && !targets.includes(field);
+    });
+};
+
+export const toggleSelectedField = (state, field) => {
+    const selected = findSelectedField(state);
+    if (selected) selected.selected = false;
+    if (selected !== field) field.selected = true;
+};

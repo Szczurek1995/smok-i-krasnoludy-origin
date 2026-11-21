@@ -1,55 +1,24 @@
+import { shallowRef } from 'vue';
+
+const confirmation = shallowRef(null);
+
 const useModal = () => {
-    const _openModalConfirm = () => {
-        return new Promise((resolve) => {
-            const modal = document.querySelector('#game-modal-card');
-            const close = modal.querySelector('.close');
-            const accept = modal.querySelector('.accept');
-            const discard = modal.querySelector('.cancel');
+    const _openModalConfirm = (options = {}) => new Promise((resolve) => {
+        confirmation.value = { ...options, resolve };
+    });
 
-            modal.classList.add('active');
+    const closeConfirmation = (result) => {
+        const pending = confirmation.value;
+        if (!pending) return;
 
-            const handleCard = (cardResult) => {
-                modal.classList.remove('active');
-                resolve(cardResult);
-            };
-
-            const handleAccept = () => handleCard(true);
-            const handleDiscard = () => handleCard(false);
-
-            accept.addEventListener('click', handleAccept);
-            discard.addEventListener('click', handleDiscard);
-            close.addEventListener('click', handleDiscard);
-
-            const cleanup = () => {
-                accept.removeEventListener('click', handleAccept);
-                discard.removeEventListener('click', handleDiscard);
-                close.removeEventListener('click', handleDiscard);
-            };
-
-            modal.addEventListener('animationend', cleanup);
-        });
+        confirmation.value = null;
+        pending.resolve(result);
     };
 
-    const _openModalNotification = () => {
-        let timeout = null;
-        const modal = document.querySelector('#game-modal-notification');
-        const close = modal.querySelector('.close');
-
-        const handleClose = () => {
-            modal.classList.remove('active');
-            close.removeEventListener('click', handleClose);
-            clearTimeout(timeout);
-        };
-
-        timeout = setTimeout(handleClose, 1500);
-
-        modal.classList.add('active');
-
-        close.addEventListener('click', handleClose);
-    };
     return {
-        _openModalConfirm,
-        _openModalNotification
+        confirmation,
+        closeConfirmation,
+        _openModalConfirm
     };
 };
 

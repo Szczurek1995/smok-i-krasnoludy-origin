@@ -1,37 +1,11 @@
-import store from '@/main.js';
+export const characterLabels = { dwarf1: 'Kusznik', dwarf2: 'Sieciarz', dwarf3: 'Zwiadowca', dragon: 'Smok' };
 
-const useCharacter = () => {
-    const _searchCharacter = (nameCharacter) => {
-        return store.state.arrayCharacters.find(character => character.name === nameCharacter);
-    }
+export const findCharacter = (state, name) => state.arrayCharacters.find(character => character.name === name);
 
-    const _disabledCharacter = () => {
-        return store.state.arrayCharacters.filter(character => character.disabled);
-    }
+export const findSelectedCharacter = (state) => state.arrayCharacters.find(character => character.selected);
 
-    const _selectedCharacter = () => {
-        return store.state.arrayCharacters.find(character => character.selected);
-    }
-
-    const _changeSelectedCharacter = (character) => {
-        const searchCharacter = _searchCharacter(character);
-        const selectedCharacter = _selectedCharacter();
-
-        if (selectedCharacter) {
-            selectedCharacter.selected = false;
-        }
-    
-        if (!selectedCharacter || selectedCharacter.name !== searchCharacter.name) {
-            searchCharacter.selected = true;
-        }
-    };
-
-    return {
-        _searchCharacter,
-        _selectedCharacter,
-        _disabledCharacter,
-        _changeSelectedCharacter
-    }
-}
-
-export default useCharacter;
+export const selectCharacter = (state, character) => {
+    const selected = findSelectedCharacter(state);
+    if (selected) selected.selected = false;
+    if (selected !== character) character.selected = true;
+};

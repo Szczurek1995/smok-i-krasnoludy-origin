@@ -1,29 +1,28 @@
 <template>
-    <div class="field" :data-id="props.field.id" @click="handleCardField(props.field.id, props.field.character)"
-        :class="{ 'disabled': props.field.disabled, 'active': props.field.selected }" :disabled="props.field.disabled">
-        <div class="character dragon" v-if="isDragon && characterLifeName > 0"></div>
-        <div class="character dwarf" :class="props.field.character" v-if="isDwarf && characterLifeName > 0"></div>
-    </div>
+    <button type="button" class="field" :data-id="field.id" @click="game.cardField(field.id)"
+        :class="{ disabled: field.disabled, active: field.selected, support: isSupport, target: highlighted, 'enemy-target': isEnemyTarget }"
+        :disabled="field.disabled" :aria-label="fieldLabel" :aria-pressed="field.selected || isSupport">
+        <span v-if="hasNet" class="field__net">Sieć</span>
+    </button>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { useStore } from 'vuex';
+import { characterLabels } from '@/composables/useCharacter.js';
+import { useGameStore } from '@/store/game.js';
 
-const store = useStore();
+const game = useGameStore();
 
-const props = defineProps({
-    field: Object
-})
+const props = defineProps({ field: { type: Object, required: true }, highlighted: Boolean });
 
-// Computed properties
-const characterLifeName = computed(() => props.field.character ? store.getters.characterLifeName(props.field.character) : 0);
-const isDwarf = computed(() => props.field.character.includes('dwarf'));
-const isDragon = computed(() => props.field.character === 'dragon');
-
-// Methods
-const handleCardField = (id, characterName) => {
-    store.dispatch('cardField', { id: id, characterName: characterName })
-}
+const characterLife = computed(() => props.field.character ? game.characterLifeName(props.field.character) : 0);
+const isSupport = computed(() => game.supportFieldId === props.field.id);
+const hasNet = computed(() => game.dragonTrapped && props.field.character === 'dragon');
+const isEnemyTarget = computed(() => props.highlighted && characterLife.value > 0
+    && (props.field.character === 'dragon' ? game.stepDwarves : game.stepDragon));
+const fieldLabel = computed(() => {
+    const name = characterLabels[props.field.character];
+    return ['Pole ' + props.field.id, name, hasNet.value ? 'sieć' : ''].filter(Boolean).join(', ');
+});
 </script>
 

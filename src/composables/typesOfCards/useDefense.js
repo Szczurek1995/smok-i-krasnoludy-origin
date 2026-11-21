@@ -1,26 +1,12 @@
-import store from '@/main.js';
 import useModal from '@/composables/useModal.js';
 
 const { _openModalConfirm } = useModal();
 
-const useDefense = () => {
-    const _defense = async () => {
-        store.dispatch('setGameMode', 'defense');
+export const chooseDefense = async (game, target, usedCards, hit) => {
+    const defenseCards = game[target.group + 'Cards'].filter(card => card.defense && !card.disabled && !usedCards.has(card.id));
+    if (!defenseCards.length) return null;
 
-        try {
-            const defenseConfirm = await _openModalConfirm();
-
-            return defenseConfirm;
-        } finally {
-            store.dispatch('setGameMode', null);
-            store.state.numberOfMoves += 1;
-            store.dispatch('changeStep');
-        }
-    };
-
-    return {
-        _defense,
-    };
+    game.modeGame = 'defense';
+    const choice = await _openModalConfirm({ defenseCards, targetName: target.name, ...hit });
+    return defenseCards.some(card => card.id === choice) ? choice : null;
 };
-
-export default useDefense;

@@ -1,31 +1,21 @@
-import store from '@/main.js';
-import useFields from '@/composables/useFields.js';
-const { _selectedField, _enablingDisabledFields, _availableFieldsToCard } = useFields();
+import { highlightCardFields } from '@/composables/useFields.js';
+import { recordMovement } from '@/composables/boardMotion.js';
 
-const useMove = () => {
-    const _move = async (searchField, selectedCard) => {
-        const selectedField = _selectedField();
+export const moveCharacter = (game, source, destination, card) => {
+    destination.character = source.character;
+    source.character = '';
+    source.selected = false;
+    recordMovement(game, [destination.character], card.chosen === 'fly' ? 'fly' : 'walk');
 
-        searchField.character = selectedField.character;
-        selectedField.character = '';
-        selectedField.selected = false;
-
-        if (selectedCard.move > 1 && store.state.doubleMove !== 2) {
-            searchField.selected = true;
-
-            store.state.doubleMove += 1;
-            _availableFieldsToCard('move', 'double');
-        } else {
-            _enablingDisabledFields();
-            store.state.doubleMove = 1;
-            store.state.numberOfMoves += 1;
-            store.dispatch('changeStep');
-        }
-    };
-
-    return {
-        _move
-    };
+    if (card.doublemove && game.doubleMove === 1) {
+        game.firstTeamMover = destination.character;
+        game.doubleMove = 2;
+        highlightCardFields(game, card);
+    } else if (card.move > 1 && game.doubleMove === 1) {
+        destination.selected = true;
+        game.doubleMove += 1;
+        highlightCardFields(game, card);
+    } else {
+        game.finishMove(card.id);
+    }
 };
-
-export default useMove;
