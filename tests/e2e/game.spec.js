@@ -3,18 +3,41 @@ import { expect, test } from '@playwright/test';
 const field = (page, id) => page.locator(`.field[data-id="${id}"]`);
 const hand = (page, side) => page.locator(`[data-guide="hand-${side}"]`);
 const guide = (page, target) => expect(page.locator('.game-guide')).toHaveAttribute('data-target', target);
-const draw = (page) => page.getByRole('button', { name: 'Dobierz dwie karty' }).click();
 const expectBoardLocked = (page) => expect(page.locator('.game-board .field:disabled')).toHaveCount(19);
+const readyField = (page) => page.locator('.field.target').first();
+
+async function activate(page, button, tab = 'Tab') {
+    for (let step = 0; step < 30; step += 1) {
+        if (await button.evaluate(element => element === document.activeElement)) {
+            await page.keyboard.press('Enter');
+            return;
+        }
+        await page.keyboard.press(tab);
+    }
+    throw new Error(`Nie można dotrzeć klawiszem ${tab} do ${button}`);
+}
+
+const draw = (page) => activate(page, page.getByRole('button', { name: 'Dobierz dwie karty' }), 'Shift+Tab');
 
 async function placeDwarves(page) {
     await guide(page, 'setup-figures');
-    for (const [name, id] of [['Kusznik', 8], ['Sieciarz', 12], ['Zwiadowca', 17]]) {
+    await page.keyboard.press('Tab');
+    const placements = [
+        ['Kusznik', 8, ['ArrowDown', 'ArrowDown']],
+        ['Sieciarz', 12, ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown']],
+        ['Zwiadowca', 17, ['End', 'ArrowLeft', 'ArrowLeft']]
+    ];
+    for (const [name, id, keys] of placements) {
         await expectBoardLocked(page);
-        await page.getByRole('button', { name, exact: true }).press('Enter');
+        await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+        await page.keyboard.press('Enter');
         await guide(page, 'board');
         await expect(field(page, 10)).toBeDisabled();
-        await expect(field(page, id)).toBeEnabled();
-        await field(page, id).press('Enter');
+        await expect(field(page, 1)).toBeFocused();
+        for (const key of keys) await page.keyboard.press(key);
+        await expect(field(page, id)).toBeFocused();
+        await expect(page.locator('.field[tabindex="0"]')).toHaveCount(1);
+        await page.keyboard.press('Enter');
     }
     await expect(page.getByRole('heading', { name: 'Ruch smoka' })).toBeVisible();
 }
@@ -34,9 +57,12 @@ async function arrangeAdjacentDwarf(page, dwarvesTurn = false) {
 }
 
 async function openAttack(page, damage) {
-    await hand(page, 'dwarves').getByRole('button', { name: `Atak (${damage} pkt` }).press('Enter');
-    await field(page, 5).press('Enter');
-    await field(page, 10).press('Enter');
+    await activate(page, hand(page, 'dwarves').getByRole('button', { name: `Atak (${damage} pkt` }));
+    await expect(field(page, 5)).toBeFocused();
+    await expect(field(page, 1)).toBeDisabled();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 10)).toBeFocused();
+    await page.keyboard.press('Enter');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -53,13 +79,13 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await arrangeAdjacentDwarf(page);
 
     const card = hand(page, 'dragon').getByRole('button', { name: /^Karta 1\. Atak/ });
-    await card.press('Enter');
+    await expect(card).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(card).toHaveAttribute('aria-pressed', 'true');
     await guide(page, 'card-actions');
     await expectBoardLocked(page);
     const attack = hand(page, 'dragon').getByRole('button', { name: 'Atak', exact: true });
     const move = hand(page, 'dragon').getByRole('button', { name: 'Ruch', exact: true });
-    await page.keyboard.press('Tab');
     await expect(attack).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(move).toBeFocused();
@@ -67,13 +93,39 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await expect(move).toHaveAttribute('aria-pressed', 'true');
     await guide(page, 'board');
     await expect(field(page, 5)).toBeDisabled();
-    const target = page.locator('.field.target').first();
-    await expect(target).toBeEnabled();
-    await target.press('Enter');
-    await expect(target).toBeEnabled();
-    await page.getByRole('button', { name: 'Zakończ ruch' }).press('Enter');
+    await expect(readyField(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(readyField(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Zakończ ruch' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeVisible();
+    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\./ })).toBeFocused();
     await expectBoardLocked(page);
+});
+
+test('strzałki zapętlają fokus między dostępnymi kartami aktywnej ręki', async ({ page }) => {
+    await placeDwarves(page);
+    await page.evaluate(() => {
+        const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+        game.dragonCards.splice(1, 1, game.allDragonCards.find(card => card.id === '12'));
+    });
+
+    const cards = hand(page, 'dragon').getByRole('button', { name: /^Karta/ });
+    await expect(cards.nth(1)).toBeDisabled();
+    await expect(cards.first()).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(cards.last()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(cards.first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(cards.nth(2)).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(cards.first()).toBeFocused();
+    await expect(cards.first()).toHaveAttribute('aria-pressed', 'false');
+    await expectBoardLocked(page);
+    await page.keyboard.press('Enter');
+    await expect(readyField(page)).toBeFocused();
 });
 
 test('odrzucanie kart klawiaturą przy przekroczeniu limitu ręki', async ({ page }) => {
@@ -86,16 +138,51 @@ test('odrzucanie kart klawiaturą przy przekroczeniu limitu ręki', async ({ pag
     await expect(cards).toHaveCount(8);
     await guide(page, 'hand-dwarves');
     await expectBoardLocked(page);
-    await cards.first().press('Enter');
+    await expect(cards.first()).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
     await expect(cards.nth(1)).toBeFocused();
     await page.keyboard.press('Space');
     await expect(cards.nth(1)).toHaveAttribute('aria-pressed', 'true');
     await guide(page, 'confirm-discard');
-    await page.getByRole('button', { name: 'Odrzuć wybrane karty (2/2)' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Odrzuć wybrane karty (2/2)' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(hand(page, 'dwarves').getByText('W ręce 6 / 6')).toBeVisible();
     await expect(hand(page, 'dwarves').getByText('Zużyte 2 / 38')).toBeVisible();
+    await expect(hand(page, 'dragon').getByRole('button', { name: /^Karta 1\./ })).toBeFocused();
+});
+
+test('furia, sieć i ruch dwóch krasnoludów z klawiatury', async ({ page }) => {
+    await placeDwarves(page);
+    await draw(page);
+    await activate(page, page.getByRole('button', { name: /^Użyj furii/ }), 'Shift+Tab');
+
+    await expect(page.getByText('Furia daje krasnoludom dodatkową akcję w tej turze.')).toBeVisible();
+    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Sieć/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 10)).toHaveAccessibleName('Pole 10, Smok, sieć');
+
+    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Ruch dwóch krasnoludów/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 8)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 4)).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(field(page, 4)).toBeDisabled();
+    await expect(field(page, 12)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 7)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 7)).toHaveAccessibleName('Pole 7, Sieciarz');
+    await expectBoardLocked(page);
+
+    await draw(page);
+    const escapeNet = page.getByRole('button', { name: 'Uwolnij smoka (cała tura)' });
+    await expect(escapeNet).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page, 10)).toHaveAccessibleName('Pole 10, Smok');
+    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\./ })).toBeFocused();
 });
 
 test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowania', async ({ page }, testInfo) => {
@@ -107,25 +194,30 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
     const accept = (dialog) => dialog.getByRole('button', { name: 'TAK', exact: true });
     const decline = (dialog) => dialog.getByRole('button', { name: 'NIE', exact: true });
     await expect(decline(attack)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(attack.getByRole('button', { name: 'Anuluj atak' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(decline(attack)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(attack).toBeHidden();
     await expect(field(page, 10)).toBeFocused();
     await page.keyboard.press('Enter');
-    await accept(attack).press('Enter');
+    await activate(page, accept(attack), 'Shift+Tab');
 
     const defense = page.getByRole('dialog', { name: 'Obrona' });
     await expect(defense.getByRole('combobox')).toBeFocused();
     await expect(defense.getByRole('combobox')).toHaveValue('12');
     await page.keyboard.press('Escape');
     await expect(defense).toBeVisible();
-    await decline(defense).press('Enter');
+    await activate(page, decline(defense), 'Shift+Tab');
 
     const wounds = page.getByRole('dialog', { name: 'Obrażenia smoka' });
     await expect(wounds.getByRole('combobox')).toBeFocused();
-    await wounds.getByRole('combobox').selectOption('fly');
-    await wounds.getByRole('button', { name: 'Przydziel obrażenie' }).press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(wounds.getByRole('combobox')).toHaveValue('move');
+    await activate(page, wounds.getByRole('button', { name: 'Przydziel obrażenie' }));
     await expect(wounds).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeFocused();
+    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Atak \(1/ })).toBeFocused();
     await expect(page.locator('.character--dragon .character__health')).toHaveText('6 / 11');
     await expect(page.locator('.board-impact')).toHaveCount(0);
 
@@ -146,8 +238,8 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
         observer.observe(document.getElementById('game'), { subtree: true, childList: true, attributes: true });
     });
     await openAttack(page, 1);
-    await accept(attack).press('Enter');
-    await decline(defense).press('Enter');
+    await activate(page, accept(attack), 'Shift+Tab');
+    await activate(page, decline(defense), 'Shift+Tab');
 
     const result = page.getByRole('dialog', { name: 'KONIEC GRY!' });
     await expect(result.getByText('Krasnoludy wygrywają. Smok został pokonany.')).toBeVisible();
@@ -156,23 +248,42 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
     expect(timing.endAt - timing.hitAt).toBeGreaterThan(testInfo.project.use.reducedMotion === 'reduce' ? 130 : 500);
     const replay = result.getByRole('button', { name: 'Zagraj ponownie' });
     await expect(replay).toBeFocused();
-    await replay.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(replay).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(replay).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(result).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Rozstaw krasnoludy' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Kusznik', exact: true })).toBeFocused();
     await guide(page, 'setup-figures');
     await expect(page.locator('.character--dragon .character__health')).toHaveText('11 / 11');
     expect(await page.evaluate(() => window.combatTiming?.endAt)).toBe(timing.endAt);
 });
 
-test('instrukcja otwiera się i wyświetla kolejną stronę', async ({ page }) => {
+test('Tab zapętla się w grze i w instrukcji', async ({ page }) => {
     const trigger = page.getByRole('button', { name: 'Instrukcja', exact: true });
-    await trigger.click();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Zwiadowca', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Zwiadowca', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
     const reader = page.getByRole('dialog', { name: 'Instrukcja Drako' });
+    const close = reader.getByRole('button', { name: 'Zamknij instrukcję' });
     await expect(reader.getByText('Strona 1 z 12')).toBeVisible();
     await expect(reader.locator('img.rulebook__page').first()).toHaveJSProperty('complete', true);
-    await reader.getByRole('button', { name: 'Dalej' }).click();
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(reader.getByRole('button', { name: 'Dalej' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(reader.getByRole('button', { name: 'Powiększ' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(reader.getByRole('button', { name: 'Dalej' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
     await expect(reader.getByText('Strona 2 z 12')).toBeVisible();
-    await reader.getByRole('button', { name: 'Zamknij instrukcję' }).click();
+    await page.keyboard.press('Escape');
     await expect(reader).toBeHidden();
     await expect(trigger).toBeFocused();
 });

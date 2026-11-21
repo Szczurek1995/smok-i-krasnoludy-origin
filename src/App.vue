@@ -13,6 +13,7 @@
 <script setup>
 import { onMounted } from 'vue';
 import { useGameStore } from './store/game.js';
+import { useGameKeyboard } from './composables/useGameKeyboard.js';
 import GameToolbox from './components/GameToolbox.vue';
 import GameFields from './components/GameFields.vue';
 import GameRulebook from './components/GameRulebook.vue';
@@ -22,5 +23,6 @@ import './assets/css/style.css';
 
 const game = useGameStore();
 
+useGameKeyboard(game);
 onMounted(() => game.randomizeCards());
 </script>

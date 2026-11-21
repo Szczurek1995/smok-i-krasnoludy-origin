@@ -1,9 +1,11 @@
 <template>
-    <main class="game-board" :class="{ 'game-board--locked': boardLocked }" aria-label="Plansza" data-guide="board">
+    <main class="game-board" :class="{ 'game-board--locked': !enabledIds.size }" aria-label="Plansza" data-guide="board"
+        :aria-describedby="tabStopId == null ? null : 'board-keyboard'" @keydown="navigateFields">
         <div class="game-board__surface" :style="damageDurations">
             <div v-for="(row, index) in rows" :key="index" class="board-row">
-                <game-single-field v-for="field in row" :key="field.id" :id="field.id" :field="field"
-                    :disabled="boardLocked || field.disabled" :highlighted="showTargets && !field.disabled && !field.selected" />
+                <game-single-field v-for="field in row" :key="field.id" :field="field"
+                    :disabled="!enabledIds.has(field.id)" :highlighted="targetIds.has(field.id)"
+                    :tab-stop="field.id === tabStopId" @focus="focusedId = field.id" />
             </div>
             <div class="board-pieces" aria-hidden="true">
                 <template v-for="character in game.arrayCharacters" :key="character.name">
@@ -26,13 +28,15 @@
             </div>
             <span class="board-feedback" role="status" aria-atomic="true">{{ damageStatus }}</span>
         </div>
+        <p v-if="tabStopId != null" id="board-keyboard" class="game-board__keyboard">Strzałki wybierają pole lub figurę. Enter lub spacja zatwierdza wybór.</p>
     </main>
 </template>
 
 <script setup>
 import GameSingleField from './GameSingleField.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useBoardFeedback } from '@/composables/useBoardFeedback.js';
+import { findActionSource, getCardActionTargets } from '@/game/board.js';
 import { findSelectedCard } from '@/game/cards.js';
 import { findSelectedCharacter } from '@/game/characters.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
@@ -60,18 +64,60 @@ const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field
 })));
 const selectedCard = computed(() => findSelectedCard(game));
 const boardLocked = computed(() => {
-    if (game.discardSelection) return true;
+    if (game.result || game.discardSelection) return true;
     if (game.activeSide === null) return !findSelectedCharacter(game);
     const card = selectedCard.value;
     return !card?.chosen || card.disabled;
 });
 
-const showTargets = computed(() => {
-    if (boardLocked.value) return false;
-    if (game.activeSide === null) return true;
+const actionSource = computed(() => findActionSource(game));
+const targets = computed(() => {
+    if (boardLocked.value) return [];
+    if (game.activeSide === null) return game.arrayFields.filter(field => !field.disabled && !field.character);
+
     const card = selectedCard.value;
-    return game.arrayFields.some(field => field.selected)
-        || (game.activeSide === 'dwarves' && (card.chosen === 'crossbow' || getDwarfTactic(card)));
+    const { activeSide } = game;
+    const source = actionSource.value;
+    const targetsFrom = (field) => getCardActionTargets(game, card, card.chosen, activeSide, field);
+    if (activeSide === 'dwarves' && !source && !getDwarfTactic(card)) {
+        return game.arrayFields.filter(field => !field.disabled && targetsFrom(field).length);
+    }
+    return targetsFrom(source).filter(field => !field.disabled);
 });
+const targetIds = computed(() => new Set(targets.value.map(field => field.id)));
+const enabledIds = computed(() => {
+    const ids = new Set(targetIds.value);
+    const source = actionSource.value;
+    if (!boardLocked.value && game.activeSide === 'dwarves' && source
+        && (game.doubleMove === 1 || getDwarfTactic(selectedCard.value))) ids.add(source.id);
+    return ids;
+});
+const focusedId = ref(null);
+const tabStopId = computed(() => enabledIds.value.has(focusedId.value)
+    ? focusedId.value : targets.value[0]?.id ?? enabledIds.value.values().next().value);
+
+const directions = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+const navigateFields = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const direction = directions[event.key];
+    if (!direction && event.key !== 'Home' && event.key !== 'End') return;
+    const origin = game.arrayFields.find(field => field.id === Number(event.target.dataset.id));
+    if (!origin) return;
+
+    event.preventDefault();
+    const available = game.arrayFields.filter(field => enabledIds.value.has(field.id));
+    let next = event.key === 'End' ? available.at(-1) : available[0];
+    if (direction) {
+        const [rowDirection, columnDirection] = direction;
+        const rowDistance = (field) => Math.abs(field.row - origin.row);
+        const columnDistance = (field) => Math.abs(field.column - origin.column);
+        next = available.filter(field => rowDirection
+            ? (field.row - origin.row) * rowDirection > 0
+            : (field.column - origin.column) * columnDirection > 0)
+            .sort((first, second) => rowDistance(first) - rowDistance(second)
+                || columnDistance(first) - columnDistance(second))[0];
+    }
+    if (next) event.currentTarget.querySelector(`.field[data-id="${next.id}"]`)?.focus();
+};
 </script>
 

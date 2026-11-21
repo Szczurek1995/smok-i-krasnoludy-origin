@@ -1,6 +1,6 @@
 <template>
     <div class="cards__wrapper" :class="[`cards__wrapper--${hand.side}`, { disabled: !hand.active }]"
-        :data-guide="`hand-${hand.side}`" :style="handStyle">
+        :data-guide="`hand-${hand.side}`" :style="handStyle" @keydown="navigateCards">
         <div class="cards__header">
             <h2>{{ hand.side === 'dragon' ? 'Smok' : 'Krasnoludy' }}</h2>
             <div class="cards__counts">
@@ -29,4 +29,19 @@ defineEmits(['select']);
 
 const handStyle = computed(() => props.discardSelection && props.hand.active
     ? { '--cards-per-row': props.hand.entries.length } : undefined);
+
+const navigateCards = (event) => {
+    if (!props.hand.active || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+    const currentCard = event.target.closest('.card')?.querySelector('.card__select');
+    const cards = [...event.currentTarget.querySelectorAll('.card__select:enabled')];
+    const currentIndex = cards.indexOf(currentCard);
+    if (currentIndex === -1) return;
+
+    event.preventDefault();
+    if (cards.length === 1) return;
+    const direction = event.key === 'ArrowLeft' ? -1 : 1;
+    cards[(currentIndex + direction + cards.length) % cards.length].focus();
+};
 </script>

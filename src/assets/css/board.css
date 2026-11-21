@@ -73,8 +73,7 @@
     background: repeating-linear-gradient(139deg, transparent 0 7px, rgba(228, 221, 173, 0.0745098039) 8px, transparent 9px 14px), radial-gradient(ellipse at 30% 20%, var(--stone), var(--stone-deep) 78%);
 }
 
-.field:enabled:hover,
-.field:focus-visible {
+.field:enabled:hover {
     --edge: #f2d89a;
     --stone: #687461;
     --stone-deep: #4a5446;
@@ -112,6 +111,23 @@
 
 .field.support {
     --edge: #c6a961;
+}
+
+.field:focus-visible {
+    background: #fff2bd;
+    --stone: #68725e;
+    --stone-deep: #454e42;
+}
+
+.field:focus-visible::before {
+    inset: 6px;
+}
+
+.game-board__keyboard {
+    margin: 10px 0 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
 }
 
 .field__net {

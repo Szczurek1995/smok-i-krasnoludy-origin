@@ -1,7 +1,7 @@
 <template>
     <button type="button" class="field" :data-id="field.id" @click="game.cardField(field.id)"
         :class="{ active: field.selected, support: isSupport, target: highlighted, 'enemy-target': isEnemyTarget }"
-        :disabled="disabled" :aria-label="fieldLabel" :aria-pressed="field.selected || isSupport">
+        :disabled="disabled" :tabindex="tabStop ? 0 : -1" :aria-label="fieldLabel" :aria-pressed="field.selected || isSupport">
         <span v-if="hasNet" class="field__net">Sieć</span>
     </button>
 </template>
@@ -13,7 +13,7 @@ import { useGameStore } from '@/store/game.js';
 
 const game = useGameStore();
 
-const props = defineProps({ field: { type: Object, required: true }, disabled: Boolean, highlighted: Boolean });
+const props = defineProps({ field: { type: Object, required: true }, disabled: Boolean, highlighted: Boolean, tabStop: Boolean });
 
 const characterLife = computed(() => props.field.character ? game.characterLifeName(props.field.character) : 0);
 const isSupport = computed(() => game.supportFieldId === props.field.id);
