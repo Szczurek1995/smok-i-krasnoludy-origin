@@ -14,7 +14,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { getGameHint } from '@/composables/gameHints.js';
+import { getGameHint } from '@/ui/gameHints.js';
 import { useGameStore } from '@/store/game.js';
 import GameGuide from './GameGuide.vue';
 

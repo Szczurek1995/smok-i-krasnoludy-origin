@@ -31,10 +31,9 @@
 
 <script setup>
 import GameSingleField from './GameSingleField.vue';
-import { computed, shallowRef, watch } from 'vue';
-import { DAMAGE_FEEDBACK_MS, REDUCED_DAMAGE_FEEDBACK_MS } from '@/composables/boardMotion.js';
-import { getDwarfTactic } from '@/composables/dwarfTactics.js';
-import { characterLabels } from '@/composables/useCharacter.js';
+import { computed } from 'vue';
+import { useBoardFeedback } from '@/composables/useBoardFeedback.js';
+import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { boardRowSizes } from '@/const/variables.js';
 import { useGameStore } from '@/store/game.js';
 
@@ -44,12 +43,8 @@ const positions = computed(() => game.arrayFields.map(field => ({
     field,
     style: { '--board-row': field.row, '--board-column': field.column / 2 }
 })));
-const damageDurations = {
-    '--damage-duration': DAMAGE_FEEDBACK_MS + 'ms',
-    '--reduced-damage-duration': REDUCED_DAMAGE_FEEDBACK_MS + 'ms'
-};
-const activeDamage = shallowRef(null);
-watch(() => game.lastDamage, (damage) => { activeDamage.value = damage; });
+const { activeDamage, damageDurations, damagedCharacters, impacts, damageStatus, hideDamage } =
+    useBoardFeedback(() => game.lastDamage, positions);
 
 const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field }) =>
     field.character && game.characterLifeName(field.character) > 0).map(({ field, style }) => {
@@ -61,18 +56,6 @@ const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field
         style: { ...style, '--piece-delay': (order > 0 ? order * 65 : 0) + 'ms' }
     }];
 })));
-const damagedCharacters = computed(() => new Set(activeDamage.value?.hits.map(hit => hit.character)));
-const impacts = computed(() => (activeDamage.value?.hits ?? []).map(hit => ({
-    ...hit,
-    damageId: activeDamage.value.id,
-    style: positions.value.find(({ field }) => field.id === hit.fieldId)?.style
-})));
-const damageStatus = computed(() => (activeDamage.value?.hits ?? [])
-    .map(hit => `${characterLabels[hit.character]} traci punkty życia (${hit.amount}).`).join(' '));
-const hideDamage = (id) => {
-    if (activeDamage.value?.id === id) activeDamage.value = null;
-};
-
 const showTargets = computed(() => {
     if (game.round === 0) return game.arrayCharacters.some(character => character.selected);
     return game.arrayFields.some(field => field.selected)

@@ -6,6 +6,8 @@
     </header>
     <game-fields />
     <game-toolbox />
+    <game-modal-confirm />
+    <game-end />
 </template>
 
 <script setup>
@@ -14,6 +16,8 @@ import { useGameStore } from './store/game.js';
 import GameToolbox from './components/GameToolbox.vue';
 import GameFields from './components/GameFields.vue';
 import GameRulebook from './components/GameRulebook.vue';
+import GameModalConfirm from './components/GameModalConfirm.vue';
+import GameEnd from './components/GameEnd.vue';
 import './assets/css/style.scss';
 
 const game = useGameStore();

@@ -1,16 +1,16 @@
 <template>
     <div id="game-modal-card" class="game-modal" :class="{ active: confirmation }" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
         <div class="game-modal__inner">
-            <button class="button close" v-show="modeGame === 'attack'" @click="closeConfirmation(false)">
+            <button class="button close" v-show="stage === 'attack'" @click="game.confirmAttack(false)">
                 &#x2715;
             </button>
-            <h2 id="game-modal-title" class="game-modal__header">{{ modeGamePL }}</h2>
-            <div class="game-modal__text game-modal__text--small" v-if="modeGame === 'attack'">
+            <h2 id="game-modal-title" class="game-modal__header">{{ title }}</h2>
+            <div class="game-modal__text game-modal__text--small" v-if="stage === 'attack'">
                 Czy chcesz wykonać atak?
                 <p v-if="confirmation?.targetNames?.length > 1">Postacie objęte atakiem to {{ confirmation.targetNames.map(name => characterLabels[name]).join(', ') }}.</p>
                 <p v-else-if="confirmation?.hitCount > 1">Smok musi obronić się przed dwoma osobnymi trafieniami.</p>
             </div>
-            <div class="game-modal__text game-modal__text--small" v-if="modeGame === 'defense'">
+            <div class="game-modal__text game-modal__text--small" v-if="stage === 'defense'">
                 Czy chcesz obronić tę postać przed atakiem?
                 <strong v-if="confirmation?.targetName">{{ characterLabels[confirmation.targetName] }}</strong>
                 <p v-if="confirmation?.hitCount > 1">Trafienie {{ confirmation.hitNumber }} z {{ confirmation.hitCount }}</p>
@@ -23,7 +23,7 @@
                     </select>
                 </label>
             </div>
-            <div v-if="modeGame === 'wounds'" class="game-modal__text game-modal__text--small">
+            <div v-if="stage === 'wounds'" class="game-modal__text game-modal__text--small">
                 Gracz smoka przydziela obrażenia po wyczerpaniu pancerza.
                 <label v-if="confirmation?.woundOptions">
                     <span>Wybierz zdolność (pozostało {{ confirmation.woundsRemaining }} pkt. obrażeń)</span>
@@ -36,11 +36,15 @@
             </div>
             <p v-if="modeHint" class="game-modal__hint">{{ modeHint }}</p>
             <div class="game-modal__btn-wrapper">
-                <button v-if="modeGame === 'wounds'" class="button accept" :disabled="!selectedWoundId"
-                    @click="closeConfirmation(selectedWoundId)">Przydziel obrażenie</button>
-                <template v-else>
-                    <button class="button accept" @click="closeConfirmation(modeGame === 'defense' ? selectedDefenseId : true)">TAK</button>
-                    <button class="button cancel" @click="closeConfirmation(false)">NIE</button>
+                <button v-if="stage === 'wounds'" class="button accept" :disabled="!selectedWoundId"
+                    @click="game.assignDragonWound(selectedWoundId)">Przydziel obrażenie</button>
+                <template v-else-if="stage === 'defense'">
+                    <button class="button accept" :disabled="selectedDefenseId === null" @click="game.chooseDefense(selectedDefenseId)">TAK</button>
+                    <button class="button cancel" @click="game.chooseDefense(null)">NIE</button>
+                </template>
+                <template v-else-if="stage === 'attack'">
+                    <button class="button accept" @click="game.confirmAttack(true)">TAK</button>
+                    <button class="button cancel" @click="game.confirmAttack(false)">NIE</button>
                 </template>
             </div>
         </div>
@@ -50,23 +54,23 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import { getConfirmationHint } from '@/composables/gameHints.js';
-import { characterLabels } from '@/composables/useCharacter.js';
+import { getConfirmationHint } from '@/ui/gameHints.js';
+import { characterLabels } from '@/game/characters.js';
 import { useGameStore } from '@/store/game.js';
-import useModal from '@/composables/useModal.js';
 
-const { modeGame } = storeToRefs(useGameStore());
-const { confirmation, closeConfirmation } = useModal();
+const game = useGameStore();
+const { combatPrompt: confirmation } = storeToRefs(game);
+const stage = computed(() => confirmation.value?.stage);
 const selectedDefenseId = ref(null);
 const selectedWoundId = ref(null);
 
 watch(confirmation, (pending) => {
     selectedDefenseId.value = pending?.defenseCards?.[0]?.id ?? null;
     selectedWoundId.value = pending?.woundOptions?.[0]?.id ?? null;
-});
+}, { immediate: true });
 
-const modeGamePL = computed(() => ({ attack: 'Atak', defense: 'Obrona', wounds: 'Obrażenia smoka' })[modeGame.value]);
-const modeHint = computed(() => getConfirmationHint(modeGame.value));
+const title = computed(() => ({ attack: 'Atak', defense: 'Obrona', wounds: 'Obrażenia smoka' })[stage.value]);
+const modeHint = computed(() => getConfirmationHint(stage.value));
 </script>
 
 <style lang="scss">

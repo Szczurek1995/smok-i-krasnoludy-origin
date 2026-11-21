@@ -8,7 +8,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { DAMAGE_FEEDBACK_MS, REDUCED_DAMAGE_FEEDBACK_MS } from '@/composables/boardMotion.js';
+import { DAMAGE_FEEDBACK_MS, REDUCED_DAMAGE_FEEDBACK_MS } from '@/composables/useBoardFeedback.js';
 import { useGameStore } from '@/store/game.js';
 
 const game = useGameStore();
@@ -18,7 +18,6 @@ const result = computed(() => ({
 })[game.endGameReason]);
 const showEnd = ref(false);
 
-watch(() => game.arrayCharacters, () => game.syncEliminations(), { deep: true });
 watch([() => game.endGame, () => game.lastDamage], ([ended, damage], [, previousDamage], onCleanup) => {
     if (!ended || !damage || damage === previousDamage) {
         showEnd.value = ended;

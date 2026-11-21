@@ -8,7 +8,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { characterLabels } from '@/composables/useCharacter.js';
+import { characterLabels } from '@/game/characters.js';
 import { useGameStore } from '@/store/game.js';
 
 const game = useGameStore();

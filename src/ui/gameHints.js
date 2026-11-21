@@ -1,7 +1,8 @@
-import { canCastNet, canEscapeNet, canUseEye, getDwarfTactic, getDwarfTacticTargets } from './dwarfTactics.js';
-import { dragonAbilities, hasDragonAbility } from './dragonAbilities.js';
-import { getActiveCards, getAvailableDragonActions, getDrawCount } from './useCards.js';
-import { findActionSource, getDragonActionTargets, getDwarfActionTargets } from './useFields.js';
+import { canEscapeNet, canUseEye, getDwarfTactic } from '@/game/dwarfTactics.js';
+import { dragonAbilities, hasDragonAbility } from '@/game/dragonAbilities.js';
+import { findSelectedCard, getActiveCards, getDrawCount } from '@/game/cards.js';
+import { getPlayableActions } from '@/game/cardRules.js';
+import { findActionSource, getCardActionTargets } from '@/game/board.js';
 
 const tacticLabels = { teamMove: 'Ruch dwóch krasnoludów', flank: 'Podwójny atak' };
 const tacticDetails = {
@@ -21,20 +22,6 @@ const hint = (title, instruction, { options = [], detail = '', target = null } =
 const occupiedFields = (game, group) => game.arrayFields.filter(field => game.arrayCharacters.some(character =>
     character.name === field.character && character.group === group && character.life > 0));
 
-const targetFields = (game, source, card, action, group) => group === 'dragon'
-    ? getDragonActionTargets(game, card, action, source) : getDwarfActionTargets(game, source, action);
-
-const canPlay = (game, card, action, group, sources) => {
-    if (!actionLabel(card, action)) return false;
-    if (group === 'dragon') return getAvailableDragonActions(game, card).includes(action);
-    if (action === 'net') return canCastNet(game);
-    if (action === 'move') return sources.length > 0;
-
-    const tactic = getDwarfTactic(card, action);
-    if (tactic) return getDwarfTacticTargets(game, tactic, null).length > 0;
-    return sources.some(source => getDwarfActionTargets(game, source, action).length > 0);
-};
-
 const getTacticInstruction = (game, tactic, source) => {
     if (tactic === 'teamMove') {
         if (source) return 'Wybierz podświetlone wolne pole.';
@@ -49,8 +36,7 @@ const getTacticInstruction = (game, tactic, source) => {
 const getSelectedHint = (game, card, group, sources) => {
     const handTarget = `hand-${group}`;
     if (!card.chosen) {
-        const options = card.type.filter(action => canPlay(game, card, action, group, sources))
-            .map(action => actionLabel(card, action));
+        const options = getPlayableActions(game, card, group).map(action => actionLabel(card, action));
         return options.length
             ? hint('Karta z kilkoma symbolami', 'Wybierz jedną z dostępnych akcji na karcie.', { options, target: 'card-actions' })
             : hint('Brak celu dla tej karty', 'Wybierz inną kartę lub skorzystaj z dostępnych akcji.', { target: handTarget });
@@ -70,18 +56,18 @@ const getSelectedHint = (game, card, group, sources) => {
     const finishHint = () => hint(label,
         game.doubleMove > 1 ? 'Kliknij Zakończ ruch.' : 'Kliknij Zagraj bez ruchu.', { target: 'finish-move' });
     if (tactic) {
-        if (!getDwarfTacticTargets(game, tactic, source).length) {
+        if (!getCardActionTargets(game, card, action, group, source).length) {
             return game.canFinishSelectedMove ? finishHint()
                 : hint(label, 'Do podwójnego ataku potrzeba dwóch krasnoludów obok smoka. Wybierz inną kartę.', { target: handTarget });
         }
         return hint(label, getTacticInstruction(game, tactic, source), { detail: tacticDetails[tactic], target: 'board' });
     }
 
-    const candidates = source ? targetFields(game, source, card, action, group)
-        : sources.filter(field => targetFields(game, field, card, action, group).length);
+    const candidates = source ? getCardActionTargets(game, card, action, group, source)
+        : sources.filter(field => getCardActionTargets(game, card, action, group, field).length);
     if (!candidates.length) {
         if (action === 'move' && game.canFinishSelectedMove) return finishHint();
-        if (source && group === 'dwarves' && sources.some(field => targetFields(game, field, card, action, group).length)) {
+        if (source && group === 'dwarves' && sources.some(field => getCardActionTargets(game, card, action, group, field).length)) {
             return hint(label, 'Kliknij ponownie zaznaczoną figurę, aby wybrać innego krasnoluda.', { target: 'board' });
         }
         return hint(label, 'Karta nie ma legalnego celu. Wybierz inną kartę lub akcję.', { target: handTarget });
@@ -110,7 +96,7 @@ const getSelectedHint = (game, card, group, sources) => {
 
 // Kolejność tury, wybór symbolu, cele ruchu i obrona mają podstawę w Drako_PL.pdf, s. 3–6 i 8.
 export const getGameHint = (game) => {
-    if (game.endGame || game.modeGame) return null;
+    if (game.endGame || game.pendingCombat) return null;
 
     if (game.discardSelection) {
         const { count, ids } = game.discardSelection;
@@ -130,16 +116,12 @@ export const getGameHint = (game) => {
     }
 
     const { group, hand } = getActiveCards(game);
-    const sources = occupiedFields(game, group);
-    const selected = hand?.find(card => card.selected);
-    if (selected) return getSelectedHint(game, selected, group, sources);
+    const selected = findSelectedCard(game);
+    if (selected) return getSelectedHint(game, selected, group, occupiedFields(game, group));
 
     const boardOptions = new Set();
     for (const card of hand ?? []) {
-        if (card.disabled) continue;
-        for (const action of card.type) {
-            if (canPlay(game, card, action, group, sources)) boardOptions.add(actionLabel(card, action));
-        }
+        for (const action of getPlayableActions(game, card, group)) boardOptions.add(actionLabel(card, action));
     }
 
     const options = [...boardOptions];

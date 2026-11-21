@@ -14,10 +14,10 @@ const rayTo = (source, target) => source.attackRays.find(ray => ray.includes(tar
 export const getFieldsAlongRay = (state, source, target) =>
     (rayTo(source, target) ?? []).map(id => findField(state, id));
 
-export const isMoveDestination = (source, target, action) =>
+const isMoveDestination = (source, target, action) =>
     !target.character && (action === 'fly' || source.accessFields.includes(target.id));
 
-export const getDragonActionTargets = (state, card, action, source = findCharacterField(state, 'dragon')) => {
+const getDragonActionTargets = (state, card, action, source = findCharacterField(state, 'dragon')) => {
     if (!source || isDragonActionBlocked(state, card, action)) return [];
     if (action === 'attack') {
         const opponents = state.arrayCharacters.filter(character => character.group === 'dwarves' && character.life > 0);
@@ -37,7 +37,7 @@ export const clearFieldSelection = (state) => {
     });
 };
 
-export const getDwarfActionTargets = (state, source, action) => {
+const getDwarfActionTargets = (state, source, action) => {
     if (!canUseDwarfCardFrom(state, source, action)) return [];
     if (action === 'move') return state.arrayFields.filter(field => isMoveDestination(source, field, action));
 
@@ -52,19 +52,17 @@ export const getDwarfActionTargets = (state, source, action) => {
     return blockers.every(id => !findField(state, id)?.character) ? [dragon] : [];
 };
 
+export const getCardActionTargets = (state, card, action, group, source) => {
+    if (group === 'dragon') return getDragonActionTargets(state, card, action, source);
+    const tactic = getDwarfTactic(card, action);
+    if (tactic) return getDwarfTacticTargets(state, tactic, source);
+    return source ? getDwarfActionTargets(state, source, action) : [];
+};
+
 export const highlightCardFields = (state, card) => {
     const selected = findActionSource(state);
-    const tactic = getDwarfTactic(card);
-    if (state.stepDragon || tactic) {
-        const targets = state.stepDragon ? getDragonActionTargets(state, card, card.chosen, selected)
-            : getDwarfTacticTargets(state, tactic, selected);
-        state.arrayFields.forEach(field => {
-            field.disabled = field !== selected && !targets.includes(field);
-        });
-        return;
-    }
-
-    if (!selected) {
+    const group = state.stepDragon ? 'dragon' : 'dwarves';
+    if (!selected && !state.stepDragon && !getDwarfTactic(card)) {
         if (card.chosen === 'crossbow') {
             state.arrayFields.forEach(field => { field.disabled = !canUseDwarfCardFrom(state, field, 'crossbow'); });
         } else {
@@ -73,7 +71,7 @@ export const highlightCardFields = (state, card) => {
         return;
     }
 
-    const targets = getDwarfActionTargets(state, selected, card.chosen);
+    const targets = getCardActionTargets(state, card, card.chosen, group, selected);
     state.arrayFields.forEach(field => {
         field.disabled = field !== selected && !targets.includes(field);
     });

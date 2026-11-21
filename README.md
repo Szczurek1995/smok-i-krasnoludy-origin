@@ -6,8 +6,6 @@
 
 To turowa gra dla dwóch osób przy jednym urządzeniu. Jedna osoba kieruje trzema krasnoludami i próbuje pokonać smoka. Druga prowadzi smoka, który dąży do pokonania krasnoludów lub przetrwania do chwili, gdy skończą im się możliwości zagrywania i dobierania kart. Zagrywane karty pozwalają poruszać figurami, atakować, bronić się i korzystać ze zdolności takich jak lot, zianie ogniem czy zarzucenie sieci.
 
-Partia zaczyna się od rozstawienia krasnoludów na planszy. Po rozstawieniu wszystkich trzech figur pierwszą turę rozgrywa smok. Aplikacja podświetla dostępne pola i pokazuje podpowiedzi dopasowane do bieżącej akcji. Przycisk **Instrukcja** w nagłówku otwiera instrukcję oryginalnej gry, dostępną również w repozytorium. [Instrukcja Drako (PDF)](Drako_PL.pdf)
-
 ## Wymagania
 
 - **Node.js 26.13.1 LTS** i dołączony do niego **npm** do instalacji, uruchomienia projektu i wykonywania testów.
@@ -56,8 +54,10 @@ Testy sprawdzają między innymi rozstawienie figur, kolejność tur, zagrywanie
 | Ścieżka | Zawartość |
 | --- | --- |
 | `src/components/` | Plansza, panel akcji, podpowiedzi, instrukcja i ekran końca gry. |
-| `src/store/` | Stan gry i akcje zmieniające jego przebieg. |
-| `src/composables/` | Logika kart, ruchu, walki i zdolności postaci. |
+| `src/store/` | Stan partii i akcje Pinia, w tym rozliczanie walki. |
+| `src/game/` | Reguły kart, planszy, tur, walki i zdolności postaci. |
+| `src/composables/` | Reaktywna obsługa informacji o obrażeniach na planszy. |
+| `src/ui/` | Teksty i wskazania podpowiedzi rozgrywki. |
 | `src/const/variables.js` | Dane planszy, postaci i talii. |
 | `src/assets/` i `public/` | Style, grafiki i strony instrukcji wyświetlane w grze. |
 | `tests/` | Automatyczne testy rozgrywki. |

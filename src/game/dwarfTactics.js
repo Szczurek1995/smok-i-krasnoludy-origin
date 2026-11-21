@@ -41,5 +41,5 @@ export const getDwarfTacticTargets = (state, tactic, source) => {
 };
 
 export const canUseEye = (state) => state.stepDwarves && !state.endGame && !state.eyeUsed
-    && !state.modeGame && !state.discardSelection && state.doubleMove === 1
+    && !state.pendingCombat && !state.discardSelection && state.doubleMove === 1
     && state.arrayCharacters.some(character => character.action === 'eye' && character.life > 0);
