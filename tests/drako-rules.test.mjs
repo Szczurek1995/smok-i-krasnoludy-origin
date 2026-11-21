@@ -5,13 +5,12 @@ import { setImmediate } from 'node:timers/promises';
 import { createPinia } from 'pinia';
 import { watch } from 'vue';
 
-// Vue CLI loads src as ESM and resolves the @/ alias. Match that setup in Node.
+// Resolve the Vite alias when running directly in Node.
 const sourceRoot = new URL('../src/', import.meta.url);
 registerHooks({
     resolve(specifier, context, nextResolve) {
         const source = specifier.startsWith('@/') ? new URL(specifier.slice(2), sourceRoot).href : specifier;
-        const resolution = nextResolve(source, context);
-        return resolution.url.startsWith(sourceRoot.href) ? { ...resolution, format: 'module' } : resolution;
+        return nextResolve(source, context);
     }
 });
 

@@ -53,7 +53,7 @@ const pageTitles = [
     'Symbole na kartach smoka', 'Zdolności smoka', 'Zdolności krasnoludów', 'Koniec gry', 'Epilog'
 ];
 const pageCount = pageTitles.length;
-const pageUrl = (number) => `${process.env.BASE_URL}rulebook/drako-pl/page-${String(number).padStart(2, '0')}.webp`;
+const pageUrl = (number) => `${import.meta.env.BASE_URL}rulebook/drako-pl/page-${String(number).padStart(2, '0')}.webp`;
 const pageTitle = (number) => `Strona ${number}. ${pageTitles[number - 1]}`;
 
 const reader = ref(null);

@@ -179,7 +179,7 @@ import GameEnd from './GameEnd.vue';
 
 const game = useGameStore();
 const portraitUrls = { dragon: dragonPortrait, dwarf1: dwarf1Portrait, dwarf2: dwarf2Portrait, dwarf3: dwarf3Portrait };
-const cardImageUrl = (group, name) => `${process.env.BASE_URL}images/${group}/${name}.webp`;
+const cardImageUrl = (group, name) => `${import.meta.env.BASE_URL}images/${group}/${name}.webp`;
 const {
     arrayCharacters: characters, dwarvesCards, dragonCards, round, stepDwarves, stepDragon,
     drawCount, discardSelection, eyeBonusMove, dragonTrapped, dragonPassed
