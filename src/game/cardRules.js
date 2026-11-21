@@ -35,10 +35,10 @@ export const getPlayableActions = (state, card, group) => {
 };
 
 export const getSelectedMoveCard = (state) => {
-    if (!state.round || state.endGame || state.pendingCombat || state.discardSelection) return null;
+    if (state.activeSide === null || state.result || state.pendingCombat || state.discardSelection) return null;
     const card = findSelectedCard(state);
     if (card?.chosen !== 'move' || card.disabled) return null;
 
-    const available = state.stepDragon ? canWalkDragon(state, card) : state.stepDwarves && canMoveAnyDwarf(state);
+    const available = state.activeSide === 'dragon' ? canWalkDragon(state, card) : canMoveAnyDwarf(state);
     return available ? card : null;
 };

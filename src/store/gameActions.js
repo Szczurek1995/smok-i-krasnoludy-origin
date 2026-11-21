@@ -79,15 +79,19 @@ const advanceCombat = (state) => {
 };
 
 export default {
+    startNewGame() {
+        this.$reset();
+        this.randomizeCards();
+    },
     randomizeCards() {
         const state = this;
-        if (state.round === 0) {
+        if (state.activeSide === null) {
             state.dwarvesCards ??= drawCards(state.allDwarvesCards, [], 4);
             state.dragonCards ??= drawCards(state.allDragonCards, [], 4);
             return;
         }
 
-        if (state.endGame || state.pendingCombat || state.discardSelection || state.doubleMove > 1) return;
+        if (state.result || state.pendingCombat || state.discardSelection || state.doubleMove > 1) return;
 
         const { hand, deck } = getActiveCards(state);
         const drawn = drawCards(deck, hand, 2);
@@ -105,8 +109,8 @@ export default {
     cardField(id) {
         const state = this;
         const field = findField(state, id);
-        if (!field || field.disabled || state.endGame || state.pendingCombat || state.discardSelection) return;
-        if (state.round !== 0) return playCardOnField(this, field, findCharacter(state, field.character));
+        if (!field || field.disabled || state.result || state.pendingCombat || state.discardSelection) return;
+        if (state.activeSide !== null) return playCardOnField(this, field, findCharacter(state, field.character));
 
         const character = findSelectedCharacter(state);
         if (!character || field.character) return;
@@ -117,7 +121,7 @@ export default {
 
         if (state.arrayCharacters.every(character => character.group !== 'dwarves' || character.disabled)) {
             state.round = 1;
-            state.stepDragon = true;
+            state.activeSide = 'dragon';
             state.arrayFields.forEach(field => { field.disabled = false; });
             checkTurnEnd(state);
         }
@@ -125,7 +129,7 @@ export default {
     confirmDiscard() {
         const state = this;
         const selection = state.discardSelection;
-        if (state.endGame || state.pendingCombat || !selection || selection.ids.length !== selection.count) return;
+        if (state.result || state.pendingCombat || !selection || selection.ids.length !== selection.count) return;
 
         const { group } = getActiveCards(state);
         selection.ids.forEach(id => discardCard(state, group, id));
@@ -134,7 +138,7 @@ export default {
     },
     setPositionCharacter(name) {
         const character = findCharacter(this, name);
-        if (this.round !== 0 || character?.disabled !== false) return;
+        if (this.activeSide !== null || character?.disabled !== false) return;
         selectCharacter(this, character);
     },
     selectCard(card) {
@@ -145,7 +149,7 @@ export default {
         if (card) this.finishMove(card.id);
     },
     finishMove(cardId) {
-        if (!this.pendingCombat) finishMove(this, cardId);
+        if (this.activeSide !== null && !this.result && !this.pendingCombat) finishMove(this, cardId);
     },
     useEye() {
         if (!canUseEye(this)) return;
@@ -160,13 +164,13 @@ export default {
         }
     },
     castNet(cardId) {
-        if (this.endGame || this.pendingCombat || this.discardSelection || !canCastNet(this)) return;
+        if (this.result || this.pendingCombat || this.discardSelection || !canCastNet(this)) return;
 
         this.dragonTrapped = true;
         this.finishMove(cardId);
     },
     escapeNet() {
-        if (!canEscapeNet(this) || this.endGame || this.pendingCombat || this.discardSelection) return;
+        if (!canEscapeNet(this) || this.result || this.pendingCombat || this.discardSelection) return;
 
         this.dragonTrapped = false;
         clearSelectedCard(this);

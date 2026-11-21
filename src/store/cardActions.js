@@ -16,7 +16,7 @@ export const clearSelectedCard = (state) => {
 };
 
 export const changeSelectedCard = (state, card) => {
-    if (state.round === 0 || state.endGame || state.pendingCombat || state.doubleMove > 1) return;
+    if (state.activeSide === null || state.result || state.pendingCombat || state.doubleMove > 1) return;
 
     const { group, hand } = getActiveCards(state);
     if (card.character !== group) return;
@@ -122,7 +122,7 @@ export const playCardOnField = (game, field, character) => {
     if (!card?.chosen || card.disabled) return;
 
     const source = findActionSource(game);
-    if (game.stepDragon) {
+    if (game.activeSide === 'dragon') {
         const targets = getCardActionTargets(game, card, card.chosen, 'dragon', source);
         if (!targets.includes(field)) return;
 

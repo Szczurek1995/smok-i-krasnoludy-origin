@@ -44,8 +44,7 @@ function position({
     hand(game, 'dragon', dragon);
     hand(game, 'dwarves', dwarves);
     game.round = round;
-    game.stepDragon = turn === 'dragon';
-    game.stepDwarves = turn === 'dwarves';
+    game.activeSide = turn;
     return game;
 }
 
@@ -68,7 +67,7 @@ function exhaustDeck(game, group, keep = []) {
 }
 
 function select(game, id, chosen) {
-    const character = game.stepDragon ? 'dragon' : 'dwarves';
+    const character = game.activeSide;
     game.selectCard({ id: String(id), character, chosen });
 }
 
@@ -135,7 +134,7 @@ describe('Przygotowanie partii — s. 2–3, 9–10', () => {
         assert.equal(game.round, 0);
         game.setPositionCharacter('dwarf3');
         game.cardField(17);
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
     });
 
     test('życie postaci odpowiada liczbie pól na kartach postaci', () => {
@@ -152,19 +151,19 @@ describe('Tury i karty — s. 4', () => {
         placeDwarves(game);
         select(game, 1, 'move');
         await game.cardField(5);
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 1);
         game.randomizeCards();
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 2);
         game.randomizeCards();
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
         assert.equal(game.round, 2);
         game.randomizeCards();
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
         assert.equal(game.numberOfMoves, 2);
         game.randomizeCards();
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
     });
 
     test('dobranie dwóch kart zużywa jedną akcję', () => {
@@ -226,9 +225,8 @@ describe('Tury i karty — s. 4', () => {
         exhaustDeck(game, 'dragon');
         game.randomizeCards();
         game.randomizeCards();
-        assert.equal(game.endGame, false, 'Brak kart smoka nie rozstrzyga partii');
-        assert.equal(game.stepDwarves, true);
-        assert.equal(game.stepDragon, false);
+        assert.equal(game.result, null, 'Brak kart smoka nie rozstrzyga partii');
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 1);
         assert.equal(game.round, 3);
         assert.equal(game.dragonPassed, true);
@@ -320,7 +318,7 @@ describe('Ruch i obrona — s. 5–8', () => {
         await attack(game, 5, [23]);
         assert.equal(game.characterLifeName('dwarf1'), 5);
         assert.deepEqual({ ...game.spentCards }, { dragon: 1, dwarves: 1 });
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 1);
     });
 
@@ -458,7 +456,7 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         game.arrayCharacters.find(character => character.name === 'dwarf1').life = 3;
         select(game, 9, 'attack');
         await attack(game, 5);
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(card(game, 'dwarves', 15).disabled, true);
         select(game, 29, 'crossbow');
         assert.equal(card(game, 'dwarves', 29).selected, false);
@@ -491,15 +489,15 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         const game = position({ turn: 'dwarves', dwarves: [18, 19, 20], squares: [10, 5, 12, 17] });
         game.useEye();
         for (const id of [18, 19, 20]) {
-            assert.equal(game.stepDwarves, true);
+            assert.equal(game.activeSide, 'dwarves');
             select(game, id, 'attack');
             await game.cardField(5);
             await attack(game, 10);
         }
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
         game.randomizeCards();
         game.randomizeCards();
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         game.useEye();
         assert.equal(game.eyeBonusMove, false);
     });
@@ -527,7 +525,7 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
         const game = position({ turn: 'dwarves', dragon: [1, 2, 4, 22, 28], dwarves: [0], squares: [10, 5, 12, 17] });
         game.randomizeCards();
         select(game, 0, 'net');
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
         assert.equal(game.dragonTrapped, true);
 
         for (const [id, action] of [[1, 'move'], [2, 'move'], [4, 'fly'], [28, 'move']]) {
@@ -549,7 +547,7 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
         game.escapeNet();
         game.randomizeCards();
         game.randomizeCards();
-        assert.equal(game.stepDragon, true);
+        assert.equal(game.activeSide, 'dragon');
         for (const [id, action] of [[1, 'move'], [4, 'fly']]) {
             select(game, id, action);
             assert.equal(card(game, 'dragon', id).selected, true);
@@ -591,7 +589,7 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
         game.dragonTrapped = true;
         game.escapeNet();
         assert.equal(game.dragonTrapped, false);
-        assert.equal(game.stepDwarves, true);
+        assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 1);
         assert.equal(game.spentCards.dragon, 0);
     });
@@ -674,8 +672,8 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
                 }
             }
             assert.equal(game.characterLifeName('dragon'), ability === 'move' ? 4 : 5);
-            if (game.stepDwarves) game.randomizeCards();
-            assert.equal(game.stepDragon, true);
+            if (game.activeSide === 'dwarves') game.randomizeCards();
+            assert.equal(game.activeSide, 'dragon');
             const blockedCard = card(game, 'dragon', disabledCardId);
             assert.equal(isDragonCardBlocked(game, blockedCard), true);
             assert.deepEqual(getAvailableDragonActions(game, blockedCard), []);
@@ -736,8 +734,7 @@ describe('Koniec gry — s. 11', () => {
         await attack(game, 10);
         assert.equal(game.characterLifeName('dragon'), 0);
         assert.equal(fieldOf(game, 'dragon'), undefined);
-        assert.equal(game.endGame, true);
-        assert.equal(game.endGameReason, null);
+        assert.deepEqual(game.result, { winner: 'dwarves', reason: 'dragonEliminated' });
         assert.equal(game.spentCards.dwarves, 1);
     });
 
@@ -749,7 +746,7 @@ describe('Koniec gry — s. 11', () => {
         select(game, 9, 'attack');
         await attack(game, 5);
         assert.equal(fieldOf(game, 'dwarf1'), undefined);
-        assert.equal(game.endGame, true);
+        assert.deepEqual(game.result, { winner: 'dragon', reason: 'dwarvesEliminated' });
     });
 
     test('partia trwa do zagrania ostatniej karty krasnoludów, także karty ruchu', async () => {
@@ -757,14 +754,13 @@ describe('Koniec gry — s. 11', () => {
         exhaustDeck(game, 'dwarves');
         select(game, 1, 'move');
         await game.cardField(5);
-        assert.equal(game.stepDwarves, true);
-        assert.equal(game.endGame, false, 'Gra kończy się, chociaż krasnoludy mają jeszcze kartę ruchu');
+        assert.equal(game.activeSide, 'dwarves');
+        assert.equal(game.result, null, 'Gra kończy się, chociaż krasnoludy mają jeszcze kartę ruchu');
         select(game, 23, 'move');
         await game.cardField(8);
         await game.cardField(4);
         assert.equal(game.dwarvesCards.length, 0);
-        assert.equal(game.endGame, true);
-        assert.equal(game.endGameReason, 'dwarvesNoActions');
+        assert.deepEqual(game.result, { winner: 'dragon', reason: 'dwarvesNoActions' });
         assert.equal(game.characterLifeName('dragon'), 11);
     });
 
@@ -775,9 +771,43 @@ describe('Koniec gry — s. 11', () => {
             select(game, id, 'attack');
             await game.cardField(5);
             await attack(game, 10);
-            assert.equal(game.endGame, id === 4);
+            assert.equal(Boolean(game.result), id === 4);
         }
         assert.equal(game.characterLifeName('dragon'), 8);
-        assert.equal(game.endGameReason, 'dwarvesNoActions');
+        assert.deepEqual(game.result, { winner: 'dragon', reason: 'dwarvesNoActions' });
+    });
+
+    test('smok z samymi kartami obrony przegrywa, gdy nie może dobrać', () => {
+        const game = position({ turn: 'dwarves', dragon: [12], dwarves: [23] });
+        exhaustDeck(game, 'dragon');
+        game.numberOfMoves = 2;
+        select(game, 23, 'move');
+        game.finishSelectedMove();
+        assert.deepEqual(game.result, { winner: 'dwarves', reason: 'dragonNoActions' });
+    });
+
+    test('rewanż przywraca rozstawianie, rozdanie, figury i liczniki', () => {
+        const game = position({ turn: 'dwarves', dwarves: [3], squares: [10, 5, 12, 17] });
+        game.arrayCharacters.find(character => character.name === 'dragon').life = 1;
+        game.dragonTrapped = true;
+        select(game, 3, 'attack');
+        game.cardField(5);
+        attack(game, 10);
+        assert.equal(game.result.winner, 'dwarves');
+
+        game.startNewGame();
+        assert.equal(game.result, null);
+        assert.equal(game.activeSide, null);
+        assert.equal(game.round, 0);
+        assert.equal(game.numberOfMoves, 1);
+        assert.equal(game.dragonTrapped, false);
+        assert.equal(game.pendingCombat, null);
+        assert.equal(game.lastDamage, null);
+        assert.deepEqual(game.spentCards, { dwarves: 0, dragon: 0 });
+        assert.deepEqual([game.dragonCards.length, game.dwarvesCards.length], [4, 4]);
+        assert.equal(card(game, 'dwarves', 3).disabled, false);
+        assert.equal(game.characterLifeName('dragon'), 11);
+        assert.deepEqual(game.arrayFields.filter(field => field.character).map(field => field.id), [10]);
+        assert.equal(getGameHint(game).target, 'setup-figures');
     });
 });

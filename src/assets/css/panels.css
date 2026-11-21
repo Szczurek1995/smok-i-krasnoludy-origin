@@ -1,0 +1,213 @@
+.toolbox {
+    grid-area: toolbox;
+    --turn: var(--teal);
+}
+
+.toolbox--dragon {
+    --turn: var(--rust);
+}
+
+.toolbox__inner,
+.toolbox__actions {
+    display: grid;
+    gap: 9px;
+}
+
+.toolbox__header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: var(--text);
+    font: 700 clamp(17px, 1.65vw, 24px)/1.15 var(--display-font);
+}
+
+.toolbox__header::before {
+    content: "";
+    width: 9px;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    background: var(--turn);
+    transform: rotate(45deg);
+    box-shadow: 0 0 13px color-mix(in srgb, var(--turn) 38%, transparent);
+}
+
+.toolbox__progress {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 3px 0 0;
+}
+
+.toolbox__progress div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 9px;
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    background: #0f1511;
+}
+
+.toolbox__progress dt {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.toolbox__progress dd {
+    margin: 0;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--gold-light);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.toolbox__desc,
+.toolbox__actions p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.toolbox__actions {
+    margin-top: 2px;
+}
+
+.toolbox__actions .button {
+    width: 100%;
+}
+
+.toolbox__secondary.button {
+    border-color: #6d5e42;
+    background: #28271e;
+    color: var(--gold-light);
+}
+
+.characters-life {
+    grid-area: roster;
+}
+
+.characters-life>h2 {
+    margin: 0 0 9px;
+    color: var(--text);
+    font: 700 20px/1.2 var(--display-font);
+}
+
+.characters-life__list {
+    display: grid;
+    gap: 7px;
+}
+
+.characters-life .character {
+    --life-color: #96bba1;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 6px;
+    border: 1px solid var(--line-soft);
+    border-radius: 7px;
+    background: linear-gradient(110deg, #1d261f, #161a17);
+}
+
+.characters-life .character--dragon {
+    --life-color: var(--rust);
+    background: linear-gradient(110deg, #33261f, #1e1b17);
+}
+
+.characters-life .character.died {
+    opacity: 0.58;
+    filter: grayscale(0.75);
+}
+
+.characters-life .character__portrait {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 49px;
+    border: 1px solid rgba(170, 163, 125, 0.1490196078);
+    border-radius: 5px;
+    background: radial-gradient(ellipse at center, #666955, #33372f);
+}
+
+.characters-life .character__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5333333333));
+}
+
+.characters-life .character__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+}
+
+.characters-life .character h3 {
+    grid-column: 1/-1;
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.15;
+}
+
+.characters-life .character__health {
+    color: var(--muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.characters-life .character__abilities {
+    grid-column: 1/-1;
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.characters-life .character__abilities div {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.characters-life .character__abilities dd {
+    margin: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.characters-life .life {
+    display: flex;
+    gap: 2px;
+}
+
+.characters-life .life span {
+    flex: 1;
+    min-width: 0;
+    height: 7px;
+    border-radius: 1px;
+    background: #4b4a3e;
+}
+
+.characters-life .life span.filled {
+    background: var(--life-color);
+}
+
+@media (max-width: 1070px) {
+    .characters-life__list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .characters-life__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

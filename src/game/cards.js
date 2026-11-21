@@ -1,8 +1,11 @@
 export const HAND_LIMIT = 6;
 
-export const getActiveCards = (state) => state.stepDragon
-    ? { hand: state.dragonCards, deck: state.allDragonCards, group: 'dragon' }
-    : { hand: state.dwarvesCards, deck: state.allDwarvesCards, group: 'dwarves' };
+export const getActiveCards = (state) => {
+    if (state.activeSide === null) return { hand: null, deck: null, group: null };
+    return state.activeSide === 'dragon'
+        ? { hand: state.dragonCards, deck: state.allDragonCards, group: 'dragon' }
+        : { hand: state.dwarvesCards, deck: state.allDwarvesCards, group: 'dwarves' };
+};
 
 export const findSelectedCard = (state) => getActiveCards(state).hand?.find(card => card.selected);
 

@@ -184,7 +184,7 @@ const onTouchEnd = (event) => {
 };
 </script>
 
-<style lang="scss">
+<style>
 .rulebook-trigger.button {
     flex: 0 0 auto;
     margin-inline-start: auto;
@@ -196,8 +196,8 @@ body:has(.rulebook[open]) {
 }
 
 .rulebook {
-    width: min(680px, calc(100% - 22px));
-    height: min(920px, calc(100dvh - 22px));
+    width: min(680px, 100% - 22px);
+    height: min(920px, 100dvh - 22px);
     max-width: none;
     max-height: none;
     margin: auto;
@@ -207,171 +207,152 @@ body:has(.rulebook[open]) {
     border-radius: 14px;
     background: var(--panel-dark);
     color: var(--text);
-    box-shadow: 0 24px 64px #000b;
-
-    &::backdrop {
-        background: #080b08d9;
-        backdrop-filter: blur(3px);
-    }
-
-    &__panel {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
-        height: 100%;
-    }
-
-    &__header,
-    &__navigation {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 9px clamp(8px, 2.5vw, 18px);
-        background: linear-gradient(115deg, #303126, #191e17 78%);
-    }
-
-    &__header {
-        border-bottom: 1px solid var(--line);
-
-        h2 {
-            flex: 1;
-            margin: 0;
-            color: var(--gold-light);
-            font: 700 clamp(17px, 4.5vw, 26px)/1.1 var(--display-font);
-        }
-    }
-
-    &__close.button {
-        width: 36px;
-        padding-inline: 0;
-        font-size: 22px;
-        line-height: 1;
-    }
-
-    &__viewport {
-        position: relative;
-        overflow: hidden;
-        overscroll-behavior: contain;
-        container-type: size;
-        background:
-            radial-gradient(ellipse at 50% 20%, #45453770, transparent 75%),
-            repeating-linear-gradient(125deg, #d2ad6406 0 1px, transparent 1px 9px), #1a201a;
-
-        touch-action: pan-y pinch-zoom;
-        &--zoomed { overflow: auto; touch-action: auto; }
-    }
-
-    &__stage {
-        display: grid;
-        place-items: center;
-        min-height: 100%;
-        padding: 12px;
-    }
-
-    &__paper {
-        position: relative;
-        width: min(calc(100cqw - 32px), calc((100cqh - 30px) * .70475));
-        aspect-ratio: 419.528 / 595.276;
-        background: #dfcf9e;
-        border-radius: 2px 5px 5px 2px;
-        perspective: 1250px;
-        box-shadow: 3px 2px #c3b484, 6px 4px #7e7354, 0 9px 25px #0009;
-        user-select: none;
-    }
-
-    &__viewport--zoomed &__stage {
-        width: max(100%, 640px);
-        place-items: start center;
-    }
-
-    &__viewport--zoomed &__paper {
-        width: min(100%, 680px);
-    }
-
-    &__page,
-    &__reverse,
-    &__leaf {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: inherit;
-    }
-
-    &__page {
-        display: block;
-        object-fit: contain;
-    }
-
-    &__leaf {
-        transform-origin: left center;
-        transform-style: preserve-3d;
-        animation: rulebook-turn 440ms cubic-bezier(.35, .05, .25, 1) both;
-        pointer-events: none;
-
-        &--backward { animation-direction: reverse; }
-    }
-
-    &__face,
-    &__reverse {
-        backface-visibility: hidden;
-    }
-
-    &__reverse {
-        transform: rotateY(180deg);
-        background: linear-gradient(90deg, #e5d7ad 50%, #b2a17b 100%);
-        box-shadow: inset 0 0 18px #7b654b60;
-    }
-
-    &__message {
-        position: absolute;
-        inset: auto 12px 0;
-        padding: 8px 12px;
-        border: 1px solid var(--gold);
-        border-radius: 7px;
-        background: var(--panel);
-        text-align: center;
-    }
-
-    &__navigation {
-        justify-content: space-between;
-        border-top: 1px solid var(--line);
-
-        .button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-width: 78px;
-        }
-    }
-
-    &__count {
-        color: var(--gold-light);
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7333333333);
+}
+.rulebook::backdrop {
+    background: rgba(8, 11, 8, 0.8509803922);
+    backdrop-filter: blur(3px);
+}
+.rulebook__panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+}
+.rulebook__header, .rulebook__navigation {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px clamp(8px, 2.5vw, 18px);
+    background: linear-gradient(115deg, #303126, #191e17 78%);
+}
+.rulebook__header {
+    border-bottom: 1px solid var(--line);
+}
+.rulebook__header h2 {
+    flex: 1;
+    margin: 0;
+    color: var(--gold-light);
+    font: 700 clamp(17px, 4.5vw, 26px)/1.1 var(--display-font);
+}
+.rulebook__close.button {
+    width: 36px;
+    padding-inline: 0;
+    font-size: 22px;
+    line-height: 1;
+}
+.rulebook__viewport {
+    position: relative;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    container-type: size;
+    background: radial-gradient(ellipse at 50% 20%, rgba(69, 69, 55, 0.4392156863), transparent 75%), repeating-linear-gradient(125deg, rgba(210, 173, 100, 0.0235294118) 0 1px, transparent 1px 9px), #1a201a;
+    touch-action: pan-y pinch-zoom;
+}
+.rulebook__viewport--zoomed {
+    overflow: auto;
+    touch-action: auto;
+}
+.rulebook__stage {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    padding: 12px;
+}
+.rulebook__paper {
+    position: relative;
+    width: min(100cqw - 32px, (100cqh - 30px) * 0.70475);
+    aspect-ratio: 419.528/595.276;
+    background: #dfcf9e;
+    border-radius: 2px 5px 5px 2px;
+    perspective: 1250px;
+    box-shadow: 3px 2px #c3b484, 6px 4px #7e7354, 0 9px 25px rgba(0, 0, 0, 0.6);
+    user-select: none;
+}
+.rulebook__viewport--zoomed .rulebook__stage {
+    width: max(100%, 640px);
+    place-items: start center;
+}
+.rulebook__viewport--zoomed .rulebook__paper {
+    width: min(100%, 680px);
+}
+.rulebook__page, .rulebook__reverse, .rulebook__leaf {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+.rulebook__page {
+    display: block;
+    object-fit: contain;
+}
+.rulebook__leaf {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    animation: rulebook-turn 440ms cubic-bezier(0.35, 0.05, 0.25, 1) both;
+    pointer-events: none;
+}
+.rulebook__leaf--backward {
+    animation-direction: reverse;
+}
+.rulebook__face, .rulebook__reverse {
+    backface-visibility: hidden;
+}
+.rulebook__reverse {
+    transform: rotateY(180deg);
+    background: linear-gradient(90deg, #e5d7ad 50%, #b2a17b 100%);
+    box-shadow: inset 0 0 18px rgba(123, 101, 75, 0.3764705882);
+}
+.rulebook__message {
+    position: absolute;
+    inset: auto 12px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    background: var(--panel);
+    text-align: center;
+}
+.rulebook__navigation {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+}
+.rulebook__navigation .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 78px;
+}
+.rulebook__count {
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 @keyframes rulebook-turn {
-    from { transform: rotateY(0); }
-    to { transform: rotateY(-155deg); }
+    from {
+        transform: rotateY(0);
+    }
+    to {
+        transform: rotateY(-155deg);
+    }
 }
-
 @media (max-width: 540px) {
     .game-masthead:has(.rulebook-trigger) {
         flex-wrap: wrap;
         column-gap: 8px;
         row-gap: 7px;
-
-        h1 { flex: 1 1 140px; }
     }
-
+    .game-masthead:has(.rulebook-trigger) h1 {
+        flex: 1 1 140px;
+    }
     .rulebook {
-        height: min(calc(100dvh - 22px), calc((100dvw - 54px) / .70475 + 150px));
+        height: min(100dvh - 22px, (100dvw - 54px) / 0.70475 + 150px);
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
-    .rulebook__leaf { animation: none; }
+    .rulebook__leaf {
+        animation: none;
+    }
 }
 </style>

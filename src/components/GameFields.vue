@@ -1,9 +1,9 @@
 <template>
-    <main class="game-board" aria-label="Plansza" data-guide="board">
+    <main class="game-board" :class="{ 'game-board--locked': boardLocked }" aria-label="Plansza" data-guide="board">
         <div class="game-board__surface" :style="damageDurations">
             <div v-for="(row, index) in rows" :key="index" class="board-row">
                 <game-single-field v-for="field in row" :key="field.id" :id="field.id" :field="field"
-                    :highlighted="showTargets && !field.disabled && !field.selected" />
+                    :disabled="boardLocked || field.disabled" :highlighted="showTargets && !field.disabled && !field.selected" />
             </div>
             <div class="board-pieces" aria-hidden="true">
                 <template v-for="character in game.arrayCharacters" :key="character.name">
@@ -33,6 +33,8 @@
 import GameSingleField from './GameSingleField.vue';
 import { computed } from 'vue';
 import { useBoardFeedback } from '@/composables/useBoardFeedback.js';
+import { findSelectedCard } from '@/game/cards.js';
+import { findSelectedCharacter } from '@/game/characters.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { boardRowSizes } from '@/const/variables.js';
 import { useGameStore } from '@/store/game.js';
@@ -56,11 +58,20 @@ const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field
         style: { ...style, '--piece-delay': (order > 0 ? order * 65 : 0) + 'ms' }
     }];
 })));
+const selectedCard = computed(() => findSelectedCard(game));
+const boardLocked = computed(() => {
+    if (game.discardSelection) return true;
+    if (game.activeSide === null) return !findSelectedCharacter(game);
+    const card = selectedCard.value;
+    return !card?.chosen || card.disabled;
+});
+
 const showTargets = computed(() => {
-    if (game.round === 0) return game.arrayCharacters.some(character => character.selected);
+    if (boardLocked.value) return false;
+    if (game.activeSide === null) return true;
+    const card = selectedCard.value;
     return game.arrayFields.some(field => field.selected)
-        || (game.stepDwarves && game.dwarvesCards.some(card => card.selected && card.chosen
-            && (card.chosen === 'crossbow' || getDwarfTactic(card))));
+        || (game.activeSide === 'dwarves' && (card.chosen === 'crossbow' || getDwarfTactic(card)));
 });
 </script>
 

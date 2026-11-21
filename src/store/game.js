@@ -7,8 +7,7 @@ import actions from './gameActions.js';
 
 export const useGameStore = defineStore('game', {
     state: () => structuredClone({
-        stepDragon: false,
-        stepDwarves: false,
+        activeSide: null,
         numberOfMoves: 1,
         round: 0,
         arrayCharacters,
@@ -30,8 +29,7 @@ export const useGameStore = defineStore('game', {
         firstTeamMover: null,
         lastMovement: null,
         lastDamage: null,
-        endGame: false,
-        endGameReason: null
+        result: null
     }),
     getters: {
         characterLifeName: (state) => (name) => state.arrayCharacters.find(character => character.name === name).life,

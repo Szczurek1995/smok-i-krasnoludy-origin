@@ -40,12 +40,19 @@ npm test
 
 Testy sprawdzają między innymi rozstawienie figur, kolejność tur, zagrywanie kart, ruch, obronę, zdolności postaci i warunki zakończenia partii.
 
+Testy przeglądarkowe uruchamiają produkcyjny build w Chromium przy szerokości 1440 i 390 px. Sprawdzają m.in. obsługę klawiatury, walkę, rewanż i instrukcję.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Technologie
 
 - **Vue 3** z Composition API do budowy interfejsu.
 - **Pinia** do zarządzania stanem planszy, postaci, kart i tur.
 - **JavaScript** do implementacji reguł i obsługi rozgrywki.
-- **SCSS (Sass)** do stylowania interfejsu.
+- **CSS** do stylowania interfejsu.
 - **Vite** do uruchamiania serwera deweloperskiego i budowania aplikacji.
 - **`node:test`** do automatycznych testów reguł gry.
 
@@ -60,4 +67,4 @@ Testy sprawdzają między innymi rozstawienie figur, kolejność tur, zagrywanie
 | `src/ui/` | Teksty i wskazania podpowiedzi rozgrywki. |
 | `src/const/variables.js` | Dane planszy, postaci i talii. |
 | `src/assets/` i `public/` | Style, grafiki i strony instrukcji wyświetlane w grze. |
-| `tests/` | Automatyczne testy rozgrywki. |
+| `tests/` | Testy reguł i scenariusze Playwright. |

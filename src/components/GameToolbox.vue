@@ -2,8 +2,8 @@
     <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
         @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()" />
 
-    <section class="cards" :aria-label="game.round === 0 ? 'Figury do rozstawienia' : 'Karty graczy'">
-        <SetupFigures v-if="game.round === 0" :figures="setupFigures" @select="game.setPositionCharacter" />
+    <section class="cards" :aria-label="game.activeSide === null ? 'Figury do rozstawienia' : 'Karty graczy'">
+        <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
         <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="game.discardSelection"
             :locked="cardActionsLocked" @select="game.selectCard" />
     </section>
@@ -26,7 +26,7 @@ const game = useGameStore();
 const cardActionsLocked = computed(() => Boolean(game.pendingCombat) || game.doubleMove > 1);
 const turn = computed(() => ({
     round: game.round,
-    dragon: game.stepDragon,
+    activeSide: game.activeSide,
     progress: `${game.numberOfMoves} / ${getTurnMoveLimit(game)}`,
     fury: game.eyeBonusMove,
     dragonTrapped: game.dragonTrapped,
@@ -37,20 +37,20 @@ const turn = computed(() => ({
     drawCount: game.drawCount,
     locked: cardActionsLocked.value,
     canUseFury: canUseEye(game),
-    canEscapeNet: !game.endGame && canEscapeNet(game)
+    canEscapeNet: !game.result && canEscapeNet(game)
 }));
 
 const setupFigures = computed(() => game.arrayCharacters.filter(character => character.group === 'dwarves' && !character.disabled));
 
 const hands = computed(() => {
-    if (!game.round) return [];
+    if (game.activeSide === null) return [];
 
     return [
-        { side: 'dwarves', active: game.stepDwarves, deck: game.allDwarvesCards, cards: game.dwarvesCards },
-        { side: 'dragon', active: game.stepDragon, deck: game.allDragonCards, cards: game.dragonCards }
-    ].map(({ side, active, deck, cards }) => ({
+        { side: 'dwarves', deck: game.allDwarvesCards, cards: game.dwarvesCards },
+        { side: 'dragon', deck: game.allDragonCards, cards: game.dragonCards }
+    ].map(({ side, deck, cards }) => ({
         side,
-        active,
+        active: game.activeSide === side,
         deckSize: deck.length,
         spent: game.spentCards[side],
         entries: cards.map((card) => {

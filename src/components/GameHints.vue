@@ -9,7 +9,8 @@
             <p v-if="currentHint.detail" class="game-hints__detail">{{ currentHint.detail }}</p>
         </section>
     </div>
-    <game-guide v-if="currentHint?.target" :instruction="currentHint.instruction" :target="currentHint.target" :dragon="game.stepDragon" />
+    <game-guide v-if="currentHint?.target" :instruction="currentHint.instruction" :target="currentHint.target"
+        :dragon="game.activeSide === 'dragon'" />
 </template>
 
 <script setup>
@@ -22,49 +23,42 @@ const game = useGameStore();
 const currentHint = computed(() => getGameHint(game));
 </script>
 
-<style lang="scss" scoped>
-.game-hints {
-    &__panel {
-        display: grid;
-        gap: 8px;
-        padding: 12px 14px;
-        border: 1px solid #775e3c;
-        border-left: 3px solid var(--gold);
-        border-radius: 6px;
-        background-color: #332d21;
-        color: var(--text);
-        line-height: 1.45;
-
-        h3, p {
-            margin: 0;
-        }
-
-        h3 {
-            color: var(--gold-light);
-            font: 700 16px/1.25 var(--display-font);
-        }
-    }
-
-    &__detail {
-        color: #d0c2a7;
-        font-size: 13px;
-    }
-
-    &__options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        padding: 0;
-        margin: 0;
-        list-style: none;
-
-        li {
-            padding: 3px 8px;
-            border-radius: 5px;
-            background-color: #4a412d;
-            font-size: 12px;
-            font-weight: 600;
-        }
-    }
+<style scoped>
+.game-hints__panel {
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid #775e3c;
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    background-color: #332d21;
+    color: var(--text);
+    line-height: 1.45;
+}
+.game-hints__panel h3, .game-hints__panel p {
+    margin: 0;
+}
+.game-hints__panel h3 {
+    color: var(--gold-light);
+    font: 700 16px/1.25 var(--display-font);
+}
+.game-hints__detail {
+    color: #d0c2a7;
+    font-size: 13px;
+}
+.game-hints__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.game-hints__options li {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background-color: #4a412d;
+    font-size: 12px;
+    font-weight: 600;
 }
 </style>

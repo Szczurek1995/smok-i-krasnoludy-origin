@@ -18,7 +18,7 @@ import GameFields from './components/GameFields.vue';
 import GameRulebook from './components/GameRulebook.vue';
 import GameModalConfirm from './components/GameModalConfirm.vue';
 import GameEnd from './components/GameEnd.vue';
-import './assets/css/style.scss';
+import './assets/css/style.css';
 
 const game = useGameStore();
 

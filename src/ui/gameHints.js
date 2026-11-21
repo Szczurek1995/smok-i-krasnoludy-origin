@@ -96,17 +96,17 @@ const getSelectedHint = (game, card, group, sources) => {
 
 // Kolejność tury, wybór symbolu, cele ruchu i obrona mają podstawę w Drako_PL.pdf, s. 3–6 i 8.
 export const getGameHint = (game) => {
-    if (game.endGame || game.pendingCombat) return null;
+    if (game.result || game.pendingCombat) return null;
 
     if (game.discardSelection) {
         const { count, ids } = game.discardSelection;
         if (ids.length === count) return hint('Odrzucanie kart', 'Potwierdź odrzucenie wybranych kart.', { target: 'confirm-discard' });
-        const group = game.stepDragon ? 'dragon' : 'dwarves';
+        const group = game.activeSide;
         const instruction = count === 1 ? 'Wybierz jedną kartę do odrzucenia.' : 'Wybierz dwie karty do odrzucenia.';
         return hint('Odrzucanie kart', instruction, { target: `hand-${group}` });
     }
 
-    if (game.round === 0) {
+    if (game.activeSide === null) {
         const remaining = game.arrayCharacters.filter(character => character.group === 'dwarves' && !character.disabled);
         const figureSelected = remaining.some(character => character.selected);
         const instruction = figureSelected

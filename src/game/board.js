@@ -7,7 +7,7 @@ export const findCharacterField = (state, name) => state.arrayFields.find(field 
 
 export const findSelectedField = (state) => state.arrayFields.find(field => field.selected);
 
-export const findActionSource = (state) => state.stepDragon ? findCharacterField(state, 'dragon') : findSelectedField(state);
+export const findActionSource = (state) => state.activeSide === 'dragon' ? findCharacterField(state, 'dragon') : findSelectedField(state);
 
 const rayTo = (source, target) => source.attackRays.find(ray => ray.includes(target.id));
 
@@ -61,8 +61,8 @@ export const getCardActionTargets = (state, card, action, group, source) => {
 
 export const highlightCardFields = (state, card) => {
     const selected = findActionSource(state);
-    const group = state.stepDragon ? 'dragon' : 'dwarves';
-    if (!selected && !state.stepDragon && !getDwarfTactic(card)) {
+    const group = state.activeSide;
+    if (!selected && group === 'dwarves' && !getDwarfTactic(card)) {
         if (card.chosen === 'crossbow') {
             state.arrayFields.forEach(field => { field.disabled = !canUseDwarfCardFrom(state, field, 'crossbow'); });
         } else {

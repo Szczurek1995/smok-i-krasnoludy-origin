@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .game-guide {
     --guide-accent: var(--gold-light);
     position: fixed;
@@ -199,39 +199,47 @@ onBeforeUnmount(() => {
     inset: 0;
     visibility: hidden;
     pointer-events: none;
-
-    &--ready { visibility: visible; }
-    &--dragon { --guide-accent: #ffc39b; }
-
-    &__label {
-        position: absolute;
-        z-index: 1;
-        width: max-content;
-        max-width: min(246px, calc(100vw - 30px));
-        margin: 0;
-        padding: 8px 12px;
-        border: 1px solid #98774c;
-        border-radius: 8px;
-        background: #292419;
-        box-shadow: 0 4px 12px #000a;
-        color: var(--guide-accent);
-        font-size: 13px;
-        font-weight: 650;
-        line-height: 1.4;
-    }
-
-    &__arrow {
-        position: absolute;
-        animation: game-guide-arrow 1.55s ease-in-out infinite;
-    }
+}
+.game-guide--ready {
+    visibility: visible;
+}
+.game-guide--dragon {
+    --guide-accent: #ffc39b;
+}
+.game-guide__label {
+    position: absolute;
+    z-index: 1;
+    width: max-content;
+    max-width: min(246px, 100vw - 30px);
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #98774c;
+    border-radius: 8px;
+    background: #292419;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6666666667);
+    color: var(--guide-accent);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.game-guide__arrow {
+    position: absolute;
+    animation: game-guide-arrow 1.55s ease-in-out infinite;
 }
 
 @keyframes game-guide-arrow {
-    0%, 100% { opacity: .65; transform: translateY(-2px); }
-    50% { opacity: 1; transform: translateY(1px); }
+    0%, 100% {
+        opacity: 0.65;
+        transform: translateY(-2px);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(1px);
+    }
 }
-
 @media (prefers-reduced-motion: reduce) {
-    .game-guide__arrow { animation: none; }
+    .game-guide__arrow {
+        animation: none;
+    }
 }
 </style>

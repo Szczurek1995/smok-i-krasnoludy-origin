@@ -4,10 +4,10 @@ export const getDwarfTactic = (card, action = card?.chosen) => {
     return null;
 };
 
-export const canCastNet = (state) => state.stepDwarves && !state.dragonTrapped
+export const canCastNet = (state) => state.activeSide === 'dwarves' && !state.dragonTrapped
     && state.arrayCharacters.some(character => character.action === 'net' && character.life > 0);
 
-export const canEscapeNet = (state) => state.stepDragon && state.dragonTrapped
+export const canEscapeNet = (state) => state.activeSide === 'dragon' && state.dragonTrapped
     && state.round > 1 && state.numberOfMoves === 1 && state.doubleMove === 1;
 
 const isLivingDwarf = (state, field, ability) => state.arrayCharacters.some(character =>
@@ -40,6 +40,6 @@ export const getDwarfTacticTargets = (state, tactic, source) => {
     return state.arrayFields.filter(field => isLivingDwarf(state, field) && targetsFromSource(state, tactic, field).length);
 };
 
-export const canUseEye = (state) => state.stepDwarves && !state.endGame && !state.eyeUsed
+export const canUseEye = (state) => state.activeSide === 'dwarves' && !state.result && !state.eyeUsed
     && !state.pendingCombat && !state.discardSelection && state.doubleMove === 1
     && state.arrayCharacters.some(character => character.action === 'eye' && character.life > 0);

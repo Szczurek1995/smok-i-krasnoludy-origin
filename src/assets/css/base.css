@@ -1,0 +1,200 @@
+:root {
+    color-scheme: dark;
+    --ink: #101311;
+    --panel: #1a1e1a;
+    --panel-dark: #141814;
+    --line: #403b2f;
+    --line-soft: #30342b;
+    --text: #f1eddf;
+    --muted: #b9b6a4;
+    --gold: #d2ad64;
+    --gold-light: #f0d699;
+    --teal: #92c3a7;
+    --rust: #e19a82;
+    --display-font: Georgia, 'Times New Roman', serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 300px;
+    background: radial-gradient(ellipse at 55% 26%, #2a3126 0%, transparent 58%), repeating-linear-gradient(120deg, transparent 0 8px, rgba(216, 187, 118, 0.062745098) 9px, transparent 10px 30px), var(--ink);
+    color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+button {
+    font: inherit;
+}
+
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+}
+
+.game {
+    display: grid;
+    grid-template-columns: minmax(196px, 0.86fr) minmax(445px, 2.7fr) minmax(240px, 1fr);
+    grid-template-areas: "masthead masthead masthead" "roster board toolbox" "hands hands hands";
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    gap: 14px;
+    width: min(100%, 1680px);
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: 20px clamp(14px, 2.25vw, 36px) 16px;
+}
+
+.game-masthead {
+    grid-area: masthead;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+    padding: 0 2px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.game-masthead h1 {
+    margin: 0;
+    color: var(--text);
+    font: 700 clamp(24px, 3vw, 38px)/1 var(--display-font);
+    letter-spacing: -0.025em;
+}
+
+.game-masthead h1 span {
+    color: var(--gold);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.game-masthead__mark {
+    width: 39px;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(150deg, var(--gold-light), #705436);
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.game-masthead__mark::before {
+    content: "";
+    width: 23px;
+    height: 23px;
+    background: var(--ink);
+    transform: rotate(45deg);
+    border: 2px solid #957849;
+}
+
+.dwarf1 {
+    --figure: url('../images/dwarf1.webp');
+}
+
+.dwarf2 {
+    --figure: url('../images/dwarf2.webp');
+}
+
+.dwarf3 {
+    --figure: url('../images/dwarf3.webp');
+}
+
+.dragon {
+    --figure: url('../images/dragon.webp');
+}
+
+.toolbox,
+.characters-life,
+.cards__wrapper,
+.characters__wrapper {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(155deg, #24281f, var(--panel-dark) 75%);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2666666667);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 0;
+    padding: 7px 13px;
+    border: 1px solid #c3a16a;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #e8c581, #b78c4b);
+    color: #251c11;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: filter 140ms ease, border-color 140ms ease;
+}
+
+.button:enabled:hover {
+    filter: brightness(1.15);
+}
+
+.button:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.button.cancel,
+.button.close {
+    border-color: #6d5e42;
+    background: #25271f;
+    color: var(--text);
+}
+
+.button.accept,
+.button.cancel {
+    min-width: 95px;
+}
+
+.button.close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-height: 32px;
+    width: 32px;
+    padding: 0;
+    font-size: 16px;
+}
+
+@media (max-width: 1070px) {
+    .game {
+        grid-template-columns: minmax(0, 1fr) minmax(222px, 0.47fr);
+        grid-template-areas: "masthead masthead" "board toolbox" "hands hands" "roster roster";
+    }
+}
+
+@media (max-width: 700px) {
+    .game {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "masthead" "board" "hands" "toolbox" "roster";
+        grid-template-rows: auto;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .game-masthead {
+        min-height: 46px;
+        padding-bottom: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}
