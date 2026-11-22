@@ -1,0 +1,61 @@
+name: Pakuj grę
+
+on: workflow_dispatch
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package:
+    name: Zbuduj i udostępnij paczkę
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Sprawdź wynik CI dla commita
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/master ]]; then
+            echo "::error::Uruchom pakowanie dla gałęzi master."
+            exit 1
+          fi
+
+          if ! result=$(gh api --method GET --paginate \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+              -f branch=master -f event=push -f head_sha="$GITHUB_SHA" -F per_page=100 \
+              | jq -rs --arg sha "$GITHUB_SHA" '
+                  [.[].workflow_runs[] | select(.head_sha == $sha and .head_branch == "master" and .event == "push")]
+                  | max_by(.run_number)
+                  | if . == null then "brak przebiegu"
+                    elif .status == "completed" then .conclusion
+                    else .status end
+                '); then
+            echo "::error::Nie udało się odczytać wyniku CI z API GitHuba."
+            exit 1
+          fi
+
+          if [[ "$result" != success ]]; then
+            echo "::error::Commit $GITHUB_SHA wymaga udanego przebiegu „Sprawdzanie” po pushu na master. Stan: $result."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=1
+      - name: Udostępnij paczkę
+        uses: actions/upload-artifact@v7
+        with:
+          name: dragon-dwarves-game-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

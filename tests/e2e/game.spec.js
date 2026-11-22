@@ -76,6 +76,9 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await expectBoardLocked(page);
     await expect(hand(page, 'dragon').getByRole('button', { name: /^Karta/ })).toHaveCount(4);
     await expect(hand(page, 'dwarves').getByRole('button', { name: 'Karta 1. Zakryta' })).toBeDisabled();
+    const cardImages = page.locator('.card__img-wrapper img');
+    await expect(cardImages).toHaveCount(16);
+    await expect.poll(() => cardImages.evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
     await arrangeAdjacentDwarf(page);
 
     const card = hand(page, 'dragon').getByRole('button', { name: /^Karta 1\. Atak/ });
@@ -292,7 +295,8 @@ test('Tab zapętla się w grze i w instrukcji', async ({ page }) => {
     const reader = page.getByRole('dialog', { name: 'Instrukcja Drako' });
     const close = reader.getByRole('button', { name: 'Zamknij instrukcję' });
     await expect(reader.getByText('Strona 1 z 12')).toBeVisible();
-    await expect(reader.locator('img.rulebook__page').first()).toHaveJSProperty('complete', true);
+    const cover = reader.getByRole('img', { name: 'Strona 1. Okładka' });
+    await expect.poll(() => cover.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
     await expect(close).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(reader.getByRole('button', { name: 'Dalej' })).toBeFocused();

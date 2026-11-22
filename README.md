@@ -46,15 +46,22 @@ npm run build
 
 Gotowe pliki znajdziesz w katalogu `dist/`. Można je udostępnić na serwerze plików statycznych.
 
-## Testy
+### Ręczna paczka w GitHub Actions
+
+1. Po pushu na `master` poczekaj, aż workflow **Sprawdzanie** zakończy się sukcesem.
+2. W zakładce **Actions** otwórz **Pakuj grę**, kliknij **Run workflow**, wybierz `master` i potwierdź uruchomienie. Pakowanie wymaga udanych kontroli po pushu dla commita, który jest na `master` w chwili uruchomienia.
+3. Otwórz zakończony przebieg **Pakuj grę** i pobierz ZIP `dragon-dwarves-game-<SHA>` z sekcji **Artifacts**. Paczka jest dostępna przez 30 dni. Rozpakuj ją do katalogu głównego serwera statycznego.
+
+## Kontrole i testy
 
 ```sh
-npm test
+npm ci
+npm run check
 ```
 
-Testy sprawdzają między innymi rozstawienie figur, kolejność tur, zagrywanie kart, ruch, obronę, zdolności postaci i warunki zakończenia partii.
+`npm run check` uruchamia ESLint dla JavaScriptu i Vue oraz testy reguł gry. Możesz też uruchomić je osobno przez `npm run lint` i `npm test`.
 
-Testy przeglądarkowe uruchamiają produkcyjny build w Chromium przy szerokości 1440 i 390 px. Sprawdzają m.in. obsługę klawiatury, walkę, rewanż i instrukcję.
+Testy przeglądarkowe uruchamiają produkcyjny build w Chromium przy szerokości 1440 i 390 px. Sprawdzają m.in. obsługę klawiatury, walkę, rewanż oraz wczytywanie grafik kart i instrukcji.
 
 ```sh
 npx playwright install chromium
