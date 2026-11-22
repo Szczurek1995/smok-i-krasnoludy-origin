@@ -1,0 +1,286 @@
+:root[data-game-landscape] {
+    --landscape-width: 100dvw;
+    --landscape-height: 100dvh;
+    --landscape-controls-width: clamp(154px, var(--landscape-width) * .26, 240px);
+}
+
+:root[data-game-landscape] body {
+    min-height: 100dvh;
+    overflow: hidden;
+}
+
+:root[data-game-landscape] .game {
+    --game-gap: 6px;
+    --game-padding: 4px;
+    --masthead-width: 52px;
+    display: grid;
+    grid-template-columns: var(--masthead-width) minmax(0, 1fr) var(--landscape-controls-width);
+    grid-template-areas: "masthead board toolbox" "masthead board guide" "masthead board hands" "masthead board hints" "masthead board roster";
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    gap: var(--game-gap);
+    width: var(--landscape-width);
+    height: var(--landscape-height);
+    min-height: 0;
+    margin: 0;
+    padding: var(--game-padding) var(--game-padding) var(--game-padding) 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scroll-padding-block: var(--game-padding);
+}
+
+:root[data-game-landscape] .game:has(.game-masthead--collapsed) {
+    --masthead-width: 0px;
+}
+
+:root[data-game-landscape] :is(.game-masthead, .game-board) {
+    position: sticky;
+    top: 0;
+}
+
+:root[data-game-landscape] .game-masthead {
+    z-index: 5;
+    flex-direction: column;
+    gap: 8px;
+    min-height: calc(var(--landscape-height) - 2 * var(--game-padding));
+    padding: 8px 0;
+    border: 0;
+    border-inline-end: 1px solid var(--line);
+    border-radius: 0 10px 10px 0;
+    background: var(--panel-dark);
+}
+
+:root[data-game-landscape] .game-masthead__content {
+    flex-direction: column;
+}
+
+:root[data-game-landscape] .game-masthead h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+:root[data-game-landscape] .game-masthead__mark {
+    width: 34px;
+}
+
+:root[data-game-landscape] .game-masthead__mark::before {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-game-landscape] .game-masthead :is(.game-masthead__toggle, .game-masthead__fullscreen, .rulebook-trigger, .settings-trigger).button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+}
+
+:root[data-game-landscape] .game-masthead__fullscreen-status {
+    inset: 0 auto auto calc(100% + 6px);
+}
+
+:root[data-game-landscape] .game-masthead :is(.settings-restart-trigger, .rulebook-trigger__label, .settings-trigger__label) {
+    display: none;
+}
+
+:root[data-game-landscape] .game-masthead :is(.rulebook-trigger__icon, .settings-trigger__icon) {
+    display: block;
+}
+
+:root[data-game-landscape] .game-masthead--collapsed {
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+:root[data-game-landscape] .game-masthead--collapsed .game-masthead__content {
+    display: none;
+}
+
+:root[data-game-landscape] .game-masthead--collapsed .game-masthead__toggle {
+    position: absolute;
+    inset: 0 auto auto 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+:root[data-game-landscape] .game-board {
+    --board-padding: 5px;
+    padding: var(--board-padding);
+}
+
+:root[data-game-landscape] .game-board__surface {
+    --hex-gap: 3px;
+    --row-gaps: calc(4 * var(--hex-gap));
+    /* Five fields across, with the five overlapping rows adding up to four field heights. */
+    --board-room-height: calc(var(--landscape-height) - 2 * var(--game-padding) - 2 * var(--board-padding) - 4px);
+    --hex-width: min((100cqi - var(--row-gaps)) / 5, (var(--board-room-height) - var(--row-gaps)) * .91 / 4);
+}
+
+:root[data-game-landscape] .game-board__keyboard {
+    display: none;
+}
+
+:root[data-game-landscape] .toolbox {
+    display: contents;
+}
+
+:root[data-game-landscape] .toolbox__inner {
+    grid-area: toolbox;
+    gap: 5px;
+    padding: 6px;
+}
+
+:root[data-game-landscape] .toolbox__header {
+    font-size: 16px;
+}
+
+:root[data-game-landscape] .toolbox__progress {
+    gap: 4px;
+    margin: 0;
+}
+
+:root[data-game-landscape] .toolbox__progress div {
+    padding: 3px 5px;
+}
+
+:root[data-game-landscape] .toolbox__actions {
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    gap: 4px;
+    margin: 0;
+}
+
+:root[data-game-landscape] .toolbox__actions .button {
+    min-width: 0;
+    padding: 5px;
+    overflow-wrap: anywhere;
+}
+
+:root[data-game-landscape] .toolbox__actions :is(p, .button:only-of-type) {
+    grid-column: 1 / -1;
+}
+
+:root[data-game-landscape] .game-hints {
+    grid-area: hints;
+}
+
+:root[data-game-landscape] .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+}
+
+:root[data-game-landscape] .cards__wrapper {
+    display: grid;
+    align-items: start;
+    gap: 5px;
+    padding: 6px;
+}
+
+:root[data-game-landscape] .cards__entries {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 5px;
+}
+
+:root[data-game-landscape] .cards__wrapper.disabled {
+    order: 1;
+}
+
+:root[data-game-landscape] .cards__wrapper.disabled .cards__entries {
+    display: none;
+}
+
+:root[data-game-landscape] .cards__header {
+    gap: 3px 6px;
+    padding: 0;
+}
+
+:root[data-game-landscape] .cards__header h2 {
+    font-size: 15px;
+}
+
+:root[data-game-landscape] .cards__counts {
+    gap: 2px 6px;
+    font-size: 11px;
+}
+
+:root[data-game-landscape] .cards .card {
+    width: 100%;
+    min-width: 0;
+}
+
+:root[data-game-landscape] .cards__entries:has(.card__types-wrapper) .card__select {
+    visibility: hidden;
+}
+
+:root[data-game-landscape] .cards .card:has(.card__types-wrapper) {
+    position: static;
+    outline: none;
+}
+
+:root[data-game-landscape] .cards .card__types-wrapper {
+    inset: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 3px;
+    border-color: var(--line);
+    border-radius: 6px;
+    background: var(--panel-dark);
+    box-shadow: none;
+    transform: none;
+}
+
+:root[data-game-landscape] .cards .card__types-wrapper > button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+:root[data-game-landscape] .cards .card__types-wrapper > .card__deselect {
+    flex: 0 0 40px;
+    font-size: 20px;
+    line-height: 1;
+}
+
+:root[data-game-landscape] .cards .characters__wrapper {
+    display: grid;
+    gap: 4px;
+    padding: 6px;
+}
+
+:root[data-game-landscape] .cards .characters__wrapper .dwarf {
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 3px 6px;
+    font-size: 12px;
+}
+
+:root[data-game-landscape] .cards .characters__figure {
+    height: 34px;
+}
+
+:root[data-game-landscape] .characters-life {
+    padding: 6px;
+}
+
+:root[data-game-landscape] .characters-life__list {
+    grid-template-columns: minmax(0, 1fr);
+}

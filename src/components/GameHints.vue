@@ -9,7 +9,10 @@
             <p v-if="currentHint.detail" class="game-hints__detail">{{ currentHint.detail }}</p>
         </section>
     </div>
-    <game-guide v-if="currentHint?.target" :instruction="currentHint.instruction" :target="currentHint.target"
+    <p v-if="currentHint?.target && settings.landscapeMode" class="game-hints__instruction" role="status">
+        {{ currentHint.instruction }}
+    </p>
+    <game-guide v-else-if="currentHint?.target" :instruction="currentHint.instruction" :target="currentHint.target"
         :dragon="game.activeSide === 'dragon'" />
 </template>
 
@@ -26,6 +29,17 @@ const currentHint = computed(() => getGameHint(game, settings.messages.hints));
 </script>
 
 <style scoped>
+.game-hints__instruction {
+    grid-area: guide;
+    margin: 0;
+    padding: 5px 8px;
+    border-inline-start: 2px solid var(--gold);
+    border-radius: 3px;
+    background: #332d21;
+    color: var(--gold-light);
+    font-size: 12px;
+    line-height: 1.35;
+}
 .game-hints__panel {
     display: grid;
     gap: 8px;

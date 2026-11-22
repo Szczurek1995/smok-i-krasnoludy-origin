@@ -1,6 +1,10 @@
 export const pl = {
     title: ['Smok', 'i', 'krasnoludy'],
-    header: { expand: 'Rozwiń nagłówek', collapse: 'Zwiń nagłówek', rules: 'Instrukcja' },
+    header: {
+        expand: 'Rozwiń nagłówek', collapse: 'Zwiń nagłówek', showBar: 'Pokaż pasek boczny', hideBar: 'Ukryj pasek boczny',
+        rules: 'Instrukcja', fullscreen: 'Pełny ekran', exitFullscreen: 'Wyjdź z pełnego ekranu',
+        fullscreenError: 'Przeglądarka nie zezwoliła na zmianę trybu pełnoekranowego.'
+    },
     rulebook: {
         title: 'Instrukcja Drako', zoom: 'Powiększ', fit: 'Dopasuj', close: 'Zamknij instrukcję',
         navigation: 'Strony instrukcji', previous: 'Wstecz', next: 'Dalej',
@@ -17,7 +21,7 @@ export const pl = {
         saveNote: 'Ustawienia zapisują się automatycznie.',
         motionNote: 'Gra uwzględnia też ustawienie systemowe.',
         handover: 'Ekran przekazania tury', language: 'Język',
-        handoverNote: 'Na początku tury i przed obroną gra zasłoni karty obu graczy i poprosi o przekazanie urządzenia.',
+        handoverNote: 'Gra prosi o przekazanie urządzenia na początku tury i przed obroną. W trakcie tury pokazuje karty i liczniki aktywnego gracza.',
         reset: 'Przywróć domyślne', close: 'Zamknij',
         restart: 'Rozpocznij od nowa', restartTitle: 'Rozpocząć nową partię?',
         restartWarning: 'Postęp w bieżącej partii zostanie utracony.', cancel: 'Anuluj'
@@ -66,8 +70,9 @@ export const pl = {
         passed: 'Smok spasował', passedInfo: 'Smok spasował, bo skończyły mu się karty.',
         discard: 'Odrzuć', discardSelected: 'Odrzuć wybrane karty',
         finish: 'Zakończ', finishMove: 'Zakończ ruch', skip: 'Bez ruchu', skipMove: 'Zagraj bez ruchu',
-        draw: 'Dobierz', drawByCount: ['Talia jest pusta', 'Dobierz jedną kartę', 'Dobierz dwie karty'],
-        fury: 'Użyj furii', furyCost: 'Użyj furii (−1 życia)',
+        drawByCount: ['Talia jest pusta', 'Dobierz jedną kartę', 'Dobierz dwie karty'],
+        drawShortByCount: { 1: '+1 karta', 2: '+2 karty' },
+        fury: 'Furia', furyCost: 'Użyj furii (−1 życia)',
         escapeShort: 'Uwolnij', escape: 'Uwolnij smoka (cała tura)'
     },
     combat: {
@@ -83,7 +88,6 @@ export const pl = {
         defenseCard: 'Wybierz kartę obrony', defenseActionSeparator: ' i ',
         wounds: 'Gracz smoka przydziela obrażenia po wyczerpaniu pancerza.',
         chooseAbility: amount => `Wybierz zdolność (pozostało ${amount} pkt. obrażeń)`,
-        spaces: count => `(${count} wol.)`,
         assign: 'Przydziel obrażenie',
         hints: {
             attack: 'Po potwierdzeniu obrońca może zareagować, jeśli ma kartę obrony. Anulowanie zachowuje akcję i kartę.',
@@ -145,7 +149,11 @@ export const pl = {
 
 export const en = {
     title: ['Dragon', 'and', 'Dwarves'],
-    header: { expand: 'Expand header', collapse: 'Collapse header', rules: 'Rules' },
+    header: {
+        expand: 'Expand header', collapse: 'Collapse header', showBar: 'Show sidebar', hideBar: 'Hide sidebar',
+        rules: 'Rules', fullscreen: 'Full screen', exitFullscreen: 'Exit full screen',
+        fullscreenError: 'The browser blocked the change to full-screen mode.'
+    },
     rulebook: {
         title: 'Drako rulebook', zoom: 'Zoom in', fit: 'Fit page', close: 'Close rulebook',
         navigation: 'Rulebook pages', previous: 'Back', next: 'Next',
@@ -162,7 +170,7 @@ export const en = {
         saveNote: 'Settings are saved automatically.',
         motionNote: 'The game also follows your system setting.',
         handover: 'Turn handover screen', language: 'Language',
-        handoverNote: 'At the start of a turn and before defending, the game hides both hands and asks you to pass the device.',
+        handoverNote: 'Pass the device before each turn and before defending. During a turn, only the active player’s cards and counts are visible.',
         reset: 'Restore defaults', close: 'Close',
         restart: 'Start over', restartTitle: 'Start a new game?',
         restartWarning: 'Progress in the current game will be lost.', cancel: 'Cancel'
@@ -211,8 +219,9 @@ export const en = {
         passed: 'Dragon passed', passedInfo: 'The dragon passed because it ran out of cards.',
         discard: 'Discard', discardSelected: 'Discard selected cards',
         finish: 'Finish', finishMove: 'Finish move', skip: 'Skip move', skipMove: 'Play without moving',
-        draw: 'Draw', drawByCount: ['The deck is empty', 'Draw one card', 'Draw two cards'],
-        fury: 'Use fury', furyCost: 'Use fury (−1 health)',
+        drawByCount: ['The deck is empty', 'Draw one card', 'Draw two cards'],
+        drawShortByCount: { 1: '+1 card', 2: '+2 cards' },
+        fury: 'Fury', furyCost: 'Use fury (−1 health)',
         escapeShort: 'Escape', escape: 'Free the dragon (whole turn)'
     },
     combat: {
@@ -228,7 +237,6 @@ export const en = {
         defenseCard: 'Choose a defense card', defenseActionSeparator: ' and ',
         wounds: 'The dragon player assigns damage after the armor is depleted.',
         chooseAbility: amount => `Choose an ability (${amount} damage to assign)`,
-        spaces: count => `(${count} open)`,
         assign: 'Assign wound',
         hints: {
             attack: 'After you confirm, the defender can respond if they have a defense card. Canceling keeps your action and card.',

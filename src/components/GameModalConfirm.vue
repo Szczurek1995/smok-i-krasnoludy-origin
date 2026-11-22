@@ -21,15 +21,30 @@
             </p>
             <div class="game-modal__text game-modal__text--small" v-if="stage === 'defense'">
                 {{ hasDefenseCards ? copy.defense : copy.noDefense }}
-                <strong v-if="confirmation?.targetName">{{ settings.messages.characters[confirmation.targetName] }}</strong>
+                <div v-if="defenseTarget" class="game-modal__defense-target">
+                    <strong>{{ settings.messages.characters[defenseTarget.name] }}</strong>
+                    <span>{{ settings.messages.roster.healthValue(defenseTarget.life, defenseTarget.startlife) }}</span>
+                </div>
+                <dl v-if="defenseTarget?.group === 'dragon'" class="game-modal__dragon-tracks"
+                    :aria-label="settings.messages.roster.abilities">
+                    <div>
+                        <dt>{{ settings.messages.roster.armor }}</dt>
+                        <dd>{{ getArmorRemaining(defenseTarget) }} / {{ DRAGON_ARMOR }}</dd>
+                    </div>
+                    <div v-for="(ability, id) in dragonAbilities" :key="id">
+                        <dt>{{ settings.messages.abilities[id] }}</dt>
+                        <dd>{{ ability.capacity - game.dragonWounds[id] }} / {{ ability.capacity }}</dd>
+                    </div>
+                </dl>
                 <p v-if="confirmation?.hitCount > 1">{{ copy.hit(confirmation.hitNumber, confirmation.hitCount) }}</p>
                 <label v-if="hasDefenseCards">
-                    <span>{{ copy.defenseCard }}</span>
-                    <select ref="defenseControl" v-model="selectedDefenseId">
-                        <option v-for="(card, index) in confirmation.defenseCards" :key="card.id" :value="card.id">
-                            {{ index + 1 }}. {{ defenseCardLabel(card) }}
-                        </option>
-                    </select>
+                    <span id="game-defense-card-label">{{ copy.defenseCard }}</span>
+                    <span class="game-modal__defense-select">
+                        <span class="game-modal__defense-selection" aria-hidden="true">{{ selectedDefenseLabel }}</span>
+                        <select ref="defenseControl" v-model="selectedDefenseId" aria-labelledby="game-defense-card-label">
+                            <option v-for="option in defenseOptions" :key="option.id" :value="option.id">{{ option.label }}</option>
+                        </select>
+                    </span>
                 </label>
             </div>
             <div v-if="stage === 'wounds'" class="game-modal__text game-modal__text--small">
@@ -38,7 +53,7 @@
                     <span>{{ copy.chooseAbility(confirmation.woundsRemaining) }}</span>
                     <select ref="woundControl" v-model="selectedWoundId">
                         <option v-for="option in confirmation.woundOptions" :key="option.id" :value="option.id">
-                            {{ settings.messages.abilities[option.id] }} {{ copy.spaces(option.spaces) }}
+                            {{ settings.messages.abilities[option.id] }} ({{ option.spaces }} / {{ dragonAbilities[option.id].capacity }})
                         </option>
                     </select>
                 </label>
@@ -67,6 +82,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import { findCharacter } from '@/game/characters.js';
+import { dragonAbilities, DRAGON_ARMOR, getArmorRemaining } from '@/game/dragonAbilities.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { useGameStore } from '@/store/game.js';
 import { useSettingsStore } from '@/store/settings.js';
@@ -83,6 +100,7 @@ const stage = computed(() => {
 });
 const isConfirmation = computed(() => stage.value === 'attack' || stage.value === 'net');
 const hasDefenseCards = computed(() => Boolean(confirmation.value?.defenseCards?.length));
+const defenseTarget = computed(() => findCharacter(game, confirmation.value?.targetName));
 const selectedDefenseId = ref(null);
 const selectedWoundId = ref(null);
 const dialog = ref(null);
@@ -105,6 +123,12 @@ const defenseCardLabel = (card) => {
     });
     return [copy.value.title.defense, ...otherActions].join(copy.value.defenseActionSeparator);
 };
+
+const defenseOptions = computed(() => (confirmation.value?.defenseCards ?? []).map((card, index) => ({
+    id: card.id,
+    label: `${index + 1}. ${defenseCardLabel(card)}`
+})));
+const selectedDefenseLabel = computed(() => defenseOptions.value.find(option => option.id === selectedDefenseId.value)?.label);
 
 const answerConfirmation = (accepted) => {
     if (stage.value === 'net') game.confirmNet(accepted);
@@ -212,12 +236,50 @@ const modeHint = computed(() => settings.preferences.hints ? copy.value.hints[st
 .game-modal__text--small {
     margin-bottom: 15px;
 }
+.game-modal__defense-target {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 12px;
+    margin-block-start: 6px;
+    font-size: 14px;
+}
+.game-modal__defense-target span {
+    color: var(--gold-light);
+}
+.game-modal__dragon-tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 114px), 1fr));
+    gap: 4px 12px;
+    margin: 8px 0 0;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-dark);
+    font-size: 12px;
+    text-align: start;
+}
+.game-modal__dragon-tracks > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+}
+.game-modal__dragon-tracks dd {
+    margin: 0;
+    color: var(--gold-light);
+    white-space: nowrap;
+}
 .game-modal__text--small label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     margin-top: 12px;
 }
 .game-modal__text--small select {
+    width: 100%;
+    min-width: 0;
+}
+.game-modal__text--small :is(select, .game-modal__defense-selection) {
     min-height: 36px;
     padding: 4px 8px;
     border: 1px solid #6d5e42;
@@ -225,5 +287,67 @@ const modeHint = computed(() => settings.preferences.hints ? copy.value.hints[st
     background: var(--panel-dark);
     color: var(--text);
     font: inherit;
+}
+.game-modal__defense-select {
+    position: relative;
+    text-align: start;
+}
+.game-modal__defense-select:focus-within {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+    border-radius: 5px;
+}
+.game-modal__defense-select select {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.game-modal__defense-selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+.game-modal__defense-selection::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+    .game-modal__defense-selection {
+        display: none;
+    }
+    .game-modal__defense-select select {
+        position: static;
+        height: auto;
+        opacity: 1;
+        appearance: base-select;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .game-modal__defense-select select:focus-visible {
+        outline: none;
+    }
+    .game-modal__defense-select select::picker(select) {
+        appearance: base-select;
+        inline-size: anchor-size(width);
+        max-inline-size: calc(100vw - 28px);
+        border: 1px solid #6d5e42;
+        border-radius: 5px;
+        background: var(--panel-dark);
+        color: var(--text);
+    }
+    .game-modal__defense-select option {
+        padding: 8px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 </style>

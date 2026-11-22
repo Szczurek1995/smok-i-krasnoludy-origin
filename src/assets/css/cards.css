@@ -23,12 +23,20 @@
     border-color: color-mix(in srgb, var(--hand-accent) 62%, var(--line));
 }
 
-.cards__wrapper:is(.disabled, .cards__wrapper--covered) .card {
+.cards__wrapper:where(:not(:has(> .cards__entries))) {
+    padding-block: 8px;
+}
+
+.cards__entries {
+    display: contents;
+}
+
+.cards__wrapper.disabled .card {
     pointer-events: none;
     opacity: 0.59;
 }
 
-.cards__wrapper.disabled:not(.cards__wrapper--covered) .card .card__img-wrapper {
+.cards__wrapper.disabled .card .card__img-wrapper {
     transform: rotateY(180deg);
 }
 
@@ -39,9 +47,12 @@
     flex-wrap: wrap;
     width: 100%;
     gap: 4px 12px;
-    padding-bottom: 5px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+}
+
+.cards__header:has(+ .cards__entries) {
+    padding-block-end: 5px;
 }
 
 .cards__header h2 {
@@ -101,10 +112,11 @@
 }
 
 .cards .card.active {
-    outline: 1px solid var(--gold);
+    outline: 2px solid var(--gold-light);
 }
 
 .cards .card__select {
+    position: relative;
     display: block;
     width: 100%;
     padding: 0;
@@ -112,6 +124,23 @@
     border-radius: inherit;
     background: transparent;
     cursor: inherit;
+}
+
+.cards .card__selection-mark {
+    position: absolute;
+    inset: 3px 3px auto auto;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    aspect-ratio: 1;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--gold-light);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .cards .card__types-wrapper {
@@ -218,6 +247,10 @@
     .cards {
         grid-template-columns: minmax(0, 1fr);
         gap: 8px;
+    }
+
+    .cards__wrapper {
+        padding: 6px;
     }
 
     .cards__wrapper.disabled {

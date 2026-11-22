@@ -221,12 +221,15 @@ test('skrót w nagłówku otwiera potwierdzenie restartu tylko na desktopie', as
     await expect(field(page, 8)).toHaveAccessibleName('Pole 8');
 });
 
-test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pominiętej turze', async ({ page }) => {
+test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pominiętej turze', async ({ page }, testInfo) => {
     await page.getByRole('button', { name: 'Ustawienia' }).click();
     await expect(page.getByRole('button', { name: 'Rozpocznij od nowa' })).toHaveCount(0);
     await expect(page.getByRole('checkbox', { name: 'Ekran przekazania tury' })).toBeChecked();
     await page.getByRole('button', { name: 'Zamknij' }).click();
     const confirmSetup = page.getByRole('button', { name: 'Potwierdź rozstawienie' });
+    const characterStatus = page.locator('.characters-life');
+    const startingStatusCount = testInfo.project.name === 'mobile' ? 0 : 1;
+    await expect(characterStatus).toHaveCount(startingStatusCount);
     await expect(confirmSetup).toBeDisabled();
     for (const [name, id] of [['Kusznik', 8], ['Sieciarz', 12], ['Zwiadowca', 17]]) {
         await page.getByRole('button', { name, exact: true }).click();
@@ -244,19 +247,13 @@ test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pomini
     await expect(field(page, 8)).toHaveAccessibleName('Pole 8');
     await expect(field(page, 1)).toHaveAccessibleName('Pole 1, Kusznik');
     await expect(dialog).toBeHidden();
+    await expect(characterStatus).toHaveCount(startingStatusCount);
     await confirmSetup.click();
+    await expect(characterStatus).toHaveCount(1);
     const start = dialog.getByRole('button', { name: 'Rozpocznij turę' });
     await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca smokiem.');
     await expect(page.locator('.cards__wrapper')).toHaveCount(2);
-    await expect(page.locator('.card-front, .game-guide, .game-hints')).toHaveCount(0);
-    for (const side of ['dragon', 'dwarves']) {
-        const backs = hand(page, side).locator(`img[src$="/${side}back.webp"]`);
-        await expect(backs).toHaveCount(4);
-        await expect(backs.first()).toBeVisible();
-        const card = hand(page, side).locator('.card__select').first();
-        await expect(card).toBeDisabled();
-        await expect(card).toHaveAttribute('aria-label', 'Karta 1. Zakryta');
-    }
+    await expect(page.locator('.card, .cards__counts, .game-guide, .game-hints')).toHaveCount(0);
     await expect(start).toBeFocused();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Tab');
@@ -264,12 +261,16 @@ test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pomini
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Ruch smoka' })).toBeFocused();
     await expect(hand(page, 'dragon').locator('.card-front')).toHaveCount(4);
-    await expect(hand(page, 'dwarves').locator('.card__select').first()).toHaveAttribute('aria-label', 'Karta 1. Zakryta');
+    await expect(hand(page, 'dragon').locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
+    await expect(hand(page, 'dwarves').locator('.card, .cards__counts')).toHaveCount(0);
 
     const drawTwo = page.getByRole('button', { name: 'Dobierz dwie karty' });
     await drawTwo.click();
     await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca krasnoludami.');
+    await expect(page.locator('.card, .cards__counts')).toHaveCount(0);
     await start.click();
+    await expect(hand(page, 'dwarves').locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
+    await expect(hand(page, 'dragon').locator('.card, .cards__counts')).toHaveCount(0);
     await page.evaluate(() => {
         const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
         game.dragonCards = [];
@@ -279,7 +280,7 @@ test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pomini
     await drawTwo.click();
     await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca krasnoludami.');
     await expect(page.locator('.cards__wrapper')).toHaveCount(2);
-    await expect(page.locator('.card-front')).toHaveCount(0);
+    await expect(page.locator('.card, .cards__counts')).toHaveCount(0);
     await start.click();
     await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeFocused();
     await expect(page.locator('.toolbox__messages')).toContainText('Smok spasował');
@@ -310,7 +311,7 @@ for (const lethal of [false, true]) {
         await expect(attack.locator('.game-modal__hint')).toHaveCount(0);
         await attack.getByRole('button', { name: 'YES', exact: true }).click();
         await expect(handover).toHaveAccessibleDescription('Pass the device to the dragon player so they can decide how to defend.');
-        await expect(page.locator('#game-modal-card select, .card-front')).toHaveCount(0);
+        await expect(page.locator('#game-modal-card select, .card, .cards__counts')).toHaveCount(0);
         const continueToDefense = handover.getByRole('button', { name: 'Continue to defense' });
         await expect(continueToDefense).toBeFocused();
         await page.keyboard.press('Escape');
@@ -321,7 +322,7 @@ for (const lethal of [false, true]) {
         const defenseCard = defense.getByRole('combobox', { name: 'Choose a defense card' });
         await expect(defenseCard).toBeFocused();
         await expect(defenseCard.locator('option')).toHaveText(['1. Defense', '2. Defense and move(1)']);
-        await expect(page.locator('.card-front')).toHaveCount(0);
+        await expect(page.locator('.card, .cards__counts')).toHaveCount(0);
         await expect(handover).toHaveCount(0);
         await defense.getByRole('button', { name: 'NO', exact: true }).click();
 
@@ -335,7 +336,7 @@ for (const lethal of [false, true]) {
         } else {
             await expect(handover).toHaveAccessibleDescription('Pass the device to the dragon player.');
             await expect(page.locator('.cards__wrapper')).toHaveCount(2);
-            await expect(page.locator('.card-front')).toHaveCount(0);
+            await expect(page.locator('.card, .cards__counts')).toHaveCount(0);
         }
     });
 }
@@ -361,6 +362,10 @@ test('obrońca bez kart przejmuje urządzenie i oddaje je przed wznowieniem tury
 
     const defense = page.getByRole('dialog', { name: 'Obrona', exact: true });
     await expect(defense).toContainText('Brak karty obrony dla tego trafienia.');
+    await expect(defense.getByText('Życie: 8 z 11')).toBeVisible();
+    const tracks = defense.locator('.game-modal__dragon-tracks');
+    await expect(tracks.locator('dt')).toHaveText(['Pancerz', 'Latanie', 'Chodzenie', 'Zianie ogniem']);
+    await expect(tracks.locator('dd')).toHaveText(['1 / 4', '2 / 2', '3 / 3', '2 / 2']);
     await expect(defense.getByRole('combobox')).toHaveCount(0);
     const takeHit = defense.getByRole('button', { name: 'Przyjmij trafienie' });
     await expect(takeHit).toBeFocused();
@@ -368,6 +373,7 @@ test('obrońca bez kart przejmuje urządzenie i oddaje je przed wznowieniem tury
 
     const wounds = page.getByRole('dialog', { name: 'Obrażenia smoka' });
     await expect(wounds.getByRole('combobox')).toBeFocused();
+    await expect(wounds.locator('option')).toHaveText(['Latanie (2 / 2)', 'Chodzenie (3 / 3)', 'Zianie ogniem (2 / 2)']);
     await expect(page.locator('.card-front')).toHaveCount(0);
     await wounds.getByRole('button', { name: 'Przydziel obrażenie' }).click();
 
@@ -378,7 +384,7 @@ test('obrońca bez kart przejmuje urządzenie i oddaje je przed wznowieniem tury
     await expect(hand(page, 'dwarves').locator('.card-front')).toHaveCount(1);
 });
 
-test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', async ({ page }, testInfo) => {
+test('mobilny pasek tury pozostaje przypięty do dołu podczas przewijania', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile');
     await page.setViewportSize({ width: 390, height: 600 });
     await placeDwarvesWithoutHandover(page);
@@ -396,9 +402,9 @@ test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', asy
         expect(label.x + label.width).toBeLessThan(button.x);
         expect(label.y + label.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
     };
-    await expect(drawCards).toHaveText('Dobierz');
+    await expect(drawCards).toHaveText('+2 karty');
     await expect(dragonTitle).toBeInViewport({ ratio: 1 });
-    await expect(dragonTitle).toHaveText('');
+    await expect(dragonTitle.locator('.toolbox__turn-title')).toBeHidden();
     await expect(turnIcon).toHaveCSS('background-image', /dragon.*\.webp/);
     await expectSameRow(dragonTitle, drawCards);
     await expect(panel.getByText('Runda', { exact: true })).toBeInViewport();
@@ -407,10 +413,10 @@ test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', asy
     await drawCards.click();
     await expect(dwarvesTitle).not.toBeFocused();
     await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
-    await expect(dwarvesTitle).toHaveText('');
+    await expect(dwarvesTitle.locator('.toolbox__turn-title')).toBeHidden();
     await expect(turnIcon).toHaveCSS('background-image', /dwarf3.*\.webp/);
     const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
-    await expect(fury).toHaveText('Użyj furii');
+    await expect(fury).toHaveText('Furia');
     await expect(fury).toBeInViewport();
     await expectSameRow(dwarvesTitle, fury);
     expect((await panel.boundingBox()).height).toBeLessThan(60);
@@ -425,22 +431,31 @@ test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', asy
     await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(drawCards).toHaveText('Dobierz dwie karty');
-    await expect(fury).toHaveText('Użyj furii (−1 życia)');
-    await expect(dwarvesTitle).toHaveText('Ruch krasnoludów');
-    await expect(turnIcon).toHaveCount(0);
-    await expect(hints).toBeInViewport();
-    const cards = await page.getByRole('region', { name: 'Karty graczy' }).boundingBox();
-    const { y } = await panel.boundingBox();
-    expect(y - (cards.y + cards.height)).toBeCloseTo(10);
+    await expect.poll(panelBottom).toBe(590);
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    await expect(drawCards).toHaveText('+2 karty');
+    await expect(fury).toHaveText('Furia');
+    await expect(dwarvesTitle.locator('.toolbox__turn-title')).toBeHidden();
+    await expect(turnIcon).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(drawCards).toHaveText('Dobierz');
+    await expect(drawCards).toHaveText('+2 karty');
     await expect.poll(panelBottom).toBe(590);
     await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
 
     await page.setViewportSize({ width: 320, height: 600 });
     await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
     await expectSameRow(dwarvesTitle, fury);
+    await page.evaluate(() => {
+        const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+        const heldIds = new Set(game.dwarvesCards.map(card => card.id));
+        const available = game.allDwarvesCards.filter(card => !card.disabled && !heldIds.has(card.id));
+        game.allDwarvesCards = available.slice(0, 1);
+    });
+    await expect(panel.getByRole('button', { name: 'Dobierz jedną kartę' })).toHaveText('+1 karta');
+
+    await page.setViewportSize({ width: 768, height: 516 });
+    await expect(fury).toHaveText('Furia');
 });
 
 test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) => {
@@ -449,6 +464,9 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await expectBoardLocked(page);
     await expect(hand(page, 'dragon').getByRole('button', { name: /^Karta/ })).toHaveCount(4);
     await expect(hand(page, 'dwarves').getByRole('button', { name: 'Karta 1. Zakryta' })).toBeDisabled();
+    for (const side of ['dragon', 'dwarves']) {
+        await expect(hand(page, side).locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
+    }
     const cardImages = page.locator('.card__img-wrapper img');
     await expect(cardImages).toHaveCount(16);
     await expect.poll(() => cardImages.evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
@@ -643,17 +661,32 @@ test('lista kart obrony pokazuje dodatkowe akcje i ich wartości', async ({ page
         game.dragonCards = game.allDragonCards.filter(card => card.id === '9');
         game.dwarvesCards = game.allDwarvesCards.filter(card => ['11', '23', '25', '30', '37'].includes(card.id));
         game.dwarvesCards.push({ ...game.allDwarvesCards.find(card => card.id === '4'), defense: 1 });
+        game.arrayCharacters.find(character => character.name === 'dwarf1').life = 3;
     });
     await hand(page, 'dragon').getByRole('button', { name: /Atak \(3 pkt\. obrażeń\)/ }).click();
     await field(page, 5).click();
     await page.getByRole('dialog', { name: 'Atak', exact: true }).getByRole('button', { name: 'TAK', exact: true }).click();
 
     const defense = page.getByRole('dialog', { name: 'Obrona', exact: true });
+    await expect(defense.getByText('Życie: 3 z 5')).toBeVisible();
+    await expect(defense.locator('.game-modal__dragon-tracks')).toHaveCount(0);
     const cards = defense.getByRole('combobox', { name: 'Wybierz kartę obrony' });
     await expect(cards.locator('option')).toHaveText([
         '1. Obrona', '2. Obrona i ruch(1)', '3. Obrona i ruch(2)', '4. Obrona i ruch dwóch krasnoludów(1)',
         '5. Obrona i sieć', '6. Obrona i atak(2)'
     ]);
+    await page.setViewportSize({ width: 320, height: 513 });
+    const singleLineHeight = (await cards.boundingBox()).height;
+    await cards.click();
+    const longOption = cards.getByRole('option', { name: '4. Obrona i ruch dwóch krasnoludów(1)' });
+    const shortOption = cards.getByRole('option', { name: '1. Obrona', exact: true });
+    expect((await longOption.boundingBox()).height).toBeGreaterThan((await shortOption.boundingBox()).height);
+    await longOption.click();
+    await expect(cards).toHaveValue('30');
+    expect((await cards.boundingBox()).height).toBeGreaterThan(singleLineHeight);
+    const panel = defense.locator('.game-modal__inner');
+    expect(await panel.evaluate(element => element.scrollWidth)).toBe(await panel.evaluate(element => element.clientWidth));
+
     await cards.selectOption({ label: '3. Obrona i ruch(2)' });
     await expect(cards).toHaveValue('25');
     await defense.getByRole('button', { name: 'TAK', exact: true }).click();
@@ -733,6 +766,8 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
     });
     await openAttack(page, 1);
     await activate(page, accept(attack), 'Shift+Tab');
+    await expect(defense.getByText('Życie: 1 z 11')).toBeVisible();
+    await expect(defense.locator('.game-modal__dragon-tracks dd')).toHaveText(['0 / 4', '2 / 2', '2 / 3', '2 / 2']);
     await activate(page, decline(defense), 'Shift+Tab');
 
     const result = page.getByRole('dialog', { name: 'KONIEC GRY!' });
@@ -750,7 +785,13 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
     await expect(result).toBeHidden();
     await expect(page.getByRole('button', { name: 'Kusznik', exact: true })).toBeFocused();
     await guide(page, 'setup-figures');
-    await expect(page.locator('.character--dragon .character__health')).toHaveText('11 / 11');
+    const dragonHealth = page.locator('.character--dragon .character__health');
+    if (testInfo.project.name === 'mobile') {
+        await expect(dragonHealth).toHaveCount(0);
+        await page.evaluate(() => document.activeElement.blur());
+        await placeDwarvesWithoutHandover(page);
+    }
+    await expect(dragonHealth).toHaveText('11 / 11');
     expect(await page.evaluate(() => window.combatTiming?.endAt)).toBe(timing.endAt);
 });
 
@@ -785,7 +826,7 @@ test('Tab zapętla się w grze i w instrukcji', async ({ page }) => {
 
 test('mobilny nagłówek zwija się, rozwija i zachowuje swój stan po odświeżeniu', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile');
-    await page.setViewportSize({ width: 390, height: 700 });
+    await page.setViewportSize({ width: 390, height: 440 });
     const header = page.getByRole('banner');
     const toggle = header.getByRole('button', { name: /nagłówek/ });
     const title = header.getByRole('heading', { name: 'Smok i krasnoludy' });
@@ -830,4 +871,248 @@ test('mobilny nagłówek zwija się, rozwija i zachowuje swój stan po odśwież
     await expect(toggle).toHaveAccessibleName('Zwiń nagłówek');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(title).toBeVisible();
+});
+
+test('orientacja podglądu bez dotyku ma pierwszeństwo przed starym ustawieniem', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile');
+    await page.setViewportSize({ width: 376, height: 1261 });
+    await page.evaluate(() => localStorage.setItem('dragon-dwarves-settings', JSON.stringify({ landscape: true })));
+    await page.reload();
+    expect(await page.evaluate(() => matchMedia('(any-pointer: coarse)').matches)).toBe(false);
+    const root = page.locator('html');
+    await expect(root).not.toHaveAttribute('data-game-landscape');
+    const settings = page.getByRole('dialog', { name: 'Ustawienia' });
+    await page.getByRole('button', { name: 'Ustawienia' }).click();
+    await expect(settings.getByRole('checkbox', { name: 'Tryb poziomy na telefonie' })).toHaveCount(0);
+    await settings.getByRole('button', { name: 'Zamknij' }).click();
+
+    await page.setViewportSize({ width: 1261, height: 376 });
+    await page.evaluate(() => localStorage.setItem('dragon-dwarves-settings', JSON.stringify({ landscape: false })));
+    await page.reload();
+    await expect(root).toHaveAttribute('data-game-landscape', '');
+    await expect(page.getByRole('button', { name: 'Ukryj pasek boczny' })).toBeVisible();
+
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await expect(root).not.toHaveAttribute('data-game-landscape');
+});
+
+test.describe('mobilny tryb poziomy', () => {
+    test.use({ hasTouch: true });
+
+    test('przełącza pełny ekran oraz udostępnia kolor paska i tryb aplikacji', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        const themeColor = page.locator('meta[name="theme-color"]');
+        await expect(themeColor).toHaveAttribute('content', '#101311');
+        const manifestUrl = await page.locator('link[rel="manifest"]').evaluate(link => link.href);
+        const response = await page.request.get(manifestUrl);
+        expect(response.ok()).toBe(true);
+        const manifest = await response.json();
+        expect(manifest.display).toBe('standalone');
+        expect(manifest.theme_color).toBe(await themeColor.getAttribute('content'));
+        expect(new URL(manifest.start_url, manifestUrl).href).toBe(page.url());
+        const icon = await page.request.get(new URL(manifest.icons[0].src, manifestUrl).href);
+        expect(icon.ok()).toBe(true);
+
+        const enter = page.getByRole('button', { name: 'Pełny ekran', exact: true });
+        const exit = page.getByRole('button', { name: 'Wyjdź z pełnego ekranu' });
+        const isFullscreen = () => page.evaluate(() => document.fullscreenElement === document.documentElement);
+        await expect(enter).toBeHidden();
+        await page.setViewportSize({ width: 844, height: 390 });
+        await enter.tap();
+        await expect.poll(isFullscreen).toBe(true);
+        await page.getByRole('button', { name: 'Ustawienia' }).tap();
+        const settings = page.getByRole('dialog', { name: 'Ustawienia' });
+        await expect(settings).toBeVisible();
+        await settings.getByRole('button', { name: 'Zamknij' }).tap();
+        await expect(exit).toBeVisible();
+        await exit.tap();
+        await expect.poll(isFullscreen).toBe(false);
+        await expect(enter).toBeVisible();
+    });
+
+    test('po odrzuceniu przewija do ręki gracza wykonującego następny ruch', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        await page.setViewportSize({ width: 381, height: 513 });
+        await placeDwarvesWithoutHandover(page);
+        await page.getByRole('button', { name: 'Ustawienia' }).tap();
+        await page.getByRole('checkbox', { name: 'Ekran przekazania tury' }).check();
+        await page.getByRole('button', { name: 'Zamknij' }).tap();
+
+        const drawCards = page.getByRole('button', { name: 'Dobierz dwie karty' });
+        const startTurn = page.getByRole('button', { name: 'Rozpocznij turę' });
+        await drawCards.tap();
+        await startTurn.tap();
+        await page.evaluate(() => {
+            const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+            const extra = game.allDwarvesCards.find(card => !game.dwarvesCards.some(held => held.id === card.id));
+            game.dwarvesCards.push(extra);
+        });
+
+        const dwarves = hand(page, 'dwarves');
+        const dragon = hand(page, 'dragon');
+        const discards = dwarves.getByRole('button', { name: /do odrzucenia/ });
+        const handTop = (section) => section.evaluate(element => Math.round(element.getBoundingClientRect().top));
+
+        await drawCards.tap();
+        await expect(discards).toHaveCount(7);
+        await discards.last().tap();
+        await page.getByRole('button', { name: 'Odrzuć wybrane karty (1/1)' }).tap();
+        await expect(dwarves.getByText('W ręce 6 / 6')).toBeVisible();
+        await expect.poll(() => handTop(dwarves)).toBe(0);
+        expect(await handTop(dragon)).toBeGreaterThan(await handTop(dwarves));
+
+        await page.setViewportSize({ width: 568, height: 320 });
+        await expect(page.locator('html')).toHaveAttribute('data-game-landscape', '');
+        await drawCards.tap();
+        await expect(discards).toHaveCount(8);
+        await discards.first().tap();
+        await discards.nth(1).tap();
+        await page.getByRole('button', { name: 'Odrzuć wybrane karty (2/2)' }).tap();
+        await expect(page.getByRole('dialog', { name: 'Przekaż urządzenie' }))
+            .toHaveAccessibleDescription('Teraz gra osoba kierująca smokiem.');
+        await page.locator('#game').evaluate(element => { element.scrollTop = 0; });
+        await startTurn.tap();
+
+        await expect(dragon.getByText('W ręce 6 / 6')).toBeVisible();
+        await expect.poll(() => handTop(dragon)).toBeLessThanOrEqual(10);
+        expect(await handTop(dragon)).toBeGreaterThanOrEqual(0);
+        expect(await handTop(dwarves)).toBeGreaterThan(await handTop(dragon));
+    });
+
+    test('wraca do góry po wybraniu karty i wykonaniu akcji na telefonie', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        await page.setViewportSize({ width: 390, height: 600 });
+        await placeDwarvesWithoutHandover(page);
+
+        const pageScroll = () => page.evaluate(() => document.scrollingElement.scrollTop);
+        await page.evaluate(() => window.scrollTo(0, 200));
+        await expect.poll(pageScroll).toBe(200);
+        await hand(page, 'dragon').getByRole('button', { name: 'Karta 2. Ruch o jedno pole' }).tap();
+        await expect(readyField(page)).toBeEnabled();
+        await expect.poll(pageScroll).toBe(0);
+
+        await page.evaluate(() => window.scrollTo(0, 36));
+        await expect.poll(pageScroll).toBe(36);
+        await readyField(page).tap();
+        await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeVisible();
+        await expect.poll(pageScroll).toBe(0);
+
+        await page.setViewportSize({ width: 568, height: 320 });
+        await expect(page.locator('html')).toHaveAttribute('data-game-landscape', '');
+        const game = page.locator('#game');
+        const gameScroll = () => game.evaluate(element => element.scrollTop);
+        await game.evaluate(element => { element.scrollTop = 32; });
+        await expect.poll(gameScroll).toBe(32);
+        await page.getByRole('button', { name: 'Dobierz dwie karty' }).tap();
+        await expect(hand(page, 'dwarves').getByText('W ręce 6 / 6')).toBeVisible();
+        await expect.poll(gameScroll).toBe(0);
+    });
+
+    test('obrót telefonu przełącza układ bez resetowania partii i ustawienia paska', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        const root = page.locator('html');
+        const header = page.getByRole('banner');
+        const board = page.getByRole('main', { name: 'Plansza' });
+        const setup = page.locator('[data-guide="setup-figures"]');
+        const crossbowman = board.locator('.board-piece[data-character="dwarf1"]');
+
+        await expect(root).not.toHaveAttribute('data-game-landscape');
+        await setup.getByRole('button', { name: 'Kusznik' }).tap();
+        await field(page, 8).tap();
+        await expect(crossbowman).toBeVisible();
+
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(root).toHaveAttribute('data-game-landscape', '');
+        await expect(crossbowman).toBeVisible();
+        await expect(header.locator('.game-masthead__mark')).toBeVisible();
+        await expect(header.getByRole('heading')).toHaveCSS('clip-path', 'inset(50%)');
+        const expandedBoard = await board.boundingBox();
+        expect((await header.boundingBox()).x).toBe(0);
+        const setupBounds = await setup.boundingBox();
+        expect(setupBounds.x).toBeGreaterThan(expandedBoard.x + expandedBoard.width);
+        expect(setupBounds.width).toBeLessThan(225);
+        expect((await field(page, 10).boundingBox()).width).toBeGreaterThan(79);
+        expect(expandedBoard.y + expandedBoard.height).toBeLessThan(390);
+
+        await header.getByRole('button', { name: 'Ukryj pasek boczny' }).tap();
+        await expect(header.getByRole('button', { name: 'Pokaż pasek boczny' })).toBeFocused();
+        await expect(header.getByRole('button', { name: 'Ustawienia' })).toBeHidden();
+        expect((await board.boundingBox()).x).toBeLessThan(expandedBoard.x);
+
+        await page.setViewportSize({ width: 568, height: 320 });
+        expect((await field(page, 10).boundingBox()).width).toBeGreaterThan(62);
+        for (const name of ['Sieciarz', 'Zwiadowca']) {
+            await setup.getByRole('button', { name }).tap();
+            await readyField(page).tap();
+        }
+        await expect(page.getByRole('complementary', { name: 'Życie postaci' })).toBeHidden();
+        await page.locator('[data-guide="confirm-setup"]').tap();
+        await page.getByRole('button', { name: 'Rozpocznij turę' }).tap();
+        await expect(page.getByRole('button', { name: 'Dobierz dwie karty' })).toHaveText('+2 karty');
+        await expect(page.getByRole('complementary', { name: 'Życie postaci' })).toBeVisible();
+        await arrangeAdjacentDwarf(page);
+        const dragonHand = hand(page, 'dragon');
+        const dragonCard = dragonHand.locator('.card').first();
+        await expect(dragonCard).toBeInViewport({ ratio: 1 });
+        await expect(board).toBeInViewport({ ratio: 1 });
+        await expect(hand(page, 'dwarves').locator('.card, .cards__counts')).toHaveCount(0);
+        await expect(dragonHand.locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
+        await expect(page.locator('.game-hints__instruction')).toBeInViewport({ ratio: 1 });
+
+        await page.evaluate(() => {
+            const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+            const [first, ...rest] = game.dragonCards;
+            const available = game.allDragonCards.filter(card => !game.dragonCards.some(held => held.id === card.id));
+            game.dragonCards = [...rest, ...available.slice(0, 2), first];
+        });
+        const cards = dragonHand.locator('.cards__entries');
+        const lastCard = cards.locator('.card').last();
+        const cardButtons = cards.locator('.card__select:visible');
+        await expect(cardButtons).toHaveCount(6);
+        expect((await lastCard.boundingBox()).y).toBeGreaterThan((await dragonCard.boundingBox()).y);
+        await lastCard.locator('.card__select').tap();
+
+        const actions = lastCard.locator('.card__types-wrapper');
+        const move = actions.getByRole('button', { name: 'Ruch', exact: true });
+        const deselect = actions.getByRole('button', { name: 'Odznacz kartę' });
+        await expect(cardButtons).toHaveCount(0);
+        expect(await actions.boundingBox()).toEqual(await cards.boundingBox());
+        await expect(move).toBeInViewport({ ratio: 1 });
+        await expect(deselect).toBeInViewport({ ratio: 1 });
+        await move.tap();
+        await expect(readyField(page)).toBeEnabled();
+        await deselect.tap();
+        await expect(cardButtons).toHaveCount(6);
+        await expect(lastCard.locator('.card__select')).toBeFocused();
+        await expectBoardLocked(page);
+        await expect(board).toBeInViewport({ ratio: 1 });
+
+        await page.keyboard.press('Enter');
+        await expect(actions.getByRole('button', { name: 'Atak', exact: true })).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(move).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(deselect).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(lastCard.locator('.card__select')).toBeFocused();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(root).not.toHaveAttribute('data-game-landscape');
+        await expect(page.getByRole('heading', { name: 'Ruch smoka' })).toBeVisible();
+        await expect(crossbowman).toBeVisible();
+        await header.getByRole('button', { name: 'Rozwiń nagłówek' }).tap();
+        await expect(header.getByRole('heading')).toHaveCSS('clip-path', 'none');
+
+        await header.getByRole('button', { name: 'Instrukcja' }).tap();
+        const rulebook = page.getByRole('dialog', { name: 'Instrukcja Drako' });
+        await expect(rulebook).toBeVisible();
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(root).toHaveAttribute('data-game-landscape', '');
+        await expect(rulebook).toBeVisible();
+        await rulebook.getByRole('button', { name: 'Zamknij instrukcję' }).tap();
+
+        await header.getByRole('button', { name: 'Ukryj pasek boczny' }).tap();
+        await page.reload();
+        await expect(header.getByRole('button', { name: 'Pokaż pasek boczny' })).toBeVisible();
+    });
 });

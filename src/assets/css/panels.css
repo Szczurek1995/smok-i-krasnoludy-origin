@@ -10,7 +10,7 @@
     --turn: var(--rust);
 }
 
-.toolbox__anchor {
+.toolbox__turn-icon {
     display: none;
 }
 
@@ -104,7 +104,7 @@
 .characters-life>h2 {
     margin: 0 0 9px;
     color: var(--text);
-    font: 700 20px/1.2 var(--display-font);
+    font: 700 17px/1.2 var(--display-font);
 }
 
 .characters-life__list {
@@ -222,16 +222,7 @@
 
     /* The turn controls stick within the full game, including the board and hands. */
     .toolbox {
-        --turn-dock-inset: max(10px, env(safe-area-inset-bottom));
-        --turn-dock-height: 56px;
         display: contents;
-    }
-
-    .toolbox__anchor {
-        display: block;
-        height: 0;
-        margin-bottom: calc(-1 * var(--game-gap));
-        scroll-margin-bottom: calc(var(--turn-dock-height) + var(--turn-dock-inset));
     }
 
     .toolbox__inner {
@@ -250,9 +241,13 @@
         grid-template-columns: auto auto minmax(0, 1fr);
         align-items: center;
         gap: 4px 6px;
-        min-height: var(--turn-dock-height);
+        min-height: 56px;
         padding: 5px;
         border-color: color-mix(in srgb, var(--turn) 60%, var(--line));
+    }
+
+    .toolbox__inner--compact .toolbox__turn-title {
+        display: none;
     }
 
     .toolbox__inner--compact .toolbox__header::before {
@@ -260,6 +255,7 @@
     }
 
     .toolbox__turn-icon {
+        display: block;
         flex: 0 0 26px;
         aspect-ratio: 1;
         background: var(--figure) center / contain no-repeat;
@@ -318,6 +314,10 @@
 
     .toolbox__inner--compact .toolbox__desc:last-child {
         border-right: 0;
+    }
+
+    .characters-life {
+        padding: 6px;
     }
 
     .characters-life__list {

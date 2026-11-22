@@ -13,7 +13,8 @@
             :locked="cardActionsLocked" :covered="handsCovered" @select="game.selectCard" />
     </section>
 
-    <CharacterStatus :characters="game.arrayCharacters" :dragon-wounds="game.dragonWounds" />
+    <CharacterStatus v-if="!settings.mobile || game.activeSide !== null"
+        :characters="game.arrayCharacters" :dragon-wounds="game.dragonWounds" />
 </template>
 
 <script setup>

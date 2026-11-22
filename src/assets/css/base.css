@@ -12,6 +12,18 @@
     --teal: #92c3a7;
     --rust: #e19a82;
     --display-font: Georgia, 'Times New Roman', serif;
+    background-color: var(--ink);
+    scrollbar-color: var(--gold) var(--panel-dark);
+}
+
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--gold);
+    }
+
+    ::-webkit-scrollbar-track {
+        background-color: var(--panel-dark);
+    }
 }
 
 *,
@@ -64,6 +76,7 @@ select:focus-visible {
 }
 
 .game-masthead__content {
+    position: relative;
     display: flex;
     flex: 1;
     align-items: center;
@@ -73,6 +86,26 @@ select:focus-visible {
 
 .game-masthead__toggle.button {
     display: none;
+}
+
+.game-masthead__fullscreen.button {
+    flex: 0 0 auto;
+    width: 36px;
+    min-height: 32px;
+    padding: 0;
+}
+
+.game-masthead__fullscreen-status {
+    position: absolute;
+    z-index: 1;
+    inset: calc(100% + 6px) 0 auto auto;
+    width: min(220px, 100dvw - 64px);
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-dark);
+    color: var(--text);
 }
 
 .game-masthead h1 {
@@ -124,6 +157,7 @@ select:focus-visible {
 }
 
 .toolbox,
+:root[data-game-landscape] .toolbox__inner,
 .characters-life,
 .cards__wrapper,
 .characters__wrapper {
@@ -196,11 +230,14 @@ select:focus-visible {
     .game {
         --game-gap: 10px;
         --game-padding: 10px;
+        --turn-dock-inset: max(var(--game-padding), env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: var(--game-gap);
+        min-height: 100dvh;
         padding: var(--game-padding);
+        padding-block-end: var(--turn-dock-inset);
     }
 
     .game-masthead {
@@ -258,6 +295,11 @@ select:focus-visible {
 
     .game > .characters-life {
         order: 3;
+    }
+
+    .game > .toolbox > .toolbox__inner--compact {
+        order: 4;
+        margin-block-start: auto;
     }
 }
 

@@ -3,7 +3,9 @@ import { defineStore } from 'pinia';
 import { en, pl } from '@/ui/messages.js';
 
 const storageKey = 'dragon-dwarves-settings';
-const defaults = { hints: true, reduceMotion: false, turnHandover: true, language: 'pl', headerCollapsed: false };
+const defaults = {
+    hints: true, reduceMotion: false, turnHandover: true, language: 'pl', headerCollapsed: false
+};
 
 const loadPreferences = () => {
     try {
@@ -20,14 +22,25 @@ const loadPreferences = () => {
     }
 };
 
+const useMediaMatch = (query) => {
+    const media = window.matchMedia?.(query);
+    const matches = ref(Boolean(media?.matches));
+    const update = (event) => { matches.value = event.matches; };
+    media?.addEventListener?.('change', update);
+    onScopeDispose(() => media?.removeEventListener?.('change', update));
+    return matches;
+};
+
 export const useSettingsStore = defineStore('settings', () => {
     const preferences = ref(loadPreferences());
-    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const systemReducedMotion = ref(Boolean(motionQuery?.matches));
-    const updateMotion = (event) => { systemReducedMotion.value = event.matches; };
-    motionQuery?.addEventListener?.('change', updateMotion);
-    onScopeDispose(() => motionQuery?.removeEventListener?.('change', updateMotion));
-
+    const systemReducedMotion = useMediaMatch('(prefers-reduced-motion: reduce)');
+    const mobile = useMediaMatch([
+        '(max-width: 700px)',
+        '(max-width: 1400px) and (max-height: 560px)',
+        '(any-pointer: coarse) and (max-width: 1100px) and (max-height: 1100px)'
+    ].join(', '));
+    const landscape = useMediaMatch('(orientation: landscape)');
+    const landscapeMode = computed(() => mobile.value && landscape.value);
     const reducedMotion = computed(() => systemReducedMotion.value || preferences.value.reduceMotion);
     const messages = computed(() => preferences.value.language === 'en' ? en : pl);
 
@@ -41,5 +54,5 @@ export const useSettingsStore = defineStore('settings', () => {
 
     const restoreDefaults = () => { preferences.value = { ...defaults }; };
 
-    return { preferences, reducedMotion, messages, restoreDefaults };
+    return { preferences, mobile, landscapeMode, reducedMotion, messages, restoreDefaults };
 });

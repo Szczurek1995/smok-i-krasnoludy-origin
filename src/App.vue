@@ -9,9 +9,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import { useGameStore } from './store/game.js';
 import { useSettingsStore } from './store/settings.js';
+import { findSelectedCard } from './game/cards.js';
+import { findSelectedCharacter } from './game/characters.js';
 import { useGameKeyboard } from './composables/useGameKeyboard.js';
 import GameToolbox from './components/GameToolbox.vue';
 import GameFields from './components/GameFields.vue';
@@ -29,6 +31,13 @@ const privateCombat = computed(() => Boolean(game.pendingCombat?.requireDefenseR
 const handoverActive = computed(() => Boolean(awaitingHandover.value && !game.pendingCombat && !game.result));
 const handsCovered = computed(() => handoverActive.value || privateCombat.value || defenderHasDevice.value);
 const turn = computed(() => game.activeSide && `${game.round}:${game.activeSide}`);
+const setupPositions = computed(() => game.activeSide === null
+    ? game.arrayFields.map(field => field.character).join(',') : null);
+const boardStep = computed(() => {
+    if (game.activeSide === null) return findSelectedCharacter(game)?.name;
+    const card = findSelectedCard(game);
+    return card?.chosen ? `${card.id}:${card.chosen}` : null;
+});
 
 watch([turn, privateCombat, () => game.result], ([current, defending, result], [previous]) => {
     if (current !== previous) {
@@ -43,9 +52,44 @@ watch([turn, privateCombat, () => game.result], ([current, defending, result], [
 watchEffect(() => {
     document.documentElement.lang = settings.preferences.language;
     document.documentElement.toggleAttribute('data-reduced-motion', settings.reducedMotion);
+    document.documentElement.toggleAttribute('data-game-landscape', settings.landscapeMode);
     document.title = settings.messages.title.join(' ');
 });
 
+let scrollFrame = 0;
+let handScrollTurn = null;
+const scheduleGameScroll = () => {
+    if (!settings.mobile || scrollFrame) return;
+    // Reset after the game and its focus handlers have updated the view.
+    scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const showHand = handScrollTurn && handScrollTurn === turn.value && !game.result;
+        if (showHand && handsCovered.value) return;
+
+        handScrollTurn = null;
+        const gameElement = document.getElementById('game');
+        const activeHand = showHand && gameElement?.querySelector(`[data-guide="hand-${game.activeSide}"]`);
+        if (activeHand) {
+            activeHand.scrollIntoView({ block: 'start', inline: 'nearest' });
+            return;
+        }
+        const scroller = settings.landscapeMode ? gameElement : document.scrollingElement;
+        scroller?.scrollTo(0, 0);
+    });
+};
+
+watch([
+    turn, setupPositions, handsCovered, () => game.numberOfMoves, () => game.lastMovement,
+    () => game.lastDamage, () => game.pendingCombat?.stage
+], scheduleGameScroll, { flush: 'post' });
+watch(boardStep, (step) => { if (step) scheduleGameScroll(); }, { flush: 'post' });
+watch(() => game.discardSelection, (selection, previous) => {
+    if (!settings.mobile || selection || !previous || !turn.value || game.result) return;
+    handScrollTurn = turn.value;
+    scheduleGameScroll();
+}, { flush: 'post' });
+
 useGameKeyboard(game);
 onMounted(() => game.randomizeCards());
+onBeforeUnmount(() => window.cancelAnimationFrame(scrollFrame));
 </script>
