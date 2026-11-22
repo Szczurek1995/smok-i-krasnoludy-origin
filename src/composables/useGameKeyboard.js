@@ -45,19 +45,24 @@ export const useGameKeyboard = (game) => {
     const onKeydown = (event) => {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         usingKeyboard = true;
-        if (event.key !== 'Tab') return;
+        const isTab = event.key === 'Tab';
+        const isHorizontalArrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+        if (!isTab && !isHorizontalArrow) return;
 
         const dialog = openDialog();
+        if (!isTab && !dialog?.hasAttribute('data-arrow-navigation')) return;
+
         const scope = dialog ?? root;
         const active = document.activeElement;
         const stops = tabStops(scope);
-        if (event.shiftKey) stops.reverse();
+        const backwards = isTab ? event.shiftKey : event.key === 'ArrowLeft';
+        if (backwards) stops.reverse();
 
         // A heading or a board field with tabindex=-1 can still have focus.
-        const direction = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+        const direction = backwards ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
         const next = scope.contains(active)
             ? stops.find(control => active.compareDocumentPosition(control) & direction)
-            : !dialog && !event.shiftKey && nextStep();
+            : !dialog && !backwards && nextStep();
         event.preventDefault();
         (next || stops[0])?.focus();
     };

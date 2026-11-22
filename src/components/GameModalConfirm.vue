@@ -1,5 +1,6 @@
 <template>
-    <dialog id="game-modal-card" ref="dialog" class="game-modal" aria-labelledby="game-modal-title" @cancel.prevent="cancelAttack">
+    <dialog id="game-modal-card" ref="dialog" class="game-modal" aria-labelledby="game-modal-title"
+        data-arrow-navigation @cancel.prevent="cancelAttack">
         <div class="game-modal__inner">
             <button type="button" class="button close" v-show="stage === 'attack'" aria-label="Anuluj atak" @click="cancelAttack">
                 &#x2715;
