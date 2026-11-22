@@ -1,0 +1,63 @@
+name: Opublikuj grę
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-game
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Zbuduj, sprawdź i przekaż grę
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Sprawdź wynik CI dla commita
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/require-master-ci.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Zbuduj i przetestuj wersję dla GitHub Pages
+        env:
+          PAGES_BASE_PATH: /smok-i-krasnoludy
+        run: npm run test:e2e -- --workers=1
+      - name: Pobierz repozytorium publikacji
+        uses: actions/checkout@v7
+        with:
+          repository: Szczurek1995/smok-i-krasnoludy
+          ref: main
+          path: public-pages
+          ssh-key: ${{ secrets.PUBLIC_PAGES_DEPLOY_KEY }}
+      - name: Przekaż przetestowany build
+        shell: bash
+        run: |
+          test -f dist/index.html
+          git -C public-pages rm -qr --ignore-unmatch -- site
+          mkdir -p public-pages/site
+          cp -R -- dist/. public-pages/site/
+          git -C public-pages add --all -- site
+          git -C public-pages -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --allow-empty -m 'Publikacja gry'
+          git -C public-pages push origin HEAD:main
+
+          printf '%s\n' \
+            'Build został przekazany do repozytorium publikacji.' \
+            '[Status wdrożenia na GitHub Pages](https://github.com/Szczurek1995/smok-i-krasnoludy/actions)' \
+            '[Adres gry](https://szczurek1995.github.io/smok-i-krasnoludy/)' \
+            >> "$GITHUB_STEP_SUMMARY"

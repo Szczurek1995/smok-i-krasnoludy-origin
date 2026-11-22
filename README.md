@@ -46,6 +46,14 @@ npm run build
 
 Gotowe pliki znajdziesz w katalogu `dist/`. Można je udostępnić na serwerze plików statycznych.
 
+### Publikowanie gry na GitHub Pages
+
+1. Po pushu na `master` poczekaj na zielony wynik workflow **Sprawdzanie**. W **Actions → Opublikuj grę → Run workflow** wybierz `master` i potwierdź uruchomienie.
+2. Workflow sprawdzi CI dla wybranego commita i prześle przetestowany katalog `dist/` do osobnego publicznego repozytorium. Wdrożenie na GitHub Pages uruchomi się tam automatycznie. [Status wdrożenia](https://github.com/Szczurek1995/smok-i-krasnoludy/actions)
+3. Po udanym wdrożeniu wyślij graczom stały link. [Otwórz grę](https://szczurek1995.github.io/smok-i-krasnoludy/)
+
+GitHub Free obejmuje Pages dla publicznego repozytorium z buildem. Kod źródłowy i jego historia zostają w prywatnym repozytorium.
+
 ### Ręczna paczka w GitHub Actions
 
 1. Po pushu na `master` poczekaj, aż workflow **Sprawdzanie** zakończy się sukcesem.

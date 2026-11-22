@@ -67,7 +67,7 @@ async function openAttack(page, damage) {
 
 test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0; });
-    await page.goto('/');
+    await page.goto('./');
 });
 
 test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) => {

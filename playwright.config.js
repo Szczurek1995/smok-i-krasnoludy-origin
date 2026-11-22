@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:4178';
+const basePath = process.env.PAGES_BASE_PATH?.replace(/\/$/, '') ?? '';
+const baseURL = `http://127.0.0.1:4178${basePath}/`;
 
 export default defineConfig({
     testDir: './tests/e2e',
