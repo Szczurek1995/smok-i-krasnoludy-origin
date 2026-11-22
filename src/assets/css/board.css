@@ -337,28 +337,18 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-reduced-motion] :is(.field, .board-piece, .board-piece__body, .board-piece-enter-active, .board-piece-leave-active) {
+    transition: none;
+}
 
-    .field,
-    .board-piece,
-    .board-piece__body,
-    .board-piece-enter-active,
-    .board-piece-leave-active {
-        transition: none;
-    }
+:root[data-reduced-motion] :is(.board-piece--flying .board-piece__body, .board-piece__sprite--hit, .board-impact__amount) {
+    animation: none;
+}
 
-    .board-piece--flying .board-piece__body,
-    .board-piece__sprite--hit,
-    .board-impact__flash,
-    .board-impact__amount {
-        animation: none;
-    }
+:root[data-reduced-motion] .board-impact {
+    animation-duration: var(--reduced-damage-duration);
+}
 
-    .board-impact {
-        animation-duration: var(--reduced-damage-duration);
-    }
-
-    .board-impact__flash {
-        display: none;
-    }
+:root[data-reduced-motion] .board-impact__flash {
+    display: none;
 }

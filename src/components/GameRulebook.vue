@@ -1,14 +1,17 @@
 <template>
-    <button type="button" class="button rulebook-trigger" aria-label="Instrukcja" aria-haspopup="dialog"
-        aria-controls="game-rulebook" @click="openReader">
-        <span class="rulebook-trigger__label">Instrukcja</span>
+    <component :is="english ? 'a' : 'button'" class="button rulebook-trigger"
+        :type="english ? undefined : 'button'" :href="english ? englishRulebook : undefined"
+        :target="english ? '_blank' : undefined" :rel="english ? 'noopener' : undefined"
+        :aria-label="settings.messages.header.rules" :aria-haspopup="english ? undefined : 'dialog'"
+        :aria-controls="english ? undefined : 'game-rulebook'" @click="openReader">
+        <span class="rulebook-trigger__label">{{ settings.messages.header.rules }}</span>
         <svg class="rulebook-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 6.5C9.5 4.5 6.5 4.1 3 5.5v13c3.5-1.4 6.5-1 9 1 2.5-2 5.5-2.4 9-1v-13c-3.5-1.4-6.5-1-9 1Zm0 0v13" />
         </svg>
-    </button>
+    </component>
 
-    <Teleport to="body">
+    <Teleport v-if="!english" to="body">
         <dialog id="game-rulebook" ref="reader" class="rulebook" aria-labelledby="rulebook-title"
             @click.self="closeReader" @close="onClose" @keydown="onKeydown">
             <div class="rulebook__panel">
@@ -51,7 +54,11 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { useSettingsStore } from '@/store/settings.js';
+import englishRulebook from '../../drako_en.pdf?url';
 
+const settings = useSettingsStore();
+const english = computed(() => settings.preferences.language === 'en');
 const pageTitles = [
     'Okładka', 'Cel gry i zawartość pudełka', 'Przygotowanie do gry', 'Przebieg rozgrywki',
     'Ruch, atak i obrażenia', 'Symbole na kartach krasnoludów', 'Przykłady akcji krasnoludów',
@@ -94,7 +101,7 @@ const preloadNeighbors = () => {
 };
 
 const openReader = () => {
-    if (reader.value.open) return;
+    if (!reader.value || reader.value.open) return;
     pageError.value = false;
     reader.value.showModal();
     opened.value = true;
@@ -131,7 +138,7 @@ const turnTo = async (number) => {
         if (navigation !== request || !reader.value.open) return;
 
         turn.value = { page: number, backward: number < page.value };
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finishTurn();
+        if (settings.reducedMotion) finishTurn();
     } catch {
         if (navigation === request && reader.value.open) showPageError();
     } finally {
@@ -194,6 +201,7 @@ const onTouchEnd = (event) => {
     flex: 0 0 auto;
     margin-inline-start: auto;
     padding-inline: clamp(9px, 1.6vw, 18px);
+    text-decoration: none;
 }
 
 .rulebook-trigger__icon {
@@ -370,9 +378,7 @@ body:has(.rulebook[open]) {
         height: min(100dvh - 22px, (100dvw - 54px) / 0.70475 + 150px);
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    .rulebook__leaf {
-        animation: none;
-    }
+:root[data-reduced-motion] .rulebook__leaf {
+    animation: none;
 }
 </style>

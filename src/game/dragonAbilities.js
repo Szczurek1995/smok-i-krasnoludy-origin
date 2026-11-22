@@ -1,8 +1,8 @@
 export const DRAGON_ARMOR = 4;
 export const dragonAbilities = {
-    fly: { label: 'Latanie', capacity: 2 },
-    move: { label: 'Chodzenie', capacity: 3 },
-    fire: { label: 'Zianie ogniem', capacity: 2 }
+    fly: { capacity: 2 },
+    move: { capacity: 3 },
+    fire: { capacity: 2 }
 };
 
 export const getArmorRemaining = (dragon) => Math.max(0, DRAGON_ARMOR - (dragon.startlife - dragon.life));
@@ -27,4 +27,4 @@ export const getDragonWoundPlan = (state, dragon, damage) => {
 
 export const getWoundOptions = (wounds) => Object.entries(dragonAbilities)
     .filter(([id, track]) => wounds[id] < track.capacity)
-    .map(([id, track]) => ({ id, label: track.label, spaces: track.capacity - wounds[id] }));
+    .map(([id, track]) => ({ id, spaces: track.capacity - wounds[id] }));

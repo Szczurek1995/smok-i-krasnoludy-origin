@@ -23,12 +23,12 @@
     border-color: color-mix(in srgb, var(--hand-accent) 62%, var(--line));
 }
 
-.cards__wrapper.disabled .card {
+.cards__wrapper:is(.disabled, .cards__wrapper--covered) .card {
     pointer-events: none;
     opacity: 0.59;
 }
 
-.cards__wrapper.disabled .card .card__img-wrapper {
+.cards__wrapper.disabled:not(.cards__wrapper--covered) .card .card__img-wrapper {
     transform: rotateY(180deg);
 }
 
@@ -247,10 +247,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-    .cards .card,
-    .cards .card__img-wrapper {
-        transition: none;
-    }
+:root[data-reduced-motion] .cards :is(.card, .card__img-wrapper) {
+    transition: none;
 }

@@ -237,9 +237,7 @@ onBeforeUnmount(() => {
         transform: translateY(1px);
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    .game-guide__arrow {
-        animation: none;
-    }
+:global(:root[data-reduced-motion] .game-guide__arrow) {
+    animation: none;
 }
 </style>

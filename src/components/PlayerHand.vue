@@ -1,17 +1,19 @@
 <template>
     <div class="cards__wrapper" :class="[`cards__wrapper--${hand.side}`, {
-        disabled: !hand.active, 'cards__wrapper--discarding': hand.active && discardSelection
+        disabled: !hand.active, 'cards__wrapper--discarding': hand.active && discardSelection,
+        'cards__wrapper--covered': covered
     }]"
         :data-guide="`hand-${hand.side}`" :style="handStyle" @keydown="navigateCards">
         <div class="cards__header">
-            <h2>{{ hand.side === 'dragon' ? 'Smok' : 'Krasnoludy' }}</h2>
+            <h2>{{ settings.messages.sides[hand.side] }}</h2>
             <div class="cards__counts">
-                <span>W ręce {{ hand.entries.length }} / {{ HAND_LIMIT }}</span>
-                <span>Zużyte {{ hand.spent }} / {{ hand.deckSize }}</span>
+                <span>{{ settings.messages.cards.inHand(hand.entries.length, HAND_LIMIT) }}</span>
+                <span>{{ settings.messages.cards.spent(hand.spent, hand.deckSize) }}</span>
             </div>
         </div>
         <ActionCard v-for="(entry, index) in hand.entries" :key="entry.card.id" :entry="entry" :index="index"
-            :side="hand.side" :active-hand="hand.active" :locked="locked" :discarding="Boolean(discardSelection)"
+            :side="hand.side" :active-hand="hand.active && !covered" :covered="covered"
+            :locked="locked" :discarding="Boolean(discardSelection)"
             :selected-for-discard="hand.active && discardSelection?.ids.includes(entry.card.id)"
             @select="$emit('select', $event)" />
     </div>
@@ -20,13 +22,16 @@
 <script setup>
 import { computed } from 'vue';
 import { HAND_LIMIT } from '@/game/cards.js';
+import { useSettingsStore } from '@/store/settings.js';
 import ActionCard from './ActionCard.vue';
 
 const props = defineProps({
     hand: { type: Object, required: true },
     locked: Boolean,
+    covered: Boolean,
     discardSelection: Object
 });
+const settings = useSettingsStore();
 defineEmits(['select']);
 
 const handStyle = computed(() => props.discardSelection && props.hand.active

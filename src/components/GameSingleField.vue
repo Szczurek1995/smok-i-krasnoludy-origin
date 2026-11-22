@@ -1,19 +1,23 @@
 <template>
     <button type="button" class="field" :data-id="field.id" @click="game.cardField(field.id)"
-        :class="{ active: field.selected, support: isSupport, target: highlighted, 'enemy-target': isEnemyTarget }"
-        :disabled="disabled" :tabindex="tabStop ? 0 : -1" :aria-label="fieldLabel" :aria-pressed="field.selected || isSupport">
-        <span v-if="hasNet" class="field__net">Sieć</span>
+        :class="{ active: isSelected, support: isSupport, target: highlighted, 'enemy-target': isEnemyTarget }"
+        :disabled="disabled" :tabindex="tabStop ? 0 : -1" :aria-label="fieldLabel" :aria-pressed="isSelected || isSupport">
+        <span v-if="hasNet" class="field__net">{{ settings.messages.actions.net }}</span>
     </button>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { characterLabels } from '@/game/characters.js';
+import { findSelectedCharacter } from '@/game/characters.js';
 import { useGameStore } from '@/store/game.js';
+import { useSettingsStore } from '@/store/settings.js';
 
 const game = useGameStore();
+const settings = useSettingsStore();
 
 const props = defineProps({ field: { type: Object, required: true }, disabled: Boolean, highlighted: Boolean, tabStop: Boolean });
+const isSelected = computed(() => game.activeSide === null
+    ? findSelectedCharacter(game)?.name === props.field.character : props.field.selected);
 
 const characterLife = computed(() => props.field.character ? game.characterLifeName(props.field.character) : 0);
 const isSupport = computed(() => game.supportFieldId === props.field.id);
@@ -21,8 +25,8 @@ const hasNet = computed(() => game.dragonTrapped && props.field.character === 'd
 const isEnemyTarget = computed(() => props.highlighted && characterLife.value > 0
     && game.activeSide === (props.field.character === 'dragon' ? 'dwarves' : 'dragon'));
 const fieldLabel = computed(() => {
-    const name = characterLabels[props.field.character];
-    return ['Pole ' + props.field.id, name, hasNet.value ? 'sieć' : ''].filter(Boolean).join(', ');
+    const { board, characters } = settings.messages;
+    return [board.field(props.field.id), characters[props.field.character], hasNet.value ? board.net : ''].filter(Boolean).join(', ');
 });
 </script>
 

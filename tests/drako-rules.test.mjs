@@ -53,6 +53,7 @@ function placeDwarves(game) {
         game.setPositionCharacter(name);
         game.cardField(field);
     }
+    game.confirmSetup();
 }
 
 function available(game, group) {
@@ -131,10 +132,28 @@ describe('Przygotowanie partii — s. 2–3, 9–10', () => {
         assert.equal(fieldOf(game, 'dwarf1'), 8);
         assert.equal(fieldOf(game, 'dwarf2'), undefined);
         game.cardField(12);
+        game.confirmSetup();
         assert.equal(game.round, 0);
+        assert.equal(game.activeSide, null);
         game.setPositionCharacter('dwarf3');
         game.cardField(17);
+        assert.equal(game.activeSide, null);
+        assert.equal(game.canConfirmSetup, true);
+
+        game.cardField(8);
+        game.cardField(9);
+        game.cardField(12);
+        assert.equal(fieldOf(game, 'dwarf1'), 8);
+        assert.equal(fieldOf(game, 'dwarf2'), 12);
+        game.cardField(1);
+        assert.equal(fieldOf(game, 'dwarf1'), 1);
+        assert.equal(game.arrayFields.find(field => field.id === 8).character, '');
+        game.cardField(1);
+        game.confirmSetup();
         assert.equal(game.activeSide, 'dragon');
+        assert.equal(game.round, 1);
+        assert.equal(game.arrayCharacters.some(character => character.selected), false);
+        assert.equal(game.arrayFields.some(field => field.disabled), false);
     });
 
     test('życie postaci odpowiada liczbie pól na kartach postaci', () => {
@@ -406,6 +425,21 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
             assert.equal(game.spentCards.dwarves, 1);
         });
     }
+
+    test('obrona przy przekazaniu wymaga decyzji dla drugiego trafienia po zużyciu ostatniej karty', () => {
+        const game = position({ turn: 'dwarves', dragon: [12], dwarves: [7], squares: [10, 5, 11, 17] });
+        flank(game);
+        game.cardField(10);
+        game.confirmAttack(true, true);
+        assert.equal(game.combatPrompt.defendingSide, 'dragon');
+        game.chooseDefense('12');
+        assert.equal(game.combatPrompt.stage, 'defense');
+        assert.equal(game.combatPrompt.hitNumber, 2);
+        assert.deepEqual(game.combatPrompt.defenseCards, []);
+        game.chooseDefense(null);
+        assert.equal(game.combatPrompt, null);
+        assert.equal(game.characterLifeName('dragon'), 10);
+    });
 
     test('kusznik może strzelić wzdłuż pustej linii', async () => {
         const game = position({ turn: 'dwarves', dwarves: [15], dragon: [] });

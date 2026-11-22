@@ -1,5 +1,5 @@
 <template>
-    <main class="game-board" :class="{ 'game-board--locked': !enabledIds.size }" aria-label="Plansza" data-guide="board"
+    <main class="game-board" :class="{ 'game-board--locked': !enabledIds.size }" :aria-label="settings.messages.board.title" data-guide="board"
         :aria-describedby="tabStopId == null ? null : 'board-keyboard'" @keydown="navigateFields">
         <div class="game-board__surface" :style="damageDurations">
             <div v-for="(row, index) in rows" :key="index" class="board-row">
@@ -28,7 +28,7 @@
             </div>
             <span class="board-feedback" role="status" aria-atomic="true">{{ damageStatus }}</span>
         </div>
-        <p v-if="tabStopId != null" id="board-keyboard" class="game-board__keyboard">Strzałki wybierają pole lub figurę. Enter lub spacja zatwierdza wybór.</p>
+        <p v-if="tabStopId != null" id="board-keyboard" class="game-board__keyboard">{{ settings.messages.board.keyboard }}</p>
     </main>
 </template>
 
@@ -36,14 +36,16 @@
 import GameSingleField from './GameSingleField.vue';
 import { computed, ref } from 'vue';
 import { useBoardFeedback } from '@/composables/useBoardFeedback.js';
-import { findActionSource, getCardActionTargets } from '@/game/board.js';
+import { findActionSource, findCharacterField, getCardActionTargets } from '@/game/board.js';
 import { findSelectedCard } from '@/game/cards.js';
 import { findSelectedCharacter } from '@/game/characters.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { boardRowSizes } from '@/const/variables.js';
 import { useGameStore } from '@/store/game.js';
+import { useSettingsStore } from '@/store/settings.js';
 
 const game = useGameStore();
+const settings = useSettingsStore();
 const rows = computed(() => boardRowSizes.map((_, row) => game.arrayFields.filter(field => field.row === row)));
 const positions = computed(() => game.arrayFields.map(field => ({
     field,
@@ -63,9 +65,10 @@ const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field
     }];
 })));
 const selectedCard = computed(() => findSelectedCard(game));
+const selectedFigure = computed(() => findSelectedCharacter(game));
 const boardLocked = computed(() => {
     if (game.result || game.discardSelection) return true;
-    if (game.activeSide === null) return !findSelectedCharacter(game);
+    if (game.activeSide === null) return !selectedFigure.value;
     const card = selectedCard.value;
     return !card?.chosen || card.disabled;
 });
@@ -87,6 +90,17 @@ const targets = computed(() => {
 const targetIds = computed(() => new Set(targets.value.map(field => field.id)));
 const enabledIds = computed(() => {
     const ids = new Set(targetIds.value);
+    if (game.activeSide === null) {
+        if (selectedFigure.value) {
+            const current = findCharacterField(game, selectedFigure.value.name);
+            if (current) ids.add(current.id);
+        } else {
+            for (const field of game.arrayFields) {
+                if (!field.disabled && field.character) ids.add(field.id);
+            }
+        }
+        return ids;
+    }
     const source = actionSource.value;
     if (!boardLocked.value && game.activeSide === 'dwarves' && source
         && (game.doubleMove === 1 || getDwarfTactic(selectedCard.value))) ids.add(source.id);

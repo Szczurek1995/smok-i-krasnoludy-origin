@@ -27,8 +27,8 @@ async function placeDwarves(page) {
         ['Sieciarz', 12, ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown']],
         ['Zwiadowca', 17, ['End', 'ArrowLeft', 'ArrowLeft']]
     ];
-    for (const [name, id, keys] of placements) {
-        await expectBoardLocked(page);
+    for (const [placed, [name, id, keys]] of placements.entries()) {
+        await expect(page.locator('.game-board .field:enabled')).toHaveCount(placed);
         await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
         await page.keyboard.press('Enter');
         await guide(page, 'board');
@@ -39,6 +39,9 @@ async function placeDwarves(page) {
         await expect(page.locator('.field[tabindex="0"]')).toHaveCount(1);
         await page.keyboard.press('Enter');
     }
+    await guide(page, 'confirm-setup');
+    await expect(page.getByRole('button', { name: 'Potwierdź rozstawienie' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Ruch smoka' })).toBeVisible();
 }
 
@@ -68,6 +71,286 @@ async function openAttack(page, damage) {
 test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto('./');
+});
+
+test('ustawienia zapisują język, podpowiedzi i ograniczenie ruchu', async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const settings = page.locator('#game-settings');
+    const trigger = page.getByRole('button', { name: 'Ustawienia' });
+    await trigger.click();
+    const hints = settings.getByRole('checkbox', { name: 'Podpowiedzi w grze' });
+    await expect(hints).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('.game-guide')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    const motion = settings.getByRole('checkbox', { name: 'Ogranicz animacje' });
+    await expect(motion).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', '');
+    await expect(field(page, 1)).toHaveCSS('transition-duration', '0s');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+
+    await page.getByRole('button', { name: 'Kusznik', exact: true }).click();
+    await expect(field(page, 1)).toHaveClass(/\btarget\b/);
+    await trigger.click();
+    await settings.getByRole('combobox', { name: 'Język' }).selectOption('en');
+    await expect(settings).toHaveAccessibleName('Settings');
+    await settings.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Crossbowman', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(field(page, 1)).toHaveAccessibleName('Space 1');
+    await expect(page).toHaveTitle('Dragon and Dwarves');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    const rules = page.getByRole('link', { name: 'Rules' });
+    await expect(rules).toHaveAttribute('target', '_blank');
+    const pdf = new URL(await rules.getAttribute('href'), page.url());
+    expect(pdf.origin).toBe(new URL(page.url()).origin);
+    const response = await request.get(pdf.href);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+    expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.game-guide')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', '');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await settings.getByRole('button', { name: 'Restore defaults' }).click();
+    await expect(settings).toHaveAccessibleName('Ustawienia');
+    await expect(page.locator('html')).not.toHaveAttribute('data-reduced-motion');
+    await expect(hints).toBeChecked();
+    await expect(motion).not.toBeChecked();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', '');
+    await expect(motion).not.toBeChecked();
+    await settings.getByRole('button', { name: 'Zamknij' }).click();
+    await guide(page, 'setup-figures');
+    await page.getByRole('button', { name: 'Instrukcja', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Instrukcja Drako' }).getByRole('img', { name: 'Strona 1. Okładka' })).toBeVisible();
+});
+
+test('nowa partia z ustawień wymaga potwierdzenia i zachowuje preferencje', async ({ page }) => {
+    await placeDwarves(page);
+    await page.getByRole('button', { name: 'Dobierz dwie karty' }).click();
+    await page.getByRole('button', { name: 'Ustawienia' }).click();
+    const settings = page.locator('#game-settings');
+    await expect(settings.getByRole('button', { name: 'Rozpocznij od nowa' })).toBeVisible();
+    await settings.getByRole('checkbox', { name: 'Podpowiedzi w grze' }).uncheck();
+    await settings.getByRole('combobox', { name: 'Język' }).selectOption('en');
+
+    const startOver = settings.getByRole('button', { name: 'Start over' });
+    await startOver.click();
+    await expect(settings).toHaveAccessibleName('Start a new game?');
+    await expect(settings).toHaveAccessibleDescription('Progress in the current game will be lost.');
+    await expect(settings.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(settings).toHaveAccessibleName('Settings');
+    await expect(startOver).toBeFocused();
+    await settings.getByRole('button', { name: 'Close' }).click();
+    await expect(field(page, 8)).toHaveAccessibleName('Space 8, Crossbowman');
+    await expect(page.getByRole('heading', { name: 'Dwarves’ turn' })).toBeAttached();
+
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await startOver.click();
+    await startOver.click();
+    await expect(settings).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Place the dwarves' })).toBeFocused();
+    await expect(field(page, 8)).toHaveAccessibleName('Space 8');
+    await expect(page.locator('.game-guide')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('region', { name: 'Figures to place' }).getByRole('button')).toHaveCount(3);
+});
+
+test('skrót w nagłówku otwiera potwierdzenie restartu tylko na desktopie', async ({ page }, testInfo) => {
+    const header = page.getByRole('banner');
+    const shortcut = header.getByRole('button', { name: 'Rozpocznij od nowa', exact: true });
+    await expect(shortcut).toHaveCount(0);
+    await placeDwarves(page);
+    if (testInfo.project.name === 'mobile') {
+        await expect(shortcut).toHaveCount(0);
+        await header.getByRole('button', { name: 'Ustawienia' }).click();
+        await expect(page.getByRole('dialog', { name: 'Ustawienia' }).getByRole('button', { name: 'Rozpocznij od nowa' })).toBeVisible();
+        return;
+    }
+
+    await expect(shortcut).toBeVisible();
+    await shortcut.focus();
+    await page.keyboard.press('Enter');
+    const confirmation = page.getByRole('dialog', { name: 'Rozpocząć nową partię?' });
+    const cancel = confirmation.getByRole('button', { name: 'Anuluj' });
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(confirmation).toBeHidden();
+    await expect(shortcut).toBeFocused();
+    await expect(field(page, 8)).toHaveAccessibleName('Pole 8, Kusznik');
+
+    await shortcut.click();
+    await cancel.click();
+    await expect(confirmation).toBeHidden();
+    await expect(shortcut).toBeFocused();
+    await shortcut.click();
+    await confirmation.getByRole('button', { name: 'Rozpocznij od nowa' }).click();
+    await expect(confirmation).toBeHidden();
+    await expect(field(page, 8)).toHaveAccessibleName('Pole 8');
+});
+
+test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pominiętej turze', async ({ page }) => {
+    await page.getByRole('button', { name: 'Ustawienia' }).click();
+    await expect(page.getByRole('button', { name: 'Rozpocznij od nowa' })).toHaveCount(0);
+    await page.getByRole('checkbox', { name: 'Ekran przekazania tury' }).check();
+    await page.getByRole('button', { name: 'Zamknij' }).click();
+    const confirmSetup = page.getByRole('button', { name: 'Potwierdź rozstawienie' });
+    await expect(confirmSetup).toBeDisabled();
+    for (const [name, id] of [['Kusznik', 8], ['Sieciarz', 12], ['Zwiadowca', 17]]) {
+        await page.getByRole('button', { name, exact: true }).click();
+        await field(page, id).click();
+    }
+
+    const dialog = page.getByRole('dialog', { name: 'Przekaż urządzenie' });
+    await expect(dialog).toBeHidden();
+    await expect(confirmSetup).toBeEnabled();
+    await field(page, 8).click();
+    await expect(field(page, 8)).toHaveAttribute('aria-pressed', 'true');
+    await expect(field(page, 9)).toBeDisabled();
+    await expect(field(page, 12)).toBeDisabled();
+    await field(page, 1).click();
+    await expect(field(page, 8)).toHaveAccessibleName('Pole 8');
+    await expect(field(page, 1)).toHaveAccessibleName('Pole 1, Kusznik');
+    await expect(dialog).toBeHidden();
+    await confirmSetup.click();
+    const start = dialog.getByRole('button', { name: 'Rozpocznij turę' });
+    await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca smokiem.');
+    await expect(page.locator('.cards__wrapper')).toHaveCount(2);
+    await expect(page.locator('.card-front, .game-guide, .game-hints')).toHaveCount(0);
+    for (const side of ['dragon', 'dwarves']) {
+        const backs = hand(page, side).locator(`img[src$="/${side}back.webp"]`);
+        await expect(backs).toHaveCount(4);
+        await expect(backs.first()).toBeVisible();
+        const card = hand(page, side).locator('.card__select').first();
+        await expect(card).toBeDisabled();
+        await expect(card).toHaveAttribute('aria-label', 'Karta 1. Zakryta');
+    }
+    await expect(start).toBeFocused();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    await expect(start).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Ruch smoka' })).toBeFocused();
+    await expect(hand(page, 'dragon').locator('.card-front')).toHaveCount(4);
+    await expect(hand(page, 'dwarves').locator('.card__select').first()).toHaveAttribute('aria-label', 'Karta 1. Zakryta');
+
+    const drawTwo = page.getByRole('button', { name: 'Dobierz dwie karty' });
+    await drawTwo.click();
+    await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca krasnoludami.');
+    await start.click();
+    await page.evaluate(() => {
+        const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+        game.dragonCards = [];
+        game.allDragonCards = [];
+        game.numberOfMoves = 2;
+    });
+    await drawTwo.click();
+    await expect(dialog).toHaveAccessibleDescription('Teraz gra osoba kierująca krasnoludami.');
+    await expect(page.locator('.cards__wrapper')).toHaveCount(2);
+    await expect(page.locator('.card-front')).toHaveCount(0);
+    await start.click();
+    await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeFocused();
+    await expect(page.locator('.toolbox__messages')).toContainText('Smok spasował');
+});
+
+for (const lethal of [false, true]) {
+    test(lethal ? 'wynik po angielsku ma pierwszeństwo przed przekazaniem' : 'przekazanie po walce czeka na reakcję obrońcy', async ({ page }) => {
+        await placeDwarves(page);
+        await arrangeAdjacentDwarf(page, true);
+        await page.evaluate((lethal) => {
+            const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+            game.numberOfMoves = 2;
+            game.arrayCharacters.find(character => character.name === 'dragon').life = lethal ? 1 : 11;
+            game.dragonCards = game.allDragonCards.filter(card => ['12', '28'].includes(card.id));
+        }, lethal);
+
+        await page.getByRole('button', { name: 'Ustawienia' }).click();
+        await page.getByRole('checkbox', { name: 'Ekran przekazania tury' }).check();
+        await page.getByRole('checkbox', { name: 'Podpowiedzi w grze' }).uncheck();
+        await page.getByRole('combobox', { name: 'Język' }).selectOption('en');
+        await page.getByRole('button', { name: 'Close' }).click();
+        await hand(page, 'dwarves').getByRole('button', { name: /Attack \(2 damage\)/ }).click();
+        await field(page, 5).click();
+        await field(page, 10).click();
+
+        const attack = page.getByRole('dialog', { name: 'Attack', exact: true });
+        const handover = page.getByRole('dialog', { name: 'Pass the device' });
+        await expect(attack.locator('.game-modal__hint')).toHaveCount(0);
+        await attack.getByRole('button', { name: 'YES', exact: true }).click();
+        await expect(handover).toHaveAccessibleDescription('Pass the device to the dragon player so they can decide how to defend.');
+        await expect(page.locator('#game-modal-card select, .card-front')).toHaveCount(0);
+        const continueToDefense = handover.getByRole('button', { name: 'Continue to defense' });
+        await expect(continueToDefense).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(handover).toBeVisible();
+        await page.keyboard.press('Enter');
+
+        const defense = page.getByRole('dialog', { name: 'Defense', exact: true });
+        const defenseCard = defense.getByRole('combobox', { name: 'Choose a defense card' });
+        await expect(defenseCard).toBeFocused();
+        await expect(defenseCard.locator('option')).toHaveText(['1. Defense', '2. Defense and move']);
+        await expect(page.locator('.card-front')).toHaveCount(0);
+        await expect(handover).toHaveCount(0);
+        await defense.getByRole('button', { name: 'NO', exact: true }).click();
+
+        if (lethal) {
+            const result = page.getByRole('dialog', { name: 'GAME OVER!' });
+            await expect(result).toHaveAccessibleDescription('The dwarves win. The dragon was defeated.');
+            await expect(handover).toHaveCount(0);
+            await result.getByRole('button', { name: 'Play again' }).click();
+            await expect(page.getByRole('heading', { name: 'Place the dwarves' })).toBeVisible();
+            await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        } else {
+            await expect(handover).toHaveAccessibleDescription('Pass the device to the dragon player.');
+            await expect(page.locator('.cards__wrapper')).toHaveCount(2);
+            await expect(page.locator('.card-front')).toHaveCount(0);
+        }
+    });
+}
+
+test('obrońca bez kart przejmuje urządzenie i oddaje je przed wznowieniem tury', async ({ page }) => {
+    await placeDwarves(page);
+    await arrangeAdjacentDwarf(page, true);
+    await page.evaluate(() => {
+        const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
+        game.dragonCards = [];
+    });
+
+    await page.getByRole('button', { name: 'Ustawienia' }).click();
+    await page.getByRole('checkbox', { name: 'Ekran przekazania tury' }).check();
+    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await openAttack(page, 2);
+    await page.getByRole('dialog', { name: 'Atak', exact: true }).getByRole('button', { name: 'TAK', exact: true }).click();
+
+    const handover = page.getByRole('dialog', { name: 'Przekaż urządzenie' });
+    await expect(handover).toHaveAccessibleDescription('Przekaż urządzenie osobie kierującej smokiem, aby zdecydowała o obronie.');
+    await expect(page.locator('#game-modal-card select, .card-front')).toHaveCount(0);
+    await handover.getByRole('button', { name: 'Przejdź do obrony' }).click();
+
+    const defense = page.getByRole('dialog', { name: 'Obrona', exact: true });
+    await expect(defense).toContainText('Brak karty obrony dla tego trafienia.');
+    await expect(defense.getByRole('combobox')).toHaveCount(0);
+    const takeHit = defense.getByRole('button', { name: 'Przyjmij trafienie' });
+    await expect(takeHit).toBeFocused();
+    await takeHit.click();
+
+    const wounds = page.getByRole('dialog', { name: 'Obrażenia smoka' });
+    await expect(wounds.getByRole('combobox')).toBeFocused();
+    await expect(page.locator('.card-front')).toHaveCount(0);
+    await wounds.getByRole('button', { name: 'Przydziel obrażenie' }).click();
+
+    await expect(handover).toHaveAccessibleDescription('Teraz gra osoba kierująca krasnoludami.');
+    await expect(page.locator('.card-front')).toHaveCount(0);
+    await handover.getByRole('button', { name: 'Wznów turę' }).click();
+    await expect(page.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeFocused();
+    await expect(hand(page, 'dwarves').locator('.card-front')).toHaveCount(1);
 });
 
 test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', async ({ page }, testInfo) => {

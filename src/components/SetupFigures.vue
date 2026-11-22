@@ -4,14 +4,15 @@
             :class="[figure.name, { selected: figure.selected }]" :aria-pressed="figure.selected"
             @click="$emit('select', figure.name)">
             <span class="characters__figure" aria-hidden="true"></span>
-            <span>{{ characterLabels[figure.name] }}</span>
+            <span>{{ settings.messages.characters[figure.name] }}</span>
         </button>
     </div>
 </template>
 
 <script setup>
-import { characterLabels } from '@/game/characters.js';
+import { useSettingsStore } from '@/store/settings.js';
 
 defineProps({ figures: { type: Array, required: true } });
 defineEmits(['select']);
+const settings = useSettingsStore();
 </script>

@@ -1,41 +1,44 @@
 <template>
     <dialog id="game-modal-card" ref="dialog" class="game-modal" aria-labelledby="game-modal-title"
-        :aria-describedby="stage === 'net' ? 'game-net-confirmation' : null"
+        :aria-describedby="descriptionId"
         data-arrow-navigation @cancel.prevent="answerConfirmation(false)">
         <div class="game-modal__inner">
             <button v-show="isConfirmation" type="button" class="button close"
-                :aria-label="stage === 'net' ? 'Anuluj użycie sieci' : 'Anuluj atak'" @click="answerConfirmation(false)">
+                :aria-label="stage === 'net' ? copy.cancelNet : copy.cancelAttack" @click="answerConfirmation(false)">
                 &#x2715;
             </button>
             <h2 id="game-modal-title" class="game-modal__header">{{ title }}</h2>
             <div class="game-modal__text game-modal__text--small" v-if="stage === 'attack'">
-                Czy chcesz wykonać atak?
-                <p v-if="confirmation?.targetNames?.length > 1">Postacie objęte atakiem to {{ confirmation.targetNames.map(name => characterLabels[name]).join(', ') }}.</p>
-                <p v-else-if="confirmation?.hitCount > 1">Smok musi obronić się przed dwoma osobnymi trafieniami.</p>
+                {{ copy.attack }}
+                <p v-if="confirmation?.targetNames?.length > 1">{{ copy.targets(targetNames) }}</p>
+                <p v-else-if="confirmation?.hitCount > 1">{{ copy.doubleHit }}</p>
             </div>
             <p v-else-if="stage === 'net'" id="game-net-confirmation" class="game-modal__text game-modal__text--small">
-                Sieć unieruchomi smoka. Użycie karty kosztuje jedną akcję krasnoludów.
+                {{ copy.net }}
+            </p>
+            <p v-else-if="stage === 'defense-handover'" id="game-defense-handover" class="game-modal__text game-modal__text--small">
+                {{ settings.messages.handover.defense[confirmation.defendingSide] }}
             </p>
             <div class="game-modal__text game-modal__text--small" v-if="stage === 'defense'">
-                Czy chcesz obronić tę postać przed atakiem?
-                <strong v-if="confirmation?.targetName">{{ characterLabels[confirmation.targetName] }}</strong>
-                <p v-if="confirmation?.hitCount > 1">Trafienie {{ confirmation.hitNumber }} z {{ confirmation.hitCount }}</p>
-                <label v-if="confirmation?.defenseCards">
-                    <span>Wybierz kartę obrony</span>
+                {{ hasDefenseCards ? copy.defense : copy.noDefense }}
+                <strong v-if="confirmation?.targetName">{{ settings.messages.characters[confirmation.targetName] }}</strong>
+                <p v-if="confirmation?.hitCount > 1">{{ copy.hit(confirmation.hitNumber, confirmation.hitCount) }}</p>
+                <label v-if="hasDefenseCards">
+                    <span>{{ copy.defenseCard }}</span>
                     <select ref="defenseControl" v-model="selectedDefenseId">
                         <option v-for="(card, index) in confirmation.defenseCards" :key="card.id" :value="card.id">
-                            {{ index + 1 }}. {{ card.type.includes('move') ? 'Obrona i ruch' : card.net ? 'Obrona i sieć' : 'Obrona' }}
+                            {{ index + 1 }}. {{ card.type.includes('move') ? copy.defenseMove : card.net ? copy.defenseNet : copy.title.defense }}
                         </option>
                     </select>
                 </label>
             </div>
             <div v-if="stage === 'wounds'" class="game-modal__text game-modal__text--small">
-                Gracz smoka przydziela obrażenia po wyczerpaniu pancerza.
+                {{ copy.wounds }}
                 <label v-if="confirmation?.woundOptions">
-                    <span>Wybierz zdolność (pozostało {{ confirmation.woundsRemaining }} pkt. obrażeń)</span>
+                    <span>{{ copy.chooseAbility(confirmation.woundsRemaining) }}</span>
                     <select ref="woundControl" v-model="selectedWoundId">
                         <option v-for="option in confirmation.woundOptions" :key="option.id" :value="option.id">
-                            {{ option.label }} ({{ option.spaces }} wol.)
+                            {{ settings.messages.abilities[option.id] }} {{ copy.spaces(option.spaces) }}
                         </option>
                     </select>
                 </label>
@@ -43,14 +46,18 @@
             <p v-if="modeHint" class="game-modal__hint">{{ modeHint }}</p>
             <div class="game-modal__btn-wrapper">
                 <button v-if="stage === 'wounds'" class="button accept" :disabled="!selectedWoundId"
-                    @click="game.assignDragonWound(selectedWoundId)">Przydziel obrażenie</button>
+                    @click="game.assignDragonWound(selectedWoundId)">{{ copy.assign }}</button>
+                <button v-else-if="stage === 'defense-handover'" ref="handoverControl" type="button" class="button accept"
+                    @click="$emit('defender-ready')">{{ settings.messages.handover.defend }}</button>
                 <template v-else-if="stage === 'defense'">
-                    <button class="button accept" :disabled="selectedDefenseId === null" @click="game.chooseDefense(selectedDefenseId)">TAK</button>
-                    <button class="button cancel" @click="game.chooseDefense(null)">NIE</button>
+                    <button v-if="hasDefenseCards" class="button accept" :disabled="selectedDefenseId === null"
+                        @click="game.chooseDefense(selectedDefenseId)">{{ copy.yes }}</button>
+                    <button ref="declineDefenseControl" class="button" :class="hasDefenseCards ? 'cancel' : 'accept'"
+                        @click="game.chooseDefense(null)">{{ hasDefenseCards ? copy.no : copy.takeHit }}</button>
                 </template>
                 <template v-else-if="isConfirmation">
-                    <button class="button accept" @click="answerConfirmation(true)">{{ stage === 'net' ? 'Użyj sieci' : 'TAK' }}</button>
-                    <button ref="declineControl" class="button cancel" @click="answerConfirmation(false)">{{ stage === 'net' ? 'Anuluj' : 'NIE' }}</button>
+                    <button class="button accept" @click="answerConfirmation(true)">{{ stage === 'net' ? copy.useNet : copy.yes }}</button>
+                    <button ref="declineControl" class="button cancel" @click="answerConfirmation(false)">{{ stage === 'net' ? copy.cancel : copy.no }}</button>
                 </template>
             </div>
         </div>
@@ -60,25 +67,34 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import { getConfirmationHint } from '@/ui/gameHints.js';
-import { characterLabels } from '@/game/characters.js';
 import { useGameStore } from '@/store/game.js';
+import { useSettingsStore } from '@/store/settings.js';
 
+const props = defineProps({ awaitingDefender: Boolean });
+defineEmits(['defender-ready']);
 const game = useGameStore();
+const settings = useSettingsStore();
+const copy = computed(() => settings.messages.combat);
 const { combatPrompt: confirmation } = storeToRefs(game);
-const stage = computed(() => confirmation.value?.stage);
+const stage = computed(() => {
+    const current = confirmation.value?.stage;
+    return current === 'defense' && props.awaitingDefender ? 'defense-handover' : current;
+});
 const isConfirmation = computed(() => stage.value === 'attack' || stage.value === 'net');
+const hasDefenseCards = computed(() => Boolean(confirmation.value?.defenseCards?.length));
 const selectedDefenseId = ref(null);
 const selectedWoundId = ref(null);
 const dialog = ref(null);
 const declineControl = ref(null);
+const handoverControl = ref(null);
 const defenseControl = ref(null);
+const declineDefenseControl = ref(null);
 const woundControl = ref(null);
 let previousFocus = null;
 
 const answerConfirmation = (accepted) => {
     if (stage.value === 'net') game.confirmNet(accepted);
-    else if (stage.value === 'attack') game.confirmAttack(accepted);
+    else if (stage.value === 'attack') game.confirmAttack(accepted, settings.preferences.turnHandover);
 };
 
 watch(stage, (current, previous) => {
@@ -90,7 +106,7 @@ watch(confirmation, (pending) => {
     selectedWoundId.value = pending?.woundOptions?.[0]?.id ?? null;
 }, { immediate: true });
 
-watch(confirmation, (pending) => {
+watch([confirmation, stage], ([pending, current]) => {
     if (!pending) {
         dialog.value.close();
         if (previousFocus instanceof HTMLElement && previousFocus !== document.body
@@ -104,12 +120,20 @@ watch(confirmation, (pending) => {
     }
 
     if (!dialog.value.open) dialog.value.showModal();
-    const control = { attack: declineControl, net: declineControl, defense: defenseControl, wounds: woundControl }[pending.stage];
+    const control = {
+        attack: declineControl,
+        net: declineControl,
+        'defense-handover': handoverControl,
+        defense: hasDefenseCards.value ? defenseControl : declineDefenseControl,
+        wounds: woundControl
+    }[current];
     control?.value?.focus();
 }, { flush: 'post' });
 
-const title = computed(() => ({ attack: 'Atak', net: 'Użyć sieci?', defense: 'Obrona', wounds: 'Obrażenia smoka' })[stage.value]);
-const modeHint = computed(() => getConfirmationHint(stage.value));
+const title = computed(() => stage.value === 'defense-handover' ? settings.messages.handover.title : copy.value.title[stage.value]);
+const descriptionId = computed(() => ({ net: 'game-net-confirmation', 'defense-handover': 'game-defense-handover' })[stage.value]);
+const targetNames = computed(() => confirmation.value?.targetNames?.map(name => settings.messages.characters[name]).join(', '));
+const modeHint = computed(() => settings.preferences.hints ? copy.value.hints[stage.value] : undefined);
 </script>
 
 <style>

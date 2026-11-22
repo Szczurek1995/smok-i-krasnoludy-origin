@@ -60,7 +60,7 @@ const recordDefense = (combat, defenseCardId) => {
 const advanceCombat = (state) => {
     const combat = state.pendingCombat;
     while (combat.reactions.length < combat.targets.length) {
-        if (getDefenseCards(state).length) {
+        if (combat.requireDefenseResponse || getDefenseCards(state).length) {
             combat.stage = 'defense';
             return;
         }
@@ -113,18 +113,26 @@ export default {
         if (state.activeSide !== null) return playCardOnField(this, field, findCharacter(state, field.character));
 
         const character = findSelectedCharacter(state);
-        if (!character || field.character) return;
+        if (field.character) {
+            if (!character || field.character === character.name) this.setPositionCharacter(field.character);
+            return;
+        }
+        if (!character) return;
 
+        const previous = findCharacterField(state, character.name);
+        if (previous) previous.character = '';
         field.character = character.name;
         character.selected = false;
         character.disabled = true;
-
-        if (state.arrayCharacters.every(character => character.group !== 'dwarves' || character.disabled)) {
-            state.round = 1;
-            state.activeSide = 'dragon';
-            state.arrayFields.forEach(field => { field.disabled = false; });
-            checkTurnEnd(state);
-        }
+    },
+    confirmSetup() {
+        if (!this.canConfirmSetup) return;
+        const selected = findSelectedCharacter(this);
+        if (selected) selected.selected = false;
+        this.round = 1;
+        this.activeSide = 'dragon';
+        this.arrayFields.forEach(field => { field.disabled = false; });
+        checkTurnEnd(this);
     },
     confirmDiscard() {
         const state = this;
@@ -138,7 +146,7 @@ export default {
     },
     setPositionCharacter(name) {
         const character = findCharacter(this, name);
-        if (this.activeSide !== null || character?.disabled !== false) return;
+        if (this.activeSide !== null || character?.group !== 'dwarves') return;
         selectCharacter(this, character);
     },
     selectCard(card) {
@@ -184,10 +192,14 @@ export default {
         nextTurn(this);
         checkTurnEnd(this);
     },
-    confirmAttack(accepted) {
+    confirmAttack(accepted, requireDefenseResponse = false) {
         if (this.pendingCombat?.stage !== 'attack') return;
-        if (accepted) advanceCombat(this);
-        else this.pendingCombat = null;
+        if (!accepted) {
+            this.pendingCombat = null;
+            return;
+        }
+        this.pendingCombat.requireDefenseResponse = requireDefenseResponse;
+        advanceCombat(this);
     },
     chooseDefense(cardId) {
         const combat = this.pendingCombat;

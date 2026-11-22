@@ -1,9 +1,9 @@
 <template>
     <dialog id="game-end" ref="dialog" class="game-end__wrapper" aria-labelledby="game-end-title"
         aria-describedby="game-end-result" @cancel.prevent>
-        <h2 id="game-end-title" class="game-end__header">KONIEC GRY!</h2>
+        <h2 id="game-end-title" class="game-end__header">{{ copy.title }}</h2>
         <p id="game-end-result" class="game-end__result">{{ resultMessage }}</p>
-        <button type="button" class="button reload" autofocus @click="replay">Zagraj ponownie</button>
+        <button type="button" class="button reload" autofocus @click="replay">{{ copy.replay }}</button>
     </dialog>
 </template>
 
@@ -11,20 +11,16 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { DAMAGE_FEEDBACK_MS, REDUCED_DAMAGE_FEEDBACK_MS } from '@/composables/useBoardFeedback.js';
 import { useGameStore } from '@/store/game.js';
+import { useSettingsStore } from '@/store/settings.js';
 
 const game = useGameStore();
+const settings = useSettingsStore();
 const dialog = ref(null);
-const resultReasons = {
-    dragonEliminated: 'Smok został pokonany.',
-    dwarvesEliminated: 'Wszystkie krasnoludy zostały pokonane.',
-    dragonNoActions: 'Smok nie ma dostępnych akcji.',
-    dwarvesNoActions: 'Krasnoludy nie mają dostępnych akcji.'
-};
+const copy = computed(() => settings.messages.result);
 const resultMessage = computed(() => {
     const result = game.result;
     if (!result) return '';
-    const winner = result.winner === 'dragon' ? 'Smok wygrywa.' : 'Krasnoludy wygrywają.';
-    return winner + ' ' + resultReasons[result.reason];
+    return `${copy.value[result.winner]} ${copy.value.reasons[result.reason]}`;
 });
 
 watch([() => game.result, () => game.lastDamage], ([result, damage], [, previousDamage], onCleanup) => {
@@ -37,8 +33,8 @@ watch([() => game.result, () => game.lastDamage], ([result, damage], [, previous
         return;
     }
 
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const timer = window.setTimeout(() => dialog.value.showModal(), reduceMotion ? REDUCED_DAMAGE_FEEDBACK_MS : DAMAGE_FEEDBACK_MS);
+    const duration = settings.reducedMotion ? REDUCED_DAMAGE_FEEDBACK_MS : DAMAGE_FEEDBACK_MS;
+    const timer = window.setTimeout(() => dialog.value.showModal(), duration);
     onCleanup(() => window.clearTimeout(timer));
 }, { flush: 'post' });
 
@@ -98,9 +94,7 @@ const replay = async () => {
         opacity: 1;
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    .game-end__wrapper[open] {
-        animation: none;
-    }
+:root[data-reduced-motion] .game-end__wrapper[open] {
+    animation: none;
 }
 </style>

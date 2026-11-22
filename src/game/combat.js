@@ -18,13 +18,17 @@ export const getCombatPrompt = (state) => {
     const { stage, targets, reactions } = combat;
     if (stage === 'net') return { stage };
     if (stage === 'attack') return { stage, targetNames: [...new Set(targets)], hitCount: targets.length };
-    if (stage === 'defense') return {
-        stage,
-        targetName: targets[reactions.length],
-        hitNumber: reactions.length + 1,
-        hitCount: targets.length,
-        defenseCards: getDefenseCards(state)
-    };
+    if (stage === 'defense') {
+        const targetName = targets[reactions.length];
+        return {
+            stage,
+            targetName,
+            defendingSide: findCharacter(state, targetName)?.group,
+            hitNumber: reactions.length + 1,
+            hitCount: targets.length,
+            defenseCards: getDefenseCards(state)
+        };
+    }
     return { stage, woundOptions: getWoundOptions(combat.wounds), woundsRemaining: combat.woundsRemaining };
 };
 

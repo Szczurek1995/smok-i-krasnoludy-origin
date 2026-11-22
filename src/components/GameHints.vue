@@ -3,7 +3,7 @@
         <section class="game-hints__panel" aria-labelledby="game-hints-title">
             <h3 id="game-hints-title">{{ currentHint.title }}</h3>
             <p v-if="!currentHint.target" role="status">{{ currentHint.instruction }}</p>
-            <ul v-if="currentHint.options.length" class="game-hints__options" aria-label="Dostępne akcje">
+            <ul v-if="currentHint.options.length" class="game-hints__options" :aria-label="settings.messages.hints.actions">
                 <li v-for="option in currentHint.options" :key="option">{{ option }}</li>
             </ul>
             <p v-if="currentHint.detail" class="game-hints__detail">{{ currentHint.detail }}</p>
@@ -16,11 +16,13 @@
 <script setup>
 import { computed } from 'vue';
 import { getGameHint } from '@/ui/gameHints.js';
+import { useSettingsStore } from '@/store/settings.js';
 import { useGameStore } from '@/store/game.js';
 import GameGuide from './GameGuide.vue';
 
 const game = useGameStore();
-const currentHint = computed(() => getGameHint(game));
+const settings = useSettingsStore();
+const currentHint = computed(() => getGameHint(game, settings.messages.hints));
 </script>
 
 <style scoped>

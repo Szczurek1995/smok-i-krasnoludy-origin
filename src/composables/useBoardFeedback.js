@@ -1,5 +1,5 @@
 import { computed, shallowRef, watch } from 'vue';
-import { characterLabels } from '@/game/characters.js';
+import { useSettingsStore } from '@/store/settings.js';
 
 export const DAMAGE_FEEDBACK_MS = 640;
 export const REDUCED_DAMAGE_FEEDBACK_MS = 180;
@@ -10,6 +10,7 @@ const damageDurations = {
 };
 
 export const useBoardFeedback = (getDamage, positions) => {
+    const settings = useSettingsStore();
     const activeDamage = shallowRef(null);
     watch(getDamage, (damage) => { activeDamage.value = damage; });
 
@@ -19,8 +20,10 @@ export const useBoardFeedback = (getDamage, positions) => {
         damageId: activeDamage.value.id,
         style: positions.value.find(({ field }) => field.id === hit.fieldId)?.style
     })));
-    const damageStatus = computed(() => (activeDamage.value?.hits ?? [])
-        .map(hit => `${characterLabels[hit.character]} traci punkty życia (${hit.amount}).`).join(' '));
+    const damageStatus = computed(() => {
+        const { board, characters } = settings.messages;
+        return (activeDamage.value?.hits ?? []).map(hit => board.damage(characters[hit.character], hit.amount)).join(' ');
+    });
 
     const hideDamage = (id) => {
         if (activeDamage.value?.id === id) activeDamage.value = null;

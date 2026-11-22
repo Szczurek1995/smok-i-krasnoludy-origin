@@ -2,11 +2,12 @@
     <header class="game-masthead" :class="{ 'game-masthead--collapsed': collapsed }">
         <div id="game-masthead-content" class="game-masthead__content">
             <span class="game-masthead__mark" aria-hidden="true"></span>
-            <h1>Smok <span>i</span> krasnoludy</h1>
+            <h1>{{ title[0] }} <span>{{ title[1] }}</span> {{ title[2] }}</h1>
             <game-rulebook />
+            <game-settings />
         </div>
         <button type="button" class="button game-masthead__toggle" aria-controls="game-masthead-content"
-            :aria-expanded="!collapsed" :aria-label="collapsed ? 'Rozwiń nagłówek' : 'Zwiń nagłówek'"
+            :aria-expanded="!collapsed" :aria-label="collapsed ? header.expand : header.collapse"
             @click="collapsed = !collapsed">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -17,8 +18,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useSettingsStore } from '@/store/settings.js';
 import GameRulebook from './GameRulebook.vue';
+import GameSettings from './GameSettings.vue';
 
 const collapsed = ref(false);
+const settings = useSettingsStore();
+const title = computed(() => settings.messages.title);
+const header = computed(() => settings.messages.header);
 </script>

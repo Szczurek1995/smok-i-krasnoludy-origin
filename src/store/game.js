@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { getDrawCount } from '@/game/cards.js';
 import { getSelectedMoveCard } from '@/game/cardRules.js';
+import { getUnplacedDwarves } from '@/game/characters.js';
 import { arrayCharacters, arrayFields, arrayDwarvesCards, arrayDragonCards } from '@/const/variables.js';
 import { getCombatPrompt } from '@/game/combat.js';
 import actions from './gameActions.js';
@@ -35,6 +36,7 @@ export const useGameStore = defineStore('game', {
         characterLifeName: (state) => (name) => state.arrayCharacters.find(character => character.name === name).life,
         drawCount: getDrawCount,
         combatPrompt: getCombatPrompt,
+        canConfirmSetup: (state) => state.activeSide === null && getUnplacedDwarves(state).length === 0,
         canFinishSelectedMove: (state) => Boolean(getSelectedMoveCard(state))
     },
     actions

@@ -1,14 +1,16 @@
 <template>
     <div class="toolbox">
         <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
-            @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()" />
-        <GameHints />
+            @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()"
+            @confirm-setup="game.confirmSetup()" />
+        <GameHints v-if="settings.preferences.hints && !handsCovered" />
     </div>
 
-    <section class="cards" :aria-label="game.activeSide === null ? 'Figury do rozstawienia' : 'Karty graczy'">
+    <section v-if="!game.canConfirmSetup" class="cards"
+        :aria-label="game.activeSide === null ? settings.messages.cards.setup : settings.messages.cards.title">
         <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
         <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="game.discardSelection"
-            :locked="cardActionsLocked" @select="game.selectCard" />
+            :locked="cardActionsLocked" :covered="handsCovered" @select="game.selectCard" />
     </section>
 
     <CharacterStatus :characters="game.arrayCharacters" :dragon-wounds="game.dragonWounds" />
@@ -17,20 +19,25 @@
 <script setup>
 import { computed } from 'vue';
 import { canSelectCardAction, getPlayableActions } from '@/game/cardRules.js';
+import { getUnplacedDwarves } from '@/game/characters.js';
 import { canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
 import { getTurnMoveLimit } from '@/game/turn.js';
 import { useGameStore } from '@/store/game.js';
+import { useSettingsStore } from '@/store/settings.js';
 import CharacterStatus from './CharacterStatus.vue';
 import GameHints from './GameHints.vue';
 import PlayerHand from './PlayerHand.vue';
 import SetupFigures from './SetupFigures.vue';
 import TurnControls from './TurnControls.vue';
 
+defineProps({ handsCovered: Boolean });
 const game = useGameStore();
+const settings = useSettingsStore();
 const cardActionsLocked = computed(() => Boolean(game.pendingCombat) || game.doubleMove > 1);
 const turn = computed(() => ({
     round: game.round,
     activeSide: game.activeSide,
+    canConfirmSetup: game.canConfirmSetup,
     progress: `${game.numberOfMoves} / ${getTurnMoveLimit(game)}`,
     fury: game.eyeBonusMove,
     dragonTrapped: game.dragonTrapped,
@@ -44,7 +51,7 @@ const turn = computed(() => ({
     canEscapeNet: !game.result && canEscapeNet(game)
 }));
 
-const setupFigures = computed(() => game.arrayCharacters.filter(character => character.group === 'dwarves' && !character.disabled));
+const setupFigures = computed(() => getUnplacedDwarves(game));
 
 const hands = computed(() => {
     if (game.activeSide === null) return [];

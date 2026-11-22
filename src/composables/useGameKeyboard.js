@@ -4,7 +4,7 @@ import { findSelectedCard } from '@/game/cards.js';
 import { findSelectedCharacter } from '@/game/characters.js';
 import { getGameHint } from '@/ui/gameHints.js';
 
-const controls = 'button:enabled, select:enabled, a[href], [tabindex]';
+const controls = 'button:enabled, input:enabled, select:enabled, a[href], [tabindex]';
 const tabStops = (scope) => [...scope.querySelectorAll(controls)].filter(control =>
     control.tabIndex >= 0 && !control.matches(':disabled') && control.getClientRects().length
         && getComputedStyle(control).visibility === 'visible');
