@@ -1,6 +1,11 @@
 <template>
-    <button type="button" class="button rulebook-trigger" aria-haspopup="dialog" aria-controls="game-rulebook" @click="openReader">
-        Instrukcja
+    <button type="button" class="button rulebook-trigger" aria-label="Instrukcja" aria-haspopup="dialog"
+        aria-controls="game-rulebook" @click="openReader">
+        <span class="rulebook-trigger__label">Instrukcja</span>
+        <svg class="rulebook-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 6.5C9.5 4.5 6.5 4.1 3 5.5v13c3.5-1.4 6.5-1 9 1 2.5-2 5.5-2.4 9-1v-13c-3.5-1.4-6.5-1-9 1Zm0 0v13" />
+        </svg>
     </button>
 
     <Teleport to="body">
@@ -191,6 +196,12 @@ const onTouchEnd = (event) => {
     padding-inline: clamp(9px, 1.6vw, 18px);
 }
 
+.rulebook-trigger__icon {
+    display: none;
+    width: 19px;
+    height: 19px;
+}
+
 body:has(.rulebook[open]) {
     overflow: hidden;
 }
@@ -337,15 +348,24 @@ body:has(.rulebook[open]) {
         transform: rotateY(-155deg);
     }
 }
+
+@media (max-width: 700px) {
+    .rulebook-trigger.button {
+        width: 36px;
+        min-height: 32px;
+        padding: 0;
+    }
+
+    .rulebook-trigger__label {
+        display: none;
+    }
+
+    .rulebook-trigger__icon {
+        display: block;
+    }
+}
+
 @media (max-width: 540px) {
-    .game-masthead:has(.rulebook-trigger) {
-        flex-wrap: wrap;
-        column-gap: 8px;
-        row-gap: 7px;
-    }
-    .game-masthead:has(.rulebook-trigger) h1 {
-        flex: 1 1 140px;
-    }
     .rulebook {
         height: min(100dvh - 22px, (100dvw - 54px) / 0.70475 + 150px);
     }

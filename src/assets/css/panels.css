@@ -1,12 +1,24 @@
 .toolbox {
     grid-area: toolbox;
+}
+
+.toolbox__inner {
     --turn: var(--teal);
 }
 
-.toolbox--dragon {
+.toolbox__inner--dragon {
     --turn: var(--rust);
 }
 
+.toolbox__anchor {
+    display: none;
+}
+
+.toolbox__messages {
+    display: contents;
+}
+
+.toolbox,
 .toolbox__inner,
 .toolbox__actions {
     display: grid;
@@ -207,6 +219,101 @@
 }
 
 @media (max-width: 700px) {
+    /* The turn controls stick within the full game, including the board and hands. */
+    .toolbox {
+        --turn-dock-inset: max(10px, env(safe-area-inset-bottom));
+        --turn-dock-height: 56px;
+        display: contents;
+    }
+
+    .toolbox__anchor {
+        display: block;
+        height: 0;
+        margin-bottom: calc(-1 * var(--game-gap));
+        scroll-margin-bottom: calc(var(--turn-dock-height) + var(--turn-dock-inset));
+    }
+
+    .toolbox__inner {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(155deg, #24281f, var(--panel-dark) 75%);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2666666667);
+    }
+
+    .toolbox__inner--compact {
+        position: sticky;
+        z-index: 9;
+        bottom: var(--turn-dock-inset);
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 4px 6px;
+        min-height: var(--turn-dock-height);
+        padding: 5px;
+        border-color: color-mix(in srgb, var(--turn) 60%, var(--line));
+    }
+
+    .toolbox__inner--compact .toolbox__header {
+        grid-column: 1 / -1;
+    }
+
+    .toolbox__inner--compact .toolbox__header:not(:focus) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .toolbox__inner--compact .toolbox__progress {
+        gap: 4px;
+        margin: 0;
+    }
+
+    .toolbox__inner--compact .toolbox__progress div {
+        flex-direction: column;
+        gap: 0;
+        padding: 3px 5px;
+        line-height: 1.2;
+    }
+
+    .toolbox__inner--compact .toolbox__progress dt {
+        font-size: 10px;
+    }
+
+    .toolbox__inner--compact .toolbox__progress dd {
+        font-size: 12px;
+    }
+
+    .toolbox__inner--compact .toolbox__actions {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .toolbox__inner--compact .toolbox__actions .button {
+        min-width: 0;
+        min-height: 44px;
+        padding: 4px;
+        font-size: 11px;
+    }
+
+    .toolbox__inner--compact .toolbox__messages {
+        display: flex;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        padding-inline: 5px;
+    }
+
+    .toolbox__inner--compact .toolbox__desc {
+        font-size: 11px;
+    }
+
     .characters-life__list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

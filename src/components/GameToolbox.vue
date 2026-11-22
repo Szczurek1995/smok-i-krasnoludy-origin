@@ -1,6 +1,9 @@
 <template>
-    <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
-        @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()" />
+    <div class="toolbox">
+        <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
+            @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()" />
+        <GameHints />
+    </div>
 
     <section class="cards" :aria-label="game.activeSide === null ? 'Figury do rozstawienia' : 'Karty graczy'">
         <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
@@ -18,6 +21,7 @@ import { canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
 import { getTurnMoveLimit } from '@/game/turn.js';
 import { useGameStore } from '@/store/game.js';
 import CharacterStatus from './CharacterStatus.vue';
+import GameHints from './GameHints.vue';
 import PlayerHand from './PlayerHand.vue';
 import SetupFigures from './SetupFigures.vue';
 import TurnControls from './TurnControls.vue';

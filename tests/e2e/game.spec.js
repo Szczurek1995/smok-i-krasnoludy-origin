@@ -70,6 +70,46 @@ test.beforeEach(async ({ page }) => {
     await page.goto('./');
 });
 
+test('mobilny panel tury przypina akcje i wraca pod karty po przewinięciu', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile');
+    await page.setViewportSize({ width: 390, height: 600 });
+    await placeDwarves(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    const panel = page.getByRole('complementary', { name: 'Tura i akcje' });
+    const hints = page.locator('.game-hints');
+    const drawCards = panel.getByRole('button', { name: 'Dobierz dwie karty' });
+    await expect(drawCards).toHaveText('Dobierz');
+    await expect(panel.getByText('Runda', { exact: true })).toBeInViewport();
+    await expect(panel.getByText('Ruch', { exact: true })).toBeInViewport();
+    await expect(hints).not.toBeInViewport();
+    await drawCards.click();
+    await expect(panel.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeAttached();
+    const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
+    await expect(fury).toHaveText('Użyj furii');
+    await expect(fury).toBeInViewport();
+    expect((await panel.boundingBox()).height).toBeLessThan(60);
+
+    const panelBottom = async () => {
+        const { y, height } = await panel.boundingBox();
+        return Math.round(y + height);
+    };
+    await expect.poll(panelBottom).toBe(590);
+    await page.evaluate(() => window.scrollBy(0, 40));
+    await expect.poll(panelBottom).toBe(590);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(drawCards).toHaveText('Dobierz dwie karty');
+    await expect(fury).toHaveText('Użyj furii (−1 życia)');
+    await expect(hints).toBeInViewport();
+    const cards = await page.getByRole('region', { name: 'Karty graczy' }).boundingBox();
+    const { y } = await panel.boundingBox();
+    expect(y - (cards.y + cards.height)).toBeCloseTo(10);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(drawCards).toHaveText('Dobierz');
+    await expect.poll(panelBottom).toBe(590);
+});
+
 test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) => {
     await placeDwarves(page);
     await guide(page, 'hand-dragon');
@@ -309,4 +349,43 @@ test('Tab zapętla się w grze i w instrukcji', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(reader).toBeHidden();
     await expect(trigger).toBeFocused();
+});
+
+test('mobilny nagłówek zwija się i rozwija przyciskiem po lewej', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile');
+    await page.setViewportSize({ width: 390, height: 700 });
+    const header = page.getByRole('banner');
+    const toggle = header.getByRole('button', { name: /nagłówek/ });
+    const title = header.getByRole('heading', { name: 'Smok i krasnoludy' });
+    const rulebook = header.getByRole('button', { name: 'Instrukcja' });
+    const board = page.getByRole('main', { name: 'Plansza' });
+
+    await expect(toggle).toHaveAccessibleName('Zwiń nagłówek');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const originalBoard = await board.boundingBox();
+    const { x: collapseX } = await toggle.boundingBox();
+    expect(collapseX).toBeGreaterThan((await rulebook.boundingBox()).x);
+
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAccessibleName('Rozwiń nagłówek');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(title).toBeHidden();
+    await expect(rulebook).toBeHidden();
+    const collapsedBoard = await board.boundingBox();
+    expect(collapsedBoard.y).toBeLessThan(originalBoard.y);
+    const { x: expandX, y: expandY } = await toggle.boundingBox();
+    expect(expandX).toBeCloseTo(collapsedBoard.x + 6);
+    expect(expandY).toBe(0);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(toggle).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(toggle).toBeInViewport();
+
+    await toggle.click();
+    await expect(title).toBeVisible();
+    await expect(rulebook).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect((await board.boundingBox()).y).toBeCloseTo(originalBoard.y);
 });
