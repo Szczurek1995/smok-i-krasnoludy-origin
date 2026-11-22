@@ -24,7 +24,20 @@ export const pl = {
         handoverNote: 'Gra prosi o przekazanie urządzenia na początku tury i przed obroną. W trakcie tury pokazuje karty i liczniki aktywnego gracza.',
         reset: 'Przywróć domyślne', close: 'Zamknij',
         restart: 'Rozpocznij od nowa', restartTitle: 'Rozpocząć nową partię?',
-        restartWarning: 'Postęp w bieżącej partii zostanie utracony.', cancel: 'Anuluj'
+        restartWarning: 'Postęp w bieżącej partii zostanie utracony.', cancel: 'Anuluj',
+        offline: {
+            title: 'Gra offline', download: 'Pobierz pliki gry', remove: 'Usuń pliki offline',
+            updateFiles: 'Zaktualizuj pliki',
+            missing: 'Pobierz około 2 MB, aby otwierać grę bez internetu.',
+            ready: 'Gra jest dostępna bez internetu. Usunięcie obejmuje też pobrane strony instrukcji.',
+            removed: 'Pliki offline usunięto. Do ponownego otwarcia gry potrzebny będzie internet.',
+            update: 'W pamięci jest wcześniejsza wersja gry. Możesz ją zaktualizować lub usunąć.',
+            statusPending: 'Sprawdzanie plików offline…',
+            downloadPending: 'Pobieranie plików gry…', removePending: 'Usuwanie plików offline…',
+            statusError: 'Nie udało się sprawdzić stanu plików offline.',
+            downloadError: 'Nie udało się pobrać plików. Sprawdź połączenie i spróbuj ponownie.',
+            removeError: 'Nie udało się usunąć plików offline. Spróbuj ponownie.'
+        }
     },
     handover: {
         title: 'Przekaż urządzenie', start: 'Rozpocznij turę', resume: 'Wznów turę',
@@ -173,7 +186,20 @@ export const en = {
         handoverNote: 'Pass the device before each turn and before defending. During a turn, only the active player’s cards and counts are visible.',
         reset: 'Restore defaults', close: 'Close',
         restart: 'Start over', restartTitle: 'Start a new game?',
-        restartWarning: 'Progress in the current game will be lost.', cancel: 'Cancel'
+        restartWarning: 'Progress in the current game will be lost.', cancel: 'Cancel',
+        offline: {
+            title: 'Offline play', download: 'Download game files', remove: 'Remove offline files',
+            updateFiles: 'Update offline files',
+            missing: 'Download about 2 MB to open the game without an internet connection.',
+            ready: 'The game is available offline. Removal also clears downloaded rulebook pages.',
+            removed: 'Offline files removed. You’ll need an internet connection to open the game again.',
+            update: 'An earlier version is saved. You can update or remove it.',
+            statusPending: 'Checking offline files…',
+            downloadPending: 'Downloading game files…', removePending: 'Removing offline files…',
+            statusError: 'Could not check the offline files.',
+            downloadError: 'Download failed. Check your connection and try again.',
+            removeError: 'Could not remove the offline files. Try again.'
+        }
     },
     handover: {
         title: 'Pass the device', start: 'Start turn', resume: 'Resume turn',

@@ -1,6 +1,6 @@
 <template>
     <button ref="trigger" type="button" class="button settings-trigger" aria-haspopup="dialog"
-        aria-controls="game-settings" :aria-label="copy.title" @click="dialog.showModal()">
+        aria-controls="game-settings" :aria-label="copy.title" @click="openSettings">
         <span class="settings-trigger__label">{{ copy.title }}</span>
         <svg class="settings-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -52,6 +52,20 @@
                             <option value="en" lang="en">English</option>
                         </select>
                     </label>
+                    <section v-if="supportsOffline" class="settings-offline" aria-labelledby="game-offline-title">
+                        <h3 id="game-offline-title">{{ copy.offline.title }}</h3>
+                        <p role="status">{{ offlineMessage }}</p>
+                        <div class="settings-offline__actions">
+                            <button v-if="offlineStatus === 'update'" type="button" class="button"
+                                :aria-disabled="Boolean(offlineOperation)" @click="manageOffline('download')">
+                                {{ copy.offline.updateFiles }}
+                            </button>
+                            <button type="button" class="button" :aria-disabled="Boolean(offlineOperation)"
+                                @click="manageOffline(offlineStatus === 'missing' ? 'download' : 'remove')">
+                                {{ offlineStatus === 'missing' ? copy.offline.download : copy.offline.remove }}
+                            </button>
+                        </div>
+                    </section>
                 </div>
                 <div v-if="game.activeSide" class="game-modal__btn-wrapper settings-restart-row">
                     <button ref="restart" type="button" class="button settings-restart" @click="openRestartConfirmation()">
@@ -69,6 +83,7 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { offlineFiles, supportsOffline } from '@/offline.js';
 import { useGameStore } from '@/store/game.js';
 import { useSettingsStore } from '@/store/settings.js';
 
@@ -81,7 +96,30 @@ const confirmingRestart = ref(false);
 const restart = ref(null);
 const restartShortcut = ref(null);
 const cancelRestart = ref(null);
+const offlineStatus = ref('missing');
+const offlineOperation = ref(null);
+const offlineFeedback = ref(null);
+const offlineMessage = computed(() => copy.value.offline[offlineOperation.value ?? offlineFeedback.value ?? offlineStatus.value]);
 let restartOpenedFromHeader = false;
+
+const manageOffline = async (command) => {
+    if (offlineOperation.value) return;
+    offlineOperation.value = command + 'Pending';
+    offlineFeedback.value = null;
+    try {
+        offlineStatus.value = await offlineFiles(command);
+        if (command === 'remove') offlineFeedback.value = 'removed';
+    } catch {
+        offlineFeedback.value = command + 'Error';
+    } finally {
+        offlineOperation.value = null;
+    }
+};
+
+const openSettings = () => {
+    dialog.value.showModal();
+    if (supportsOffline) void manageOffline('status');
+};
 
 const openRestartConfirmation = async (fromHeader = false) => {
     restartOpenedFromHeader = fromHeader;
@@ -180,6 +218,34 @@ const onClose = async () => {
     background: var(--panel-dark);
     color: var(--text);
     font: inherit;
+}
+
+.settings-offline {
+    padding: 10px 0 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.settings-offline h3 {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.settings-offline p {
+    margin: 4px 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.settings-offline__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.settings-offline__actions button[aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: default;
 }
 
 .settings-actions {

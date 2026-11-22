@@ -30,7 +30,6 @@ const currentHint = computed(() => getGameHint(game, settings.messages.hints));
 
 <style scoped>
 .game-hints__instruction {
-    grid-area: guide;
     margin: 0;
     padding: 5px 8px;
     border-inline-start: 2px solid var(--gold);

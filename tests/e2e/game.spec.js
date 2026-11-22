@@ -77,6 +77,70 @@ test.beforeEach(async ({ page }) => {
     await page.goto('./');
 });
 
+test('gracz wybiera, czy pobrać i usunąć pliki do gry offline', async ({ page, context }) => {
+    const settings = page.getByRole('button', { name: 'Ustawienia' });
+    const offline = page.getByRole('region', { name: 'Gra offline' });
+    await settings.click();
+    await expect(offline.getByRole('button', { name: 'Pobierz pliki gry' })).toBeEnabled();
+    expect(await page.evaluate(async () => (await caches.keys()).length)).toBe(0);
+    await offline.getByRole('button', { name: 'Pobierz pliki gry' }).click();
+    await expect(offline.getByRole('status')).toContainText('Gra jest dostępna bez internetu');
+    await page.getByRole('button', { name: 'Zamknij', exact: true }).click();
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    const isCached = path => page.evaluate(async relativePath => {
+        const scope = (await navigator.serviceWorker.ready).scope;
+        return Boolean(await caches.match(new URL(relativePath, scope)));
+    }, path);
+    const coverPath = 'rulebook/drako-pl/page-01.webp';
+    expect(await isCached(coverPath)).toBe(false);
+
+    await page.getByRole('button', { name: 'Instrukcja', exact: true }).click();
+    const cover = page.getByRole('img', { name: 'Strona 1. Okładka' });
+    await expect.poll(() => cover.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    expect(await isCached(coverPath)).toBe(true);
+    expect(await isCached('rulebook/drako-pl/page-12.webp')).toBe(false);
+
+    await page.close();
+    await context.setOffline(true);
+    const offlinePage = await context.newPage();
+    const response = await offlinePage.goto('./');
+    expect(response.fromServiceWorker()).toBe(true);
+
+    await placeDwarvesWithoutHandover(offlinePage);
+    await offlinePage.getByRole('button', { name: 'Dobierz dwie karty' }).click();
+    const cards = hand(offlinePage, 'dragon').locator('.card-front');
+    await expect(cards).toHaveCount(6);
+    await expect.poll(() => cards.evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
+
+    await offlinePage.getByRole('button', { name: 'Instrukcja', exact: true }).click();
+    const offlineCover = offlinePage.getByRole('img', { name: 'Strona 1. Okładka' });
+    await expect.poll(() => offlineCover.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+
+    await offlinePage.getByRole('button', { name: 'Zamknij instrukcję' }).click();
+    await offlinePage.evaluate(async () => { await caches.open('other-app'); });
+    await offlinePage.getByRole('button', { name: 'Ustawienia' }).click();
+    const offlineSettings = offlinePage.getByRole('region', { name: 'Gra offline' });
+    await offlineSettings.getByRole('button', { name: 'Usuń pliki offline' }).click();
+    await expect(offlineSettings.getByRole('status')).toContainText('Pliki offline usunięto');
+    expect(await offlinePage.evaluate(() => caches.keys())).toEqual(['other-app']);
+    const newPage = await context.newPage();
+    await expect(newPage.goto('./?cache-removed')).rejects.toThrow();
+    await newPage.close();
+    await offlineSettings.getByRole('button', { name: 'Pobierz pliki gry' }).click();
+    await expect(offlineSettings.getByRole('status')).toContainText('Nie udało się pobrać plików');
+    expect(await offlinePage.evaluate(() => caches.keys())).toEqual(['other-app']);
+
+    await offlinePage.getByRole('button', { name: 'Zamknij', exact: true }).click();
+    await expect(cards).toHaveCount(6);
+    await context.setOffline(false);
+    await offlinePage.reload();
+    await offlinePage.getByRole('button', { name: 'Ustawienia' }).click();
+    await expect(offlinePage.getByRole('checkbox', { name: 'Ekran przekazania tury' })).not.toBeChecked();
+    expect(await offlinePage.evaluate(() => caches.keys())).toEqual(['other-app']);
+    await offlineSettings.getByRole('button', { name: 'Pobierz pliki gry' }).click();
+    await expect(offlineSettings.getByRole('status')).toContainText('Gra jest dostępna bez internetu');
+});
+
 test('ustawienia zapisują język, podpowiedzi i ograniczenie ruchu', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const settings = page.locator('#game-settings');
@@ -897,6 +961,94 @@ test('orientacja podglądu bez dotyku ma pierwszeństwo przed starym ustawieniem
 });
 
 test.describe('mobilny tryb poziomy', () => {
+    test('kolumna planszy dopasowuje się do pól, a panel wykorzystuje resztę szerokości', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        await page.setViewportSize({ width: 795, height: 461 });
+        await page.getByRole('button', { name: 'Ukryj pasek boczny' }).tap();
+
+        const board = page.getByRole('main', { name: 'Plansza' });
+        const widestRow = board.locator('.board-row').nth(2);
+        const sidebar = page.locator('.game-sidebar');
+        const checkBoardFrame = async () => {
+            const { width } = await board.boundingBox();
+            const row = await widestRow.boundingBox();
+            expect(width - row.width).toBeCloseTo(12, 0);
+            return width;
+        };
+
+        const boardWidth = await checkBoardFrame();
+        const sidebarWidth = (await sidebar.boundingBox()).width;
+        expect(sidebarWidth).toBeGreaterThan(240);
+
+        await page.setViewportSize({ width: 950, height: 461 });
+        expect(await checkBoardFrame()).toBeCloseTo(boardWidth, 0);
+        expect((await sidebar.boundingBox()).width).toBeGreaterThan(sidebarWidth + 140);
+
+        await page.setViewportSize({ width: 539, height: 461 });
+        expect(await checkBoardFrame()).toBeLessThan(boardWidth);
+        const game = page.locator('#game');
+        expect(await game.evaluate(element => element.scrollWidth)).toBe(await game.evaluate(element => element.clientWidth));
+    });
+
+    test('ręka mieści najwyżej trzy karty w rzędzie, a ilustracje zachowują proporcje', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        await placeDwarvesWithoutHandover(page);
+        await page.setViewportSize({ width: 795, height: 461 });
+        await page.getByRole('button', { name: 'Ukryj pasek boczny' }).tap();
+
+        const cards = hand(page, 'dragon').locator('.card-front');
+        await expect(cards).toHaveCount(4);
+        await expect.poll(() => cards.first().evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+        const expectThreeColumns = async () => {
+            const [first, second, third, fourth] = await cards.evaluateAll(images =>
+                images.map(image => image.getBoundingClientRect().top));
+            expect(second).toBeCloseTo(first, 0);
+            expect(third).toBeCloseTo(first, 0);
+            expect(fourth).toBeGreaterThan(first);
+        };
+        await expectThreeColumns();
+
+        await page.setViewportSize({ width: 1366, height: 300 });
+        await expectThreeColumns();
+        const image = await cards.first().evaluate(element => {
+            const { width, height } = element.getBoundingClientRect();
+            return { height, proportionalHeight: width * element.naturalHeight / element.naturalWidth };
+        });
+        expect(image.height).toBeGreaterThan(300);
+        expect(image.height).toBeCloseTo(image.proportionalHeight, 0);
+    });
+
+    test('panel tury pokazuje ikonę aktywnej strony i pozostaje u dołu podczas przewijania', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile');
+        await placeDwarvesWithoutHandover(page);
+        await page.setViewportSize({ width: 795, height: 461 });
+
+        const game = page.locator('#game');
+        const panel = page.getByRole('complementary', { name: 'Tura i akcje' });
+        const icon = panel.locator('.toolbox__turn-icon');
+        const title = panel.locator('.toolbox__turn-title');
+        await expect(panel.getByRole('heading', { name: 'Ruch smoka' })).toBeVisible();
+        await expect(title).toBeHidden();
+        await expect(icon).toHaveCSS('background-image', /dragon.*\.webp/);
+        await expect(panel.getByText('Runda', { exact: true })).toBeVisible();
+        await expect(panel.getByText('Ruch', { exact: true })).toBeVisible();
+
+        const panelBottom = () => panel.evaluate(element => Math.round(element.getBoundingClientRect().bottom));
+        await expect.poll(panelBottom).toBe(457);
+        await game.evaluate(element => element.scrollTo(0, element.scrollHeight));
+        await expect.poll(() => game.evaluate(element => element.scrollTop)).toBeGreaterThan(30);
+        await expect.poll(panelBottom).toBe(457);
+        const draw = panel.getByRole('button', { name: 'Dobierz dwie karty' });
+        await expect(draw).toBeInViewport({ ratio: 1 });
+        await draw.tap();
+
+        await expect(panel.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeVisible();
+        await expect(title).toBeHidden();
+        await expect(icon).toHaveCSS('background-image', /dwarf3.*\.webp/);
+        await expect(panel.getByRole('button', { name: 'Użyj furii (−1 życia)' })).toBeVisible();
+        await expect.poll(panelBottom).toBe(457);
+    });
+
     test.use({ hasTouch: true });
 
     test('przełącza pełny ekran oraz udostępnia kolor paska i tryb aplikacji', async ({ page }, testInfo) => {
@@ -974,8 +1126,13 @@ test.describe('mobilny tryb poziomy', () => {
         await startTurn.tap();
 
         await expect(dragon.getByText('W ręce 6 / 6')).toBeVisible();
+        const panel = page.getByRole('complementary', { name: 'Tura i akcje' });
+        const cardHeading = dragon.locator('.cards__header');
         await expect.poll(() => handTop(dragon)).toBeLessThanOrEqual(10);
         expect(await handTop(dragon)).toBeGreaterThanOrEqual(0);
+        await expect(cardHeading).toBeInViewport({ ratio: 1 });
+        const { y, height } = await cardHeading.boundingBox();
+        expect(y + height).toBeLessThan((await panel.boundingBox()).y);
         expect(await handTop(dwarves)).toBeGreaterThan(await handTop(dragon));
     });
 
@@ -1030,7 +1187,7 @@ test.describe('mobilny tryb poziomy', () => {
         expect((await header.boundingBox()).x).toBe(0);
         const setupBounds = await setup.boundingBox();
         expect(setupBounds.x).toBeGreaterThan(expandedBoard.x + expandedBoard.width);
-        expect(setupBounds.width).toBeLessThan(225);
+        expect(setupBounds.width).toBeGreaterThan(225);
         expect((await field(page, 10).boundingBox()).width).toBeGreaterThan(79);
         expect(expandedBoard.y + expandedBoard.height).toBeLessThan(390);
 

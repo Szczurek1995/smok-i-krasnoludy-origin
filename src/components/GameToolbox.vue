@@ -1,24 +1,26 @@
 <template>
-    <div class="toolbox">
-        <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
-            @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()"
-            @confirm-setup="game.confirmSetup()" />
-        <GameHints v-if="settings.preferences.hints && !handsCovered" />
+    <div ref="sidebar" class="game-sidebar">
+        <div class="toolbox">
+            <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
+                @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()"
+                @confirm-setup="game.confirmSetup()" />
+            <GameHints v-if="settings.preferences.hints && !handsCovered" />
+        </div>
+
+        <section v-if="!game.canConfirmSetup" class="cards"
+            :aria-label="game.activeSide === null ? settings.messages.cards.setup : settings.messages.cards.title">
+            <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
+            <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="game.discardSelection"
+                :locked="cardActionsLocked" :covered="handsCovered" @select="game.selectCard" />
+        </section>
+
+        <CharacterStatus v-if="!settings.mobile || game.activeSide !== null"
+            :characters="game.arrayCharacters" :dragon-wounds="game.dragonWounds" />
     </div>
-
-    <section v-if="!game.canConfirmSetup" class="cards"
-        :aria-label="game.activeSide === null ? settings.messages.cards.setup : settings.messages.cards.title">
-        <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
-        <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="game.discardSelection"
-            :locked="cardActionsLocked" :covered="handsCovered" @select="game.selectCard" />
-    </section>
-
-    <CharacterStatus v-if="!settings.mobile || game.activeSide !== null"
-        :characters="game.arrayCharacters" :dragon-wounds="game.dragonWounds" />
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { canSelectCardAction, getPlayableActions } from '@/game/cardRules.js';
 import { getUnplacedDwarves } from '@/game/characters.js';
 import { canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
@@ -34,6 +36,20 @@ import TurnControls from './TurnControls.vue';
 defineProps({ handsCovered: Boolean });
 const game = useGameStore();
 const settings = useSettingsStore();
+const sidebar = ref(null);
+let turnPanelObserver;
+
+onMounted(() => {
+    if (!window.ResizeObserver) return;
+    const panel = sidebar.value.querySelector('.toolbox__inner');
+    // Leave room for the sticky turn controls when scrolling to cards.
+    turnPanelObserver = new ResizeObserver(() => {
+        sidebar.value.style.setProperty('--turn-panel-height', `${panel.offsetHeight}px`);
+    });
+    turnPanelObserver.observe(panel, { box: 'border-box' });
+});
+onBeforeUnmount(() => turnPanelObserver?.disconnect());
+
 const cardActionsLocked = computed(() => Boolean(game.pendingCombat) || game.doubleMove > 1);
 const turn = computed(() => ({
     round: game.round,

@@ -65,6 +65,10 @@ select:focus-visible {
     padding: 20px clamp(14px, 2.25vw, 36px) 16px;
 }
 
+.game-sidebar {
+    display: contents;
+}
+
 .game-masthead {
     grid-area: masthead;
     display: flex;
@@ -285,19 +289,19 @@ select:focus-visible {
         width: 17px;
     }
 
-    .game > .cards {
+    .game-sidebar > .cards {
         order: 1;
     }
 
-    .game > .toolbox > * {
+    .game-sidebar > .toolbox > * {
         order: 2;
     }
 
-    .game > .characters-life {
+    .game-sidebar > .characters-life {
         order: 3;
     }
 
-    .game > .toolbox > .toolbox__inner--compact {
+    .game-sidebar > .toolbox > .toolbox__inner--compact {
         order: 4;
         margin-block-start: auto;
     }

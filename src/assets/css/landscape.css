@@ -1,7 +1,7 @@
 :root[data-game-landscape] {
     --landscape-width: 100dvw;
     --landscape-height: 100dvh;
-    --landscape-controls-width: clamp(154px, var(--landscape-width) * .26, 240px);
+    --landscape-controls-min-width: clamp(154px, var(--landscape-width) * .26, 240px);
 }
 
 :root[data-game-landscape] body {
@@ -13,10 +13,19 @@
     --game-gap: 6px;
     --game-padding: 4px;
     --masthead-width: 52px;
+    --board-padding: 5px;
+    --board-border-width: 1px;
+    --board-frame: calc(2 * (var(--board-padding) + var(--board-border-width)));
+    --board-hex-gap: 3px;
+    --board-row-gaps: calc(4 * var(--board-hex-gap));
+    --board-room-height: calc(var(--landscape-height) - 2 * var(--game-padding) - var(--board-frame) - 2px);
+    /* The widest row has five fields, and the overlapping rows are four field heights tall. */
+    --board-hex-width-limit: calc((var(--board-room-height) - var(--board-row-gaps)) * .91 / 4);
+    --board-width-limit: calc(5 * var(--board-hex-width-limit) + var(--board-row-gaps) + var(--board-frame));
     display: grid;
-    grid-template-columns: var(--masthead-width) minmax(0, 1fr) var(--landscape-controls-width);
-    grid-template-areas: "masthead board toolbox" "masthead board guide" "masthead board hands" "masthead board hints" "masthead board roster";
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-columns: var(--masthead-width) minmax(0, var(--board-width-limit)) minmax(var(--landscape-controls-min-width), 1fr);
+    grid-template-areas: "masthead board sidebar";
+    grid-template-rows: auto;
     align-items: start;
     gap: var(--game-gap);
     width: var(--landscape-width);
@@ -114,43 +123,65 @@
 }
 
 :root[data-game-landscape] .game-board {
-    --board-padding: 5px;
     padding: var(--board-padding);
+    border-width: var(--board-border-width);
 }
 
 :root[data-game-landscape] .game-board__surface {
-    --hex-gap: 3px;
-    --row-gaps: calc(4 * var(--hex-gap));
-    /* Five fields across, with the five overlapping rows adding up to four field heights. */
-    --board-room-height: calc(var(--landscape-height) - 2 * var(--game-padding) - 2 * var(--board-padding) - 4px);
-    --hex-width: min((100cqi - var(--row-gaps)) / 5, (var(--board-room-height) - var(--row-gaps)) * .91 / 4);
+    --hex-gap: var(--board-hex-gap);
+    --hex-width: min((100cqi - var(--board-row-gaps)) / 5, var(--board-hex-width-limit));
 }
 
 :root[data-game-landscape] .game-board__keyboard {
     display: none;
 }
 
+:root[data-game-landscape] .game-sidebar {
+    display: flex;
+    grid-area: sidebar;
+    align-self: stretch;
+    flex-direction: column;
+    gap: var(--game-gap);
+    min-width: 0;
+}
+
 :root[data-game-landscape] .toolbox {
     display: contents;
 }
 
+:root[data-game-landscape] :is(.toolbox__inner, .game-hints__instruction, .cards) {
+    order: 0;
+}
+
 :root[data-game-landscape] .toolbox__inner {
-    grid-area: toolbox;
     gap: 5px;
     padding: 6px;
 }
 
+:root[data-game-landscape] .toolbox__inner--with-icon {
+    position: sticky;
+    z-index: 4;
+    inset-block-end: env(safe-area-inset-bottom, 0px);
+    order: 3;
+    margin-block-start: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+}
+
+:root[data-game-landscape] .toolbox__inner--with-icon :is(.toolbox__actions, .toolbox__messages) {
+    grid-column: 1 / -1;
+}
+
+:root[data-game-landscape] .toolbox__messages {
+    display: grid;
+}
+
+:root[data-game-landscape] .game-sidebar :is(.cards__wrapper, .cards__wrapper button) {
+    scroll-margin-block-end: calc(var(--turn-panel-height, 0px) + var(--game-gap));
+}
+
 :root[data-game-landscape] .toolbox__header {
     font-size: 16px;
-}
-
-:root[data-game-landscape] .toolbox__progress {
-    gap: 4px;
-    margin: 0;
-}
-
-:root[data-game-landscape] .toolbox__progress div {
-    padding: 3px 5px;
 }
 
 :root[data-game-landscape] .toolbox__actions {
@@ -170,7 +201,7 @@
 }
 
 :root[data-game-landscape] .game-hints {
-    grid-area: hints;
+    order: 1;
 }
 
 :root[data-game-landscape] .cards {
@@ -182,13 +213,13 @@
     display: grid;
     align-items: start;
     gap: 5px;
-    padding: 6px;
+    padding: 8px;
 }
 
 :root[data-game-landscape] .cards__entries {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
 }
 
@@ -205,7 +236,8 @@
     padding: 0;
 }
 
-:root[data-game-landscape] .cards__header h2 {
+:root[data-game-landscape] .cards__header h2,
+:root[data-game-landscape] .characters-life>h2 {
     font-size: 15px;
 }
 
@@ -240,7 +272,7 @@
     transform: none;
 }
 
-:root[data-game-landscape] .cards .card__types-wrapper > button {
+:root[data-game-landscape] .cards .card__types-wrapper>button {
     flex: 1;
     min-width: 0;
     min-height: 44px;
@@ -250,7 +282,7 @@
     overflow-wrap: anywhere;
 }
 
-:root[data-game-landscape] .cards .card__types-wrapper > .card__deselect {
+:root[data-game-landscape] .cards .card__types-wrapper>.card__deselect {
     flex: 0 0 40px;
     font-size: 20px;
     line-height: 1;
@@ -278,7 +310,8 @@
 }
 
 :root[data-game-landscape] .characters-life {
-    padding: 6px;
+    order: 2;
+    padding: 8px;
 }
 
 :root[data-game-landscape] .characters-life__list {

@@ -12,6 +12,9 @@
 
 .toolbox__turn-icon {
     display: none;
+    flex: 0 0 26px;
+    aspect-ratio: 1;
+    background: var(--figure) center / contain no-repeat;
 }
 
 .toolbox__messages {
@@ -74,6 +77,40 @@
     color: var(--gold-light);
     font-weight: 650;
     font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px), (orientation: landscape) {
+    .toolbox__turn-icon {
+        display: block;
+    }
+
+    .toolbox__inner--with-icon .toolbox__turn-title {
+        display: none;
+    }
+
+    .toolbox__inner--with-icon .toolbox__header::before {
+        content: none;
+    }
+
+    .toolbox__inner--with-icon .toolbox__progress {
+        gap: 4px;
+        margin: 0;
+    }
+
+    .toolbox__inner--with-icon .toolbox__progress div {
+        flex-direction: column;
+        gap: 0;
+        padding: 3px 5px;
+        line-height: 1.2;
+    }
+
+    .toolbox__inner--with-icon .toolbox__progress dt {
+        font-size: 10px;
+    }
+
+    .toolbox__inner--with-icon .toolbox__progress dd {
+        font-size: 12px;
+    }
 }
 
 .toolbox__desc,
@@ -244,41 +281,6 @@
         min-height: 56px;
         padding: 5px;
         border-color: color-mix(in srgb, var(--turn) 60%, var(--line));
-    }
-
-    .toolbox__inner--compact .toolbox__turn-title {
-        display: none;
-    }
-
-    .toolbox__inner--compact .toolbox__header::before {
-        content: none;
-    }
-
-    .toolbox__turn-icon {
-        display: block;
-        flex: 0 0 26px;
-        aspect-ratio: 1;
-        background: var(--figure) center / contain no-repeat;
-    }
-
-    .toolbox__inner--compact .toolbox__progress {
-        gap: 4px;
-        margin: 0;
-    }
-
-    .toolbox__inner--compact .toolbox__progress div {
-        flex-direction: column;
-        gap: 0;
-        padding: 3px 5px;
-        line-height: 1.2;
-    }
-
-    .toolbox__inner--compact .toolbox__progress dt {
-        font-size: 10px;
-    }
-
-    .toolbox__inner--compact .toolbox__progress dd {
-        font-size: 12px;
     }
 
     .toolbox__inner--compact .toolbox__actions {

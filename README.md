@@ -23,6 +23,14 @@ Jeśli instalator zgłosi błąd `EPERM`, zamknij terminal, w którym działa gr
 
 Kliknij dwukrotnie plik [`game.cmd`](game.cmd). Uruchomi on lokalny serwer i otworzy grę w domyślnej przeglądarce, zwykle pod adresem `http://localhost:4173`. Przy kolejnych uruchomieniach wystarczy dwuklik. Po zmianach w kodzie wykonaj ponownie `npm run build`, żeby odświeżyć gotową wersję gry.
 
+### Gra offline w przeglądarce
+
+Otwórz opublikowaną grę z dostępem do internetu. W **Ustawieniach → Gra offline** wybierz **Pobierz pliki gry** (około 2 MB). Po komunikacie o gotowości możesz otworzyć ten sam adres bez połączenia w tej samej przeglądarce. Po pobraniu gry strony instrukcji zapisują się w miarę wczytywania online. Aby mieć całą instrukcję offline, przejrzyj wszystkie strony w wybranym języku.
+
+W tym samym miejscu możesz wybrać **Usuń pliki offline**, aby zwolnić miejsce zajmowane przez grę i pobrane strony instrukcji. Po usunięciu plików do ponownego otwarcia gry potrzebne będzie połączenie. Jeśli gra udostępni nową wersję, zamknij wszystkie jej karty i otwórz ją ponownie, aby przeglądarka mogła zaktualizować pobrane pliki.
+
+Po przygotowaniu gry przez `install-game.cmd` możesz też uruchamiać ją przez `game.cmd` bez internetu.
+
 ### Tryb deweloperski
 
 W terminalu przejdź do katalogu projektu i wykonaj poniższe polecenia.
