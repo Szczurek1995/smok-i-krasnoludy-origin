@@ -235,7 +235,7 @@ select:focus-visible {
     .game-masthead--collapsed .game-masthead__toggle {
         position: absolute;
         inset-block-start: calc(-1 * var(--game-padding));
-        inset-inline-start: 0;
+        inset-inline-start: 6px;
     }
 
     .game-masthead__mark {

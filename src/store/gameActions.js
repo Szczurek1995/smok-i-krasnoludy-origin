@@ -2,9 +2,9 @@ import { getDragonWoundPlan, getWoundOptions } from '@/game/dragonAbilities.js';
 import { getDefenseCards, getUnblockedDamage } from '@/game/combat.js';
 import { findCharacter, findSelectedCharacter, selectCharacter } from '@/game/characters.js';
 import { findCharacterField, findField } from '@/game/board.js';
-import { canCastNet, canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
+import { canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
 import { disableCrossbowCards, discardCard, drawCards, getActiveCards, HAND_LIMIT } from '@/game/cards.js';
-import { getSelectedMoveCard } from '@/game/cardRules.js';
+import { canSelectCardAction, getSelectedMoveCard } from '@/game/cardRules.js';
 import { checkTurnEnd, getTurnMoveLimit, nextTurn } from '@/game/turn.js';
 import { changeSelectedCard, clearSelectedCard, playCardOnField } from './cardActions.js';
 
@@ -163,11 +163,18 @@ export default {
             checkTurnEnd(this);
         }
     },
-    castNet(cardId) {
-        if (this.result || this.pendingCombat || this.discardSelection || !canCastNet(this)) return;
+    confirmNet(accepted) {
+        const pending = this.pendingCombat;
+        if (pending?.stage !== 'net') return;
+
+        this.pendingCombat = null;
+        if (!accepted || this.result || this.discardSelection) return;
+
+        const card = this.dwarvesCards?.find(entry => entry.id === pending.cardId);
+        if (!card || !canSelectCardAction(this, card, 'dwarves', 'net')) return;
 
         this.dragonTrapped = true;
-        this.finishMove(cardId);
+        this.finishMove(card.id);
     },
     escapeNet() {
         if (!canEscapeNet(this) || this.result || this.pendingCombat || this.discardSelection) return;

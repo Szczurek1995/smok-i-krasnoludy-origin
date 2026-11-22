@@ -16,6 +16,7 @@ export const getCombatPrompt = (state) => {
     if (!combat) return null;
 
     const { stage, targets, reactions } = combat;
+    if (stage === 'net') return { stage };
     if (stage === 'attack') return { stage, targetNames: [...new Set(targets)], hitCount: targets.length };
     if (stage === 'defense') return {
         stage,

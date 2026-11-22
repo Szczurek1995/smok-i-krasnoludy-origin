@@ -147,6 +147,55 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await expectBoardLocked(page);
 });
 
+test('mobilne akcje mieszczą się na karcie i pozwalają ją odznaczyć', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile');
+    await placeDwarves(page);
+    await arrangeAdjacentDwarf(page);
+
+    const card = hand(page, 'dragon').locator('.card').first();
+    const select = card.getByRole('button', { name: /^Karta 1\. Atak/ });
+    const attack = card.getByRole('button', { name: 'Atak', exact: true });
+    const move = card.getByRole('button', { name: 'Ruch', exact: true });
+    const deselect = card.getByRole('button', { name: 'Odznacz kartę' });
+    const position = () => card.evaluate(element => {
+        const { x, top } = element.getBoundingClientRect();
+        return { x, y: top + window.scrollY };
+    });
+
+    for (const width of [320, 615]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(attack).toBeHidden();
+        const initialPosition = await position();
+        await select.click();
+        await expect(attack).toBeEnabled();
+        await expect(select).toHaveAttribute('aria-pressed', 'true');
+        expect(await position()).toEqual(initialPosition);
+        await expect(card).toHaveCSS('transform', 'none');
+
+        const bounds = await card.boundingBox();
+        let previousBottom = bounds.y;
+        for (const button of [attack, move, deselect]) {
+            const { x, y, width, height } = await button.boundingBox();
+            expect(height).toBeGreaterThanOrEqual(44);
+            expect(x).toBeGreaterThanOrEqual(bounds.x);
+            expect(x + width).toBeLessThanOrEqual(bounds.x + bounds.width);
+            expect(y).toBeGreaterThanOrEqual(previousBottom);
+            expect(y + height).toBeLessThanOrEqual(bounds.y + bounds.height);
+            previousBottom = y + height;
+        }
+
+        await move.click();
+        await expect(move).toHaveAttribute('aria-pressed', 'true');
+        await expect(readyField(page)).toBeEnabled();
+        await deselect.click();
+        await expect(select).toBeFocused();
+        await expect(select).toHaveAttribute('aria-pressed', 'false');
+        await expect(deselect).toBeHidden();
+        await expectBoardLocked(page);
+    }
+    await expect(hand(page, 'dragon').getByText('Zużyte 0 / 38')).toBeVisible();
+});
+
 test('strzałki zapętlają fokus między dostępnymi kartami aktywnej ręki', async ({ page }) => {
     await placeDwarves(page);
     await page.evaluate(() => {
@@ -201,9 +250,26 @@ test('furia, sieć i ruch dwóch krasnoludów z klawiatury', async ({ page }) =>
     await draw(page);
     await activate(page, page.getByRole('button', { name: /^Użyj furii/ }), 'Shift+Tab');
 
-    await expect(page.getByText('Furia daje krasnoludom dodatkową akcję w tej turze.')).toBeVisible();
-    await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Sieć/ })).toBeFocused();
+    const turn = page.getByRole('complementary', { name: 'Tura i akcje' });
+    await expect(turn.getByRole('status').filter({ hasText: /^Furia (aktywna|daje krasnoludom dodatkową akcję w tej turze\.)$/ }))
+        .toBeVisible();
+    const netCard = hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Sieć/ });
+    await expect(netCard).toBeFocused();
     await page.keyboard.press('Enter');
+    const netDialog = page.getByRole('dialog', { name: 'Użyć sieci?' });
+    const useNet = netDialog.getByRole('button', { name: 'Użyj sieci', exact: true });
+    await expect(netDialog.getByRole('button', { name: 'Anuluj', exact: true })).toBeFocused();
+    await expect(field(page, 10)).toHaveAttribute('aria-label', 'Pole 10, Smok');
+    await page.keyboard.press('Escape');
+    await expect(netDialog).toBeHidden();
+    await expect(netCard).toBeFocused();
+    await expect(field(page, 10)).toHaveAccessibleName('Pole 10, Smok');
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await expect(useNet).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(netDialog).toBeHidden();
     await expect(field(page, 10)).toHaveAccessibleName('Pole 10, Smok, sieć');
 
     await expect(hand(page, 'dwarves').getByRole('button', { name: /^Karta 1\. Ruch dwóch krasnoludów/ })).toBeFocused();

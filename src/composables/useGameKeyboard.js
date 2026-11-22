@@ -77,8 +77,8 @@ export const useGameKeyboard = (game) => {
         await nextTick();
         if (!usingKeyboard || game.pendingCombat || game.result || openDialog()) return;
 
-        // Keep the focused card when the player changes their discard selection.
-        if (game.discardSelection && !discardReady.value && document.activeElement?.matches('.card__select:enabled')) return;
+        const keepCardFocus = game.discardSelection ? !discardReady.value : !selectedCard.value;
+        if (keepCardFocus && document.activeElement?.matches('.card__select:enabled')) return;
         nextStep()?.focus();
     }, { flush: 'post' });
 

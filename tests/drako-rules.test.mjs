@@ -471,16 +471,41 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
     test('sieć działa z oddali i nie pozwala na obronę kartą', () => {
         const game = position({ turn: 'dwarves', dragon: [12], dwarves: [0] });
         select(game, 0, 'net');
+        assert.equal(game.combatPrompt.stage, 'net');
+        assert.equal(game.dragonTrapped, false);
+        assert.equal(game.spentCards.dwarves, 0);
+        assert.equal(game.numberOfMoves, 1);
+        game.confirmNet(true);
         assert.equal(game.dragonTrapped, true);
         assert.equal(game.pendingCombat, null);
         assert.equal(game.dragonCards.length, 1);
         assert.equal(game.spentCards.dwarves, 1);
+        assert.equal(game.numberOfMoves, 2);
+    });
+
+    test('anulowanie sieci z karty wielofunkcyjnej zachowuje kartę, ruch i wybraną akcję', () => {
+        const game = position({ turn: 'dwarves', dwarves: [35] });
+        select(game, 35, 'move');
+        select(game, 35, 'net');
+        assert.equal(game.combatPrompt.stage, 'net');
+        game.finishSelectedMove();
+        game.randomizeCards();
+        game.confirmNet(false);
+
+        assert.equal(game.pendingCombat, null);
+        assert.equal(game.dragonTrapped, false);
+        assert.equal(game.numberOfMoves, 1);
+        assert.equal(game.spentCards.dwarves, 0);
+        assert.deepEqual(game.dwarvesCards.map(entry => entry.id), ['35']);
+        assert.equal(game.dwarvesCards[0].selected, true);
+        assert.equal(game.dwarvesCards[0].chosen, 'move');
     });
 
     test('sieć nie działa po śmierci krasnoluda z siecią', () => {
         const game = position({ turn: 'dwarves', dwarves: [0], squares: [10, 8, null, 17] });
         game.arrayCharacters.find(character => character.name === 'dwarf2').life = 0;
         select(game, 0, 'net');
+        assert.equal(game.pendingCombat, null);
         assert.equal(game.dragonTrapped, false);
         assert.equal(game.spentCards.dwarves, 0);
     });
@@ -525,6 +550,7 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
         const game = position({ turn: 'dwarves', dragon: [1, 2, 4, 22, 28], dwarves: [0], squares: [10, 5, 12, 17] });
         game.randomizeCards();
         select(game, 0, 'net');
+        game.confirmNet(true);
         assert.equal(game.activeSide, 'dragon');
         assert.equal(game.dragonTrapped, true);
 

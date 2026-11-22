@@ -82,7 +82,7 @@
     background: #24231b;
     box-shadow: 0 3px 7px rgba(0, 0, 0, 0.4);
     cursor: pointer;
-    transition: transform 160ms ease, border-color 160ms ease;
+    transition: border-color 160ms ease;
 }
 
 .cards .card.disabled {
@@ -93,7 +93,6 @@
 .cards .card:not(.disabled):hover,
 .cards .card.active {
     border-color: var(--gold-light);
-    transform: translateY(-4px);
 }
 
 .cards .card.active,
@@ -116,7 +115,7 @@
 }
 
 .cards .card__types-wrapper {
-    display: none;
+    display: flex;
     position: absolute;
     z-index: 3;
     bottom: calc(100% + 2px);
@@ -130,7 +129,7 @@
     transform: translateX(-50%);
 }
 
-.cards .card__types-wrapper> :is(div, button) {
+.cards .card__types-wrapper > button {
     padding: 4px 6px;
     border: 0;
     border-radius: 3px;
@@ -139,20 +138,22 @@
     font-size: 11px;
     font-weight: 650;
     white-space: nowrap;
+    cursor: pointer;
 }
 
-.cards .card__types-wrapper> :is(div, button):not(:disabled):hover,
-.cards .card__types-wrapper> :is(div, button).active {
+.cards .card__types-wrapper > button:enabled:hover,
+.cards .card__types-wrapper > button.active {
     background: var(--gold);
     color: #22180c;
 }
 
-.cards .card__types-wrapper> :is(div, button):disabled {
+.cards .card__types-wrapper > button:disabled {
     opacity: 0.5;
+    cursor: default;
 }
 
-.cards .card.active .card__types-wrapper {
-    display: flex;
+.cards .card__types-wrapper > .card__deselect:not(:hover) {
+    background: #25271f;
 }
 
 .cards .card__img-wrapper {
@@ -221,6 +222,28 @@
 
     .cards__wrapper.disabled {
         order: 1;
+    }
+
+    .cards__wrapper:not(.cards__wrapper--discarding) .card {
+        min-width: 96px;
+    }
+
+    .cards .card__types-wrapper {
+        inset: 0;
+        flex-direction: column;
+        justify-content: center;
+        padding: 3px;
+        gap: 3px;
+        border: 0;
+        border-radius: inherit;
+        background: rgb(16 19 17 / 86%);
+        box-shadow: none;
+        transform: none;
+    }
+
+    .cards .card__types-wrapper > button {
+        min-height: 44px;
+        font-size: 13px;
     }
 }
 

@@ -39,7 +39,7 @@ export const changeSelectedCard = (state, card) => {
     if (card.chosen && !canSelectCardAction(state, searchCard, group, card.chosen)) return;
     if (!card.chosen && group === 'dragon' && isDragonCardBlocked(state, searchCard)) return;
     if (group === 'dwarves' && card.chosen === 'net') {
-        state.castNet(searchCard.id);
+        state.pendingCombat = { stage: 'net', cardId: searchCard.id };
         return;
     }
 

@@ -1,8 +1,10 @@
 <template>
     <dialog id="game-modal-card" ref="dialog" class="game-modal" aria-labelledby="game-modal-title"
-        data-arrow-navigation @cancel.prevent="cancelAttack">
+        :aria-describedby="stage === 'net' ? 'game-net-confirmation' : null"
+        data-arrow-navigation @cancel.prevent="answerConfirmation(false)">
         <div class="game-modal__inner">
-            <button type="button" class="button close" v-show="stage === 'attack'" aria-label="Anuluj atak" @click="cancelAttack">
+            <button v-show="isConfirmation" type="button" class="button close"
+                :aria-label="stage === 'net' ? 'Anuluj użycie sieci' : 'Anuluj atak'" @click="answerConfirmation(false)">
                 &#x2715;
             </button>
             <h2 id="game-modal-title" class="game-modal__header">{{ title }}</h2>
@@ -11,6 +13,9 @@
                 <p v-if="confirmation?.targetNames?.length > 1">Postacie objęte atakiem to {{ confirmation.targetNames.map(name => characterLabels[name]).join(', ') }}.</p>
                 <p v-else-if="confirmation?.hitCount > 1">Smok musi obronić się przed dwoma osobnymi trafieniami.</p>
             </div>
+            <p v-else-if="stage === 'net'" id="game-net-confirmation" class="game-modal__text game-modal__text--small">
+                Sieć unieruchomi smoka. Użycie karty kosztuje jedną akcję krasnoludów.
+            </p>
             <div class="game-modal__text game-modal__text--small" v-if="stage === 'defense'">
                 Czy chcesz obronić tę postać przed atakiem?
                 <strong v-if="confirmation?.targetName">{{ characterLabels[confirmation.targetName] }}</strong>
@@ -43,9 +48,9 @@
                     <button class="button accept" :disabled="selectedDefenseId === null" @click="game.chooseDefense(selectedDefenseId)">TAK</button>
                     <button class="button cancel" @click="game.chooseDefense(null)">NIE</button>
                 </template>
-                <template v-else-if="stage === 'attack'">
-                    <button class="button accept" @click="game.confirmAttack(true)">TAK</button>
-                    <button ref="attackControl" class="button cancel" @click="cancelAttack">NIE</button>
+                <template v-else-if="isConfirmation">
+                    <button class="button accept" @click="answerConfirmation(true)">{{ stage === 'net' ? 'Użyj sieci' : 'TAK' }}</button>
+                    <button ref="declineControl" class="button cancel" @click="answerConfirmation(false)">{{ stage === 'net' ? 'Anuluj' : 'NIE' }}</button>
                 </template>
             </div>
         </div>
@@ -62,17 +67,23 @@ import { useGameStore } from '@/store/game.js';
 const game = useGameStore();
 const { combatPrompt: confirmation } = storeToRefs(game);
 const stage = computed(() => confirmation.value?.stage);
+const isConfirmation = computed(() => stage.value === 'attack' || stage.value === 'net');
 const selectedDefenseId = ref(null);
 const selectedWoundId = ref(null);
 const dialog = ref(null);
-const attackControl = ref(null);
+const declineControl = ref(null);
 const defenseControl = ref(null);
 const woundControl = ref(null);
 let previousFocus = null;
 
-const cancelAttack = () => {
-    if (stage.value === 'attack') game.confirmAttack(false);
+const answerConfirmation = (accepted) => {
+    if (stage.value === 'net') game.confirmNet(accepted);
+    else if (stage.value === 'attack') game.confirmAttack(accepted);
 };
+
+watch(stage, (current, previous) => {
+    if (current && !previous) previousFocus = document.activeElement;
+}, { flush: 'sync' });
 
 watch(confirmation, (pending) => {
     selectedDefenseId.value = pending?.defenseCards?.[0]?.id ?? null;
@@ -92,15 +103,12 @@ watch(confirmation, (pending) => {
         return;
     }
 
-    if (!dialog.value.open) {
-        previousFocus = document.activeElement;
-        dialog.value.showModal();
-    }
-    const control = { attack: attackControl, defense: defenseControl, wounds: woundControl }[pending.stage];
+    if (!dialog.value.open) dialog.value.showModal();
+    const control = { attack: declineControl, net: declineControl, defense: defenseControl, wounds: woundControl }[pending.stage];
     control?.value?.focus();
 }, { flush: 'post' });
 
-const title = computed(() => ({ attack: 'Atak', defense: 'Obrona', wounds: 'Obrażenia smoka' })[stage.value]);
+const title = computed(() => ({ attack: 'Atak', net: 'Użyć sieci?', defense: 'Obrona', wounds: 'Obrażenia smoka' })[stage.value]);
 const modeHint = computed(() => getConfirmationHint(stage.value));
 </script>
 

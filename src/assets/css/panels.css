@@ -219,6 +219,7 @@
 }
 
 @media (max-width: 700px) {
+
     /* The turn controls stick within the full game, including the board and hands. */
     .toolbox {
         --turn-dock-inset: max(10px, env(safe-area-inset-bottom));
@@ -308,10 +309,17 @@
         flex-wrap: wrap;
         gap: 2px 8px;
         padding-inline: 5px;
+        justify-content: center;
     }
 
     .toolbox__inner--compact .toolbox__desc {
         font-size: 11px;
+        border-right: 1px solid var(--line);
+        padding-inline-end: 8px;
+    }
+
+    .toolbox__inner--compact .toolbox__desc:last-child {
+        border-right: 0;
     }
 
     .characters-life__list {
