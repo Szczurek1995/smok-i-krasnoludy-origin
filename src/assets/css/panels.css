@@ -247,7 +247,7 @@
         position: sticky;
         z-index: 9;
         bottom: var(--turn-dock-inset);
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: auto auto minmax(0, 1fr);
         align-items: center;
         gap: 4px 6px;
         min-height: var(--turn-dock-height);
@@ -255,17 +255,14 @@
         border-color: color-mix(in srgb, var(--turn) 60%, var(--line));
     }
 
-    .toolbox__inner--compact .toolbox__header {
-        grid-column: 1 / -1;
+    .toolbox__inner--compact .toolbox__header::before {
+        content: none;
     }
 
-    .toolbox__inner--compact .toolbox__header:not(:focus) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+    .toolbox__turn-icon {
+        flex: 0 0 26px;
+        aspect-ratio: 1;
+        background: var(--figure) center / contain no-repeat;
     }
 
     .toolbox__inner--compact .toolbox__progress {
@@ -290,7 +287,7 @@
 
     .toolbox__inner--compact .toolbox__actions {
         grid-auto-flow: column;
-        grid-auto-columns: 1fr;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 4px;
         margin: 0;
     }
@@ -300,6 +297,7 @@
         min-height: 44px;
         padding: 4px;
         font-size: 11px;
+        overflow-wrap: anywhere;
     }
 
     .toolbox__inner--compact .toolbox__messages {

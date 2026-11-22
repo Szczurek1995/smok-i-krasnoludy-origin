@@ -224,7 +224,8 @@
         order: 1;
     }
 
-    .cards__wrapper:not(.cards__wrapper--discarding) .card {
+    .cards .card {
+        --cards-per-row: 6;
         min-width: 96px;
     }
 

@@ -8,7 +8,7 @@
         </div>
         <button type="button" class="button game-masthead__toggle" aria-controls="game-masthead-content"
             :aria-expanded="!collapsed" :aria-label="collapsed ? header.expand : header.collapse"
-            @click="collapsed = !collapsed">
+            @click="settings.preferences.headerCollapsed = !collapsed">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path :d="collapsed ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'" />
@@ -18,13 +18,13 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useSettingsStore } from '@/store/settings.js';
 import GameRulebook from './GameRulebook.vue';
 import GameSettings from './GameSettings.vue';
 
-const collapsed = ref(false);
 const settings = useSettingsStore();
+const collapsed = computed(() => settings.preferences.headerCollapsed);
 const title = computed(() => settings.messages.title);
 const header = computed(() => settings.messages.header);
 </script>

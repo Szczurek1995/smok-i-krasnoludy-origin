@@ -1,7 +1,6 @@
 <template>
     <div class="cards__wrapper" :class="[`cards__wrapper--${hand.side}`, {
-        disabled: !hand.active, 'cards__wrapper--discarding': hand.active && discardSelection,
-        'cards__wrapper--covered': covered
+        disabled: !hand.active, 'cards__wrapper--covered': covered
     }]"
         :data-guide="`hand-${hand.side}`" :style="handStyle" @keydown="navigateCards">
         <div class="cards__header">

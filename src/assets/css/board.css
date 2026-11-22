@@ -335,6 +335,10 @@
     .game-board__surface {
         --hex-width: 17.6cqi;
     }
+
+    .game-board__keyboard {
+        display: none;
+    }
 }
 
 :root[data-reduced-motion] :is(.field, .board-piece, .board-piece__body, .board-piece-enter-active, .board-piece-leave-active) {

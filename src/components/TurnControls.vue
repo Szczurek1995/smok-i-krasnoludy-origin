@@ -2,7 +2,11 @@
     <span ref="anchor" class="toolbox__anchor" aria-hidden="true"></span>
     <aside class="toolbox__inner" :aria-label="copy.title"
         :class="{ 'toolbox__inner--compact': compact, 'toolbox__inner--dragon': turn.activeSide === 'dragon' }">
-        <h2 class="toolbox__header" tabindex="-1">{{ turnTitle }}</h2>
+        <h2 class="toolbox__header" tabindex="-1" :aria-label="compact ? turnTitle : undefined">
+            <span v-if="compact" class="toolbox__turn-icon" :class="turn.activeSide === 'dragon' ? 'dragon' : 'dwarf3'"
+                aria-hidden="true"></span>
+            <template v-else>{{ turnTitle }}</template>
+        </h2>
         <dl v-if="turn.activeSide" class="toolbox__progress">
             <div><dt>{{ copy.round }}</dt><dd>{{ turn.round }}</dd></div>
             <div><dt>{{ copy.move }}</dt><dd>{{ turn.progress }}</dd></div>

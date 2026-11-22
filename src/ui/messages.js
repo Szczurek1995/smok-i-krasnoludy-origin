@@ -1,10 +1,23 @@
 export const pl = {
     title: ['Smok', 'i', 'krasnoludy'],
     header: { expand: 'Rozwiń nagłówek', collapse: 'Zwiń nagłówek', rules: 'Instrukcja' },
+    rulebook: {
+        title: 'Instrukcja Drako', zoom: 'Powiększ', fit: 'Dopasuj', close: 'Zamknij instrukcję',
+        navigation: 'Strony instrukcji', previous: 'Wstecz', next: 'Dalej',
+        pageError: 'Nie udało się wczytać strony. Spróbuj ponownie.',
+        counter: (page, total) => `Strona ${page} z ${total}`, pageLabel: (page, title) => `Strona ${page}. ${title}`,
+        pageTitles: [
+            'Okładka', 'Cel gry i zawartość pudełka', 'Przygotowanie do gry', 'Przebieg rozgrywki',
+            'Ruch, atak i obrażenia', 'Symbole na kartach krasnoludów', 'Przykłady akcji krasnoludów',
+            'Symbole na kartach smoka', 'Zdolności smoka', 'Zdolności krasnoludów', 'Koniec gry', 'Epilog'
+        ]
+    },
     settings: {
         title: 'Ustawienia', hints: 'Podpowiedzi w grze', motion: 'Ogranicz animacje',
+        saveNote: 'Ustawienia zapisują się automatycznie.',
         motionNote: 'Gra uwzględnia też ustawienie systemowe.',
         handover: 'Ekran przekazania tury', language: 'Język',
+        handoverNote: 'Na początku tury i przed obroną gra zasłoni karty obu graczy i poprosi o przekazanie urządzenia.',
         reset: 'Przywróć domyślne', close: 'Zamknij',
         restart: 'Rozpocznij od nowa', restartTitle: 'Rozpocząć nową partię?',
         restartWarning: 'Postęp w bieżącej partii zostanie utracony.', cancel: 'Anuluj'
@@ -67,7 +80,7 @@ export const pl = {
         defense: 'Czy chcesz obronić tę postać przed atakiem?',
         noDefense: 'Brak karty obrony dla tego trafienia.', takeHit: 'Przyjmij trafienie',
         hit: (number, total) => `Trafienie ${number} z ${total}`,
-        defenseCard: 'Wybierz kartę obrony', defenseMove: 'Obrona i ruch', defenseNet: 'Obrona i sieć',
+        defenseCard: 'Wybierz kartę obrony', defenseActionSeparator: ' i ',
         wounds: 'Gracz smoka przydziela obrażenia po wyczerpaniu pancerza.',
         chooseAbility: amount => `Wybierz zdolność (pozostało ${amount} pkt. obrażeń)`,
         spaces: count => `(${count} wol.)`,
@@ -133,10 +146,23 @@ export const pl = {
 export const en = {
     title: ['Dragon', 'and', 'Dwarves'],
     header: { expand: 'Expand header', collapse: 'Collapse header', rules: 'Rules' },
+    rulebook: {
+        title: 'Drako rulebook', zoom: 'Zoom in', fit: 'Fit page', close: 'Close rulebook',
+        navigation: 'Rulebook pages', previous: 'Back', next: 'Next',
+        pageError: 'The page could not be loaded. Try again.',
+        counter: (page, total) => `Page ${page} of ${total}`, pageLabel: (page, title) => `Page ${page}. ${title}`,
+        pageTitles: [
+            'Cover', 'Game objective and components', 'Game setup', 'How to play',
+            'Movement, attacks and damage', 'Dwarf card symbols', 'Examples of dwarf actions',
+            'Dragon card symbols', 'Dragon abilities', 'Dwarf abilities', 'End of the game', 'Epilogue'
+        ]
+    },
     settings: {
         title: 'Settings', hints: 'In-game hints', motion: 'Reduce motion',
+        saveNote: 'Settings are saved automatically.',
         motionNote: 'The game also follows your system setting.',
         handover: 'Turn handover screen', language: 'Language',
+        handoverNote: 'At the start of a turn and before defending, the game hides both hands and asks you to pass the device.',
         reset: 'Restore defaults', close: 'Close',
         restart: 'Start over', restartTitle: 'Start a new game?',
         restartWarning: 'Progress in the current game will be lost.', cancel: 'Cancel'
@@ -199,7 +225,7 @@ export const en = {
         defense: 'Do you want to defend this character against the attack?',
         noDefense: 'No defense card is available for this hit.', takeHit: 'Take the hit',
         hit: (number, total) => `Hit ${number} of ${total}`,
-        defenseCard: 'Choose a defense card', defenseMove: 'Defense and move', defenseNet: 'Defense and net',
+        defenseCard: 'Choose a defense card', defenseActionSeparator: ' and ',
         wounds: 'The dragon player assigns damage after the armor is depleted.',
         chooseAbility: amount => `Choose an ability (${amount} damage to assign)`,
         spaces: count => `(${count} open)`,

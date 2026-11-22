@@ -14,7 +14,7 @@
     </button>
 
     <dialog id="game-settings" ref="dialog" class="game-modal" aria-labelledby="game-settings-title"
-        :aria-describedby="confirmingRestart ? 'game-restart-warning' : undefined" @cancel="onCancel" @close="onClose">
+        :aria-describedby="confirmingRestart ? 'game-restart-warning' : 'game-settings-save-note'" @cancel="onCancel" @close="onClose">
         <div class="game-modal__inner">
             <h2 id="game-settings-title" class="game-modal__header">{{ confirmingRestart ? copy.restartTitle : copy.title }}</h2>
             <template v-if="confirmingRestart">
@@ -27,6 +27,7 @@
                 </div>
             </template>
             <template v-else>
+                <p id="game-settings-save-note" class="settings-save-note">{{ copy.saveNote }}</p>
                 <div class="settings-options">
                     <label class="settings-option">
                         <span>{{ copy.hints }}</span>
@@ -39,8 +40,10 @@
                         <small id="game-settings-motion-note">{{ copy.motionNote }}</small>
                     </label>
                     <label class="settings-option">
-                        <span>{{ copy.handover }}</span>
-                        <input v-model="settings.preferences.turnHandover" type="checkbox">
+                        <span id="game-settings-handover">{{ copy.handover }}</span>
+                        <input v-model="settings.preferences.turnHandover" type="checkbox"
+                            aria-labelledby="game-settings-handover" aria-describedby="game-settings-handover-note">
+                        <small id="game-settings-handover-note">{{ copy.handoverNote }}</small>
                     </label>
                     <label class="settings-option">
                         <span>{{ copy.language }}</span>
@@ -136,6 +139,13 @@ const onClose = async () => {
     height: 19px;
 }
 
+.settings-save-note {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
 .settings-options {
     margin: 0 0 18px;
 }
@@ -152,6 +162,7 @@ const onClose = async () => {
 
 .settings-option small {
     grid-column: 1 / -1;
+    max-width: 90%;
 }
 
 .settings-option input {

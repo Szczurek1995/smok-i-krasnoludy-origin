@@ -1,26 +1,24 @@
 <template>
-    <component :is="english ? 'a' : 'button'" class="button rulebook-trigger"
-        :type="english ? undefined : 'button'" :href="english ? englishRulebook : undefined"
-        :target="english ? '_blank' : undefined" :rel="english ? 'noopener' : undefined"
-        :aria-label="settings.messages.header.rules" :aria-haspopup="english ? undefined : 'dialog'"
-        :aria-controls="english ? undefined : 'game-rulebook'" @click="openReader">
+    <button type="button" class="button rulebook-trigger" :aria-label="settings.messages.header.rules"
+        aria-haspopup="dialog" aria-controls="game-rulebook" @click="openReader">
         <span class="rulebook-trigger__label">{{ settings.messages.header.rules }}</span>
         <svg class="rulebook-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 6.5C9.5 4.5 6.5 4.1 3 5.5v13c3.5-1.4 6.5-1 9 1 2.5-2 5.5-2.4 9-1v-13c-3.5-1.4-6.5-1-9 1Zm0 0v13" />
         </svg>
-    </component>
+    </button>
 
-    <Teleport v-if="!english" to="body">
+    <Teleport to="body">
         <dialog id="game-rulebook" ref="reader" class="rulebook" aria-labelledby="rulebook-title"
             @click.self="closeReader" @close="onClose" @keydown="onKeydown">
             <div class="rulebook__panel">
                 <header class="rulebook__header">
-                    <h2 id="rulebook-title">Instrukcja Drako</h2>
+                    <h2 id="rulebook-title">{{ copy.title }}</h2>
                     <button type="button" class="button rulebook__zoom" :aria-pressed="zoomed" @click="toggleZoom">
-                        {{ zoomed ? 'Dopasuj' : 'Powiększ' }}
+                        {{ zoomed ? copy.fit : copy.zoom }}
                     </button>
-                    <button type="button" class="button rulebook__close" aria-label="Zamknij instrukcję" autofocus @click="closeReader">×</button>
+                    <button ref="closeButton" type="button" class="button rulebook__close" :aria-label="copy.close" autofocus
+                        @click="closeReader">×</button>
                 </header>
 
                 <div ref="viewport" class="rulebook__viewport" :class="{ 'rulebook__viewport--zoomed': zoomed }"
@@ -35,16 +33,18 @@
                             </div>
                         </div>
                     </div>
-                    <p v-if="pageError" class="rulebook__message" role="status">Nie udało się wczytać strony. Spróbuj ponownie.</p>
+                    <p v-if="pageError" class="rulebook__message" role="status">{{ copy.pageError }}</p>
                 </div>
 
-                <nav class="rulebook__navigation" aria-label="Strony instrukcji">
-                    <button type="button" class="button rulebook__previous" :disabled="page === 1" @click="turnTo(page - 1)">
-                        <span aria-hidden="true">←</span> Wstecz
+                <nav class="rulebook__navigation" :aria-label="copy.navigation">
+                    <button ref="previousButton" type="button" class="button rulebook__previous" :disabled="page === 1"
+                        @click="turnTo(page - 1)">
+                        <span aria-hidden="true">←</span> {{ copy.previous }}
                     </button>
-                    <span class="rulebook__count" aria-live="polite" aria-atomic="true">Strona {{ page }} z {{ pageCount }}</span>
-                    <button type="button" class="button rulebook__next" :disabled="page === pageCount" @click="turnTo(page + 1)">
-                        Dalej <span aria-hidden="true">→</span>
+                    <span class="rulebook__count" aria-live="polite" aria-atomic="true">{{ copy.counter(page, pageCount) }}</span>
+                    <button ref="nextButton" type="button" class="button rulebook__next" :disabled="page === pageCount"
+                        @click="turnTo(page + 1)">
+                        {{ copy.next }} <span aria-hidden="true">→</span>
                     </button>
                 </nav>
             </div>
@@ -55,21 +55,18 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { useSettingsStore } from '@/store/settings.js';
-import englishRulebook from '../../drako_en.pdf?url';
 
 const settings = useSettingsStore();
-const english = computed(() => settings.preferences.language === 'en');
-const pageTitles = [
-    'Okładka', 'Cel gry i zawartość pudełka', 'Przygotowanie do gry', 'Przebieg rozgrywki',
-    'Ruch, atak i obrażenia', 'Symbole na kartach krasnoludów', 'Przykłady akcji krasnoludów',
-    'Symbole na kartach smoka', 'Zdolności smoka', 'Zdolności krasnoludów', 'Koniec gry', 'Epilog'
-];
-const pageCount = pageTitles.length;
-const pageUrl = (number) => `${import.meta.env.BASE_URL}rulebook/drako-pl/page-${String(number).padStart(2, '0')}.webp`;
-const pageTitle = (number) => `Strona ${number}. ${pageTitles[number - 1]}`;
+const copy = computed(() => settings.messages.rulebook);
+const pageCount = computed(() => copy.value.pageTitles.length);
+const pageUrl = (number) => `${import.meta.env.BASE_URL}rulebook/drako-${settings.preferences.language}/page-${String(number).padStart(2, '0')}.webp`;
+const pageTitle = (number) => copy.value.pageLabel(number, copy.value.pageTitles[number - 1]);
 
 const reader = ref(null);
 const viewport = ref(null);
+const closeButton = ref(null);
+const previousButton = ref(null);
+const nextButton = ref(null);
 const opened = ref(false);
 const page = ref(1);
 const turn = ref(null);
@@ -83,20 +80,21 @@ let swipeStart = null;
 let wheelGesture = null;
 
 const loadPage = (number) => {
-    if (!pageLoads.has(number)) {
+    const url = pageUrl(number);
+    if (!pageLoads.has(url)) {
         const image = new Image();
-        image.src = pageUrl(number);
-        pageLoads.set(number, image.decode().catch(error => {
-            pageLoads.delete(number);
+        image.src = url;
+        pageLoads.set(url, image.decode().catch(error => {
+            pageLoads.delete(url);
             throw error;
         }));
     }
-    return pageLoads.get(number);
+    return pageLoads.get(url);
 };
 
 const preloadNeighbors = () => {
     for (const number of [page.value - 1, page.value + 1]) {
-        if (number >= 1 && number <= pageCount) void loadPage(number).catch(() => {});
+        if (number >= 1 && number <= pageCount.value) void loadPage(number).catch(() => {});
     }
 };
 
@@ -124,12 +122,17 @@ const finishTurn = () => {
     if (!turn.value) return;
     page.value = turn.value.page;
     turn.value = null;
+    const focused = document.activeElement;
+    if ((page.value === 1 && focused === previousButton.value)
+        || (page.value === pageCount.value && focused === nextButton.value)) {
+        closeButton.value.focus({ preventScroll: true });
+    }
     if (zoomed.value) viewport.value.scrollTop = 0;
     preloadNeighbors();
 };
 
 const turnTo = async (number) => {
-    if (!reader.value.open || turn.value || navigation || number < 1 || number > pageCount || number === page.value) return;
+    if (!reader.value.open || turn.value || navigation || number < 1 || number > pageCount.value || number === page.value) return;
     const request = {};
     navigation = request;
     pageError.value = false;
@@ -156,7 +159,7 @@ const toggleZoom = async () => {
 const onKeydown = (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const destinations = { ArrowLeft: page.value - 1, PageUp: page.value - 1, ArrowRight: page.value + 1,
-        PageDown: page.value + 1, Home: 1, End: pageCount };
+        PageDown: page.value + 1, Home: 1, End: pageCount.value };
     if (!Object.hasOwn(destinations, event.key)) return;
     event.preventDefault();
     if (!event.repeat) void turnTo(destinations[event.key]);
@@ -201,7 +204,6 @@ const onTouchEnd = (event) => {
     flex: 0 0 auto;
     margin-inline-start: auto;
     padding-inline: clamp(9px, 1.6vw, 18px);
-    text-decoration: none;
 }
 
 .rulebook-trigger__icon {

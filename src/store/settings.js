@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { en, pl } from '@/ui/messages.js';
 
 const storageKey = 'dragon-dwarves-settings';
-const defaults = { hints: true, reduceMotion: false, turnHandover: false, language: 'pl' };
+const defaults = { hints: true, reduceMotion: false, turnHandover: true, language: 'pl', headerCollapsed: false };
 
 const loadPreferences = () => {
     try {
@@ -12,7 +12,8 @@ const loadPreferences = () => {
             hints: typeof saved?.hints === 'boolean' ? saved.hints : defaults.hints,
             reduceMotion: typeof saved?.reduceMotion === 'boolean' ? saved.reduceMotion : defaults.reduceMotion,
             turnHandover: typeof saved?.turnHandover === 'boolean' ? saved.turnHandover : defaults.turnHandover,
-            language: saved?.language === 'en' ? 'en' : defaults.language
+            language: saved?.language === 'en' ? 'en' : defaults.language,
+            headerCollapsed: typeof saved?.headerCollapsed === 'boolean' ? saved.headerCollapsed : defaults.headerCollapsed
         };
     } catch {
         return { ...defaults };

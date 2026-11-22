@@ -27,7 +27,7 @@
                     <span>{{ copy.defenseCard }}</span>
                     <select ref="defenseControl" v-model="selectedDefenseId">
                         <option v-for="(card, index) in confirmation.defenseCards" :key="card.id" :value="card.id">
-                            {{ index + 1 }}. {{ card.type.includes('move') ? copy.defenseMove : card.net ? copy.defenseNet : copy.title.defense }}
+                            {{ index + 1 }}. {{ defenseCardLabel(card) }}
                         </option>
                     </select>
                 </label>
@@ -67,6 +67,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { useGameStore } from '@/store/game.js';
 import { useSettingsStore } from '@/store/settings.js';
 
@@ -91,6 +92,19 @@ const defenseControl = ref(null);
 const declineDefenseControl = ref(null);
 const woundControl = ref(null);
 let previousFocus = null;
+
+const defenseCardLabel = (card) => {
+    const { actions, cards } = settings.messages;
+    const values = { move: card.move ?? card.doublemove, attack: card.attack ?? card.doubleattack, crossbow: card.attack };
+    const otherActions = card.type.filter(action => action !== 'defense').map((action) => {
+        const rangedAttack = action === 'attack' && card.attackRange === 'long';
+        const name = cards[getDwarfTactic(card, action)] ?? (rangedAttack ? cards.fire : actions[action]);
+        const label = name.toLowerCase();
+        const value = values[action];
+        return value == null ? label : `${label}(${value})`;
+    });
+    return [copy.value.title.defense, ...otherActions].join(copy.value.defenseActionSeparator);
+};
 
 const answerConfirmation = (accepted) => {
     if (stage.value === 'net') game.confirmNet(accepted);
