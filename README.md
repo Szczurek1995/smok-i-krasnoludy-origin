@@ -8,12 +8,22 @@ To turowa gra dla dwóch osób przy jednym urządzeniu. Jedna osoba kieruje trze
 
 ## Wymagania
 
-- **Node.js 26.13.1 LTS** i dołączony do niego **npm** do instalacji, uruchomienia projektu i wykonywania testów.
+- **Node.js 26.0.0 lub nowszy** i dołączony do niego **npm** do instalacji, uruchomienia projektu i wykonywania testów.
 - **Przeglądarka z włączonym JavaScriptem** do gry.
 
 Gra działa w całości w przeglądarce. Do rozgrywki wystarczą statyczne pliki aplikacji.
 
 ## Uruchomienie lokalne
+
+### Windows — uruchomienie dwuklikiem
+
+Po zainstalowaniu wymaganej wersji Node.js z npm kliknij dwukrotnie plik [`install-game.cmd`](install-game.cmd). Instalator sprawdzi wersję Node.js, pobierze zależności przez `npm ci` i zbuduje grę w katalogu `dist/`. Do pobrania zależności potrzebne jest połączenie z internetem.
+
+Jeśli instalator zgłosi błąd `EPERM`, zamknij terminal, w którym działa gra lub Vite, i ponownie uruchom instalator.
+
+Kliknij dwukrotnie plik [`game.cmd`](game.cmd). Uruchomi on lokalny serwer i otworzy grę w domyślnej przeglądarce, zwykle pod adresem `http://localhost:4173`. Przy kolejnych uruchomieniach wystarczy dwuklik. Po zmianach w kodzie wykonaj ponownie `npm run build`, żeby odświeżyć gotową wersję gry.
+
+### Tryb deweloperski
 
 W terminalu przejdź do katalogu projektu i wykonaj poniższe polecenia.
 
@@ -23,6 +33,10 @@ npm run serve
 ```
 
 Otwórz w przeglądarce adres podany przez serwer deweloperski (domyślnie `http://localhost:8080`).
+
+### Zamykanie gry
+
+Po zakończeniu gry zamknij okno terminala, w którym działa serwer, albo naciśnij w nim `Ctrl+C`. Zamknięcie samej karty lub okna przeglądarki pozostawia lokalny serwer uruchomiony.
 
 ## Wersja produkcyjna
 
