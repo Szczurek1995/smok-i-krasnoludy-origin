@@ -12,14 +12,16 @@ To turowa gra dla dwóch osób. Można grać przy jednym urządzeniu albo w dwó
 2. Otwórz grę, wybierz **Graj przez sieć** w nagłówku, wybierz stronę i utwórz pokój.
 3. Drugi gracz skanuje kod aparatem telefonu albo otwiera skopiowany link na dowolnym urządzeniu. Gdy obie przeglądarki się połączą, gospodarz rozpoczyna partię.
 
-Każdy gracz widzi swoją rękę i steruje swoją stroną na własnym ekranie. Po połączeniu urządzenia wymieniają ruchy bezpośrednio. Przy zerwaniu połączenia gra wstrzymuje ruchy i próbuje wznowić partię. Gość może odświeżyć tę samą kartę przeglądarki, a odświeżenie lub zamknięcie strony gospodarza kończy sesję. Jeśli urządzenia nie mogą się połączyć, spróbuj użyć innej sieci lub hotspotu.
+Każdy gracz widzi swoją rękę i steruje swoją stroną na własnym ekranie. Gra najpierw próbuje połączyć urządzenia bezpośrednio. Jeśli próba się nie uda, nowy pokój może przesyłać zaszyfrowane ruchy przez Cloudflare. Gra oznacza ten tryb komunikatem **Połączenie przez internet**. Połączenie bezpośrednie działa bez internetu po dołączeniu. Tryb awaryjny wymaga internetu przez całą partię.
+
+Przy zerwaniu połączenia gra wstrzymuje ruchy i próbuje wznowić partię. Gość może odświeżyć tę samą kartę przeglądarki. Odświeżenie lub zamknięcie strony gospodarza kończy sesję.
 
 ## Wymagania
 
 - **Node.js 26.0.0 lub nowszy** i dołączony do niego **npm** do instalacji, uruchomienia projektu i wykonywania testów.
 - **Przeglądarka z włączonym JavaScriptem** do gry.
 
-Do rozgrywki przy jednym urządzeniu wystarczą statyczne pliki aplikacji. Tryb na dwóch urządzeniach używa dodatkowej usługi tylko do zestawiania połączenia.
+Do rozgrywki przy jednym urządzeniu wystarczą statyczne pliki aplikacji. Tryb na dwóch urządzeniach korzysta z Workera do zestawiania połączenia i obsługi trybu awaryjnego.
 
 ## Uruchomienie lokalne
 
@@ -76,6 +78,8 @@ GitHub Free obejmuje Pages dla publicznego repozytorium z buildem. Kod źródło
 2. W prywatnym repozytorium źródłowym ustaw zmienną GitHub Actions `VITE_SIGNALING_URL` na adres HTTPS wdrożonego Workera. Opublikuj grę zwykłym workflow **Opublikuj grę**. Jeśli zmienna jest pusta, build udostępnia tryb jednoekranowy.
 
 Do testów lokalnych uruchom `npx wrangler@4 dev --var GAME_ORIGINS:http://localhost:8080` i dodaj `VITE_SIGNALING_URL=http://localhost:8787` w `.env.local`. Następnie uruchom `npm run serve` i otwórz `http://localhost:8080` w dwóch niezależnych sesjach przeglądarki.
+
+Przy aktualizacji dodającej połączenie awaryjne najpierw wdróż Workera, a następnie opublikuj grę przez istniejący workflow. Nowe zaproszenia korzystają z tego samego `VITE_SIGNALING_URL`. Klucz szyfrowania wysyłany jest graczowi w zaproszeniu, a Worker przekazuje zaszyfrowane wiadomości między uczestnikami pokoju.
 
 ### Ręczna paczka w GitHub Actions
 

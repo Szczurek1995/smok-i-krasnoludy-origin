@@ -1,8 +1,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { closeRoom, createRoom, getInvitation, invitationUrl, maintainConnection, networkAvailable, newKey } from './connection.js';
 import { createNetworkMatch, otherSide } from './match.js';
+import { newRelayKey } from './relay.js';
 
 const guestKeyName = room => `drako-guest:${room}`;
+const relayKeyName = room => `drako-relay:${room}`;
+const transportName = room => `drako-transport:${room}`;
 
 function getGuestKey(room, invite) {
     try {
@@ -23,6 +26,7 @@ export function useNetworkGame() {
     const isHost = ref(false);
     const link = ref('');
     const connected = ref(false);
+    const relayed = ref(false);
     const awaitingReply = ref(false);
     const snapshot = shallowRef(null);
     const active = computed(() => snapshot.value !== null);
@@ -83,21 +87,24 @@ export function useNetworkGame() {
         }
     };
 
-    function connect(key, invite) {
+    function connect(key, invite, relayKey, preferRelay = false) {
         const run = controller;
         void maintainConnection({
-            room, key, invite, guest: !isHost.value, signal: run.signal,
+            room, key, invite, relayKey, preferRelay, guest: !isHost.value, signal: run.signal,
             onSide: value => { if (!run.signal.aborted) side.value = value; },
             onStatus: value => { if (!run.signal.aborted) status.value = value; },
             onLink: linkChannel => {
                 if (run.signal.aborted) return;
                 channel?.removeEventListener('message', onMessage);
                 channel = linkChannel;
+                relayed.value = Boolean(channel?.relayed);
                 if (channel) {
                     channel.addEventListener('message', onMessage);
                     if (!isHost.value) {
                         try {
-                            if (sessionStorage.getItem(guestKeyName(room)) === key) {
+                            if (sessionStorage.getItem(guestKeyName(room)) === key
+                                && (!relayKey || sessionStorage.getItem(relayKeyName(room)) === relayKey)) {
+                                if (channel.relayed) sessionStorage.setItem(transportName(room), 'relay');
                                 const url = new URL(location.href);
                                 url.hash = new URLSearchParams({ room }).toString();
                                 history.replaceState(null, '', url);
@@ -126,9 +133,10 @@ export function useNetworkGame() {
             if (run.signal.aborted) return;
             room = entry.room;
             hostKey = entry.host;
-            link.value = invitationUrl(room, entry.invite);
+            const relayKey = entry.relay ? newRelayKey() : null;
+            link.value = invitationUrl(room, entry.invite, relayKey);
             status.value = 'waiting';
-            connect(hostKey);
+            connect(hostKey, null, relayKey);
         } catch {
             if (run.signal.aborted) return;
             controller = null;
@@ -148,9 +156,16 @@ export function useNetworkGame() {
             return;
         }
         room = invitation.room;
+        let relayKey = invitation.relayKey;
+        let preferRelay = false;
+        try {
+            if (relayKey) sessionStorage.setItem(relayKeyName(room), relayKey);
+            else relayKey = sessionStorage.getItem(relayKeyName(room));
+            preferRelay = sessionStorage.getItem(transportName(room)) === 'relay';
+        } catch { /* The invitation can still be used in this tab. */ }
         controller = new AbortController();
         status.value = 'joining';
-        connect(key, invitation.invite);
+        connect(key, invitation.invite, relayKey, preferRelay);
     }
 
     function start() {
@@ -173,7 +188,10 @@ export function useNetworkGame() {
     }
 
     function dispose(notifyPeer) {
-        if (notifyPeer) send('ended');
+        if (notifyPeer) {
+            if (channel?.relayed) channel.end();
+            else send('ended');
+        }
         channel?.removeEventListener('message', onMessage);
         if (hostKey && room) void closeRoom(room, hostKey).catch(() => {});
         controller?.abort();
@@ -185,7 +203,11 @@ export function useNetworkGame() {
         dispose(true);
         if (getInvitation()) {
             if (room) {
-                try { sessionStorage.removeItem(guestKeyName(room)); } catch { /* Storage may be unavailable. */ }
+                try {
+                    sessionStorage.removeItem(guestKeyName(room));
+                    sessionStorage.removeItem(relayKeyName(room));
+                    sessionStorage.removeItem(transportName(room));
+                } catch { /* Storage may be unavailable. */ }
             }
             history.replaceState(null, '', location.pathname + location.search);
         }
@@ -196,6 +218,7 @@ export function useNetworkGame() {
         side.value = null;
         link.value = '';
         connected.value = false;
+        relayed.value = false;
         awaitingReply.value = false;
         lobby.value = false;
     }
@@ -224,5 +247,5 @@ export function useNetworkGame() {
         window.removeEventListener('pageshow', onPageShow);
     });
 
-    return { active, lobby, status, side, isHost, link, connected, awaitingReply, snapshot, host, start, play, leave };
+    return { active, lobby, status, side, isHost, link, connected, relayed, awaitingReply, snapshot, host, start, play, leave };
 }

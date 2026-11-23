@@ -20,6 +20,6 @@ export default defineConfig([
     },
     {
         files: ['signaling/**/*.js'],
-        languageOptions: { globals: globals.serviceworker }
+        languageOptions: { globals: { ...globals.serviceworker, WebSocketPair: 'readonly' } }
     }
 ]);

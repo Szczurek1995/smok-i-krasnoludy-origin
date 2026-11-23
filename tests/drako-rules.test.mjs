@@ -447,9 +447,11 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         game.cardField(10);
         game.confirmAttack(true, true);
         assert.equal(game.combatPrompt.defendingSide, 'dragon');
+        assert.equal(game.combatPrompt.attackPower, 1);
         game.chooseDefense('12');
         assert.equal(game.combatPrompt.stage, 'defense');
         assert.equal(game.combatPrompt.hitNumber, 2);
+        assert.equal(game.combatPrompt.attackPower, 1);
         assert.deepEqual(game.combatPrompt.defenseCards, []);
         game.chooseDefense(null);
         assert.equal(game.combatPrompt, null);

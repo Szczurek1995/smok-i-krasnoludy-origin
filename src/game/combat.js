@@ -2,6 +2,12 @@ import { getActiveCards } from './cards.js';
 import { findCharacter } from './characters.js';
 import { getWoundOptions } from './dragonAbilities.js';
 
+const getAttackPower = (state) => {
+    const { attackerCardId } = state.pendingCombat;
+    const card = getActiveCards(state).hand?.find(entry => entry.id === attackerCardId);
+    return card?.attack ?? card?.doubleattack;
+};
+
 export const getDefenseCards = (state) => {
     const { targets, reactions } = state.pendingCombat;
     const target = findCharacter(state, targets[reactions.length]);
@@ -24,6 +30,7 @@ export const getCombatPrompt = (state) => {
             stage,
             targetName,
             defendingSide: findCharacter(state, targetName)?.group,
+            attackPower: getAttackPower(state),
             hitNumber: reactions.length + 1,
             hitCount: targets.length,
             defenseCards: getDefenseCards(state)
@@ -33,9 +40,8 @@ export const getCombatPrompt = (state) => {
 };
 
 export const getUnblockedDamage = (state) => {
-    const { attackerCardId, reactions } = state.pendingCombat;
-    const card = getActiveCards(state).hand.find(entry => entry.id === attackerCardId);
-    const damage = card.attack ?? card.doubleattack;
+    const { reactions } = state.pendingCombat;
+    const damage = getAttackPower(state);
     const byTarget = new Map();
     for (const { targetName, defenseCardId } of reactions) {
         if (defenseCardId === null) byTarget.set(targetName, (byTarget.get(targetName) ?? 0) + damage);

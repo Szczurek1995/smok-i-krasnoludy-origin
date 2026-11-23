@@ -83,7 +83,7 @@
     height: 20px;
 }
 
-:root[data-game-landscape] .game-masthead :is(.game-masthead__toggle, .game-masthead__fullscreen, .rulebook-trigger, .settings-trigger, .network-trigger).button {
+:root[data-game-landscape] .game-masthead :is(.game-masthead__toggle, .game-masthead__fullscreen, .rulebook-trigger, .settings-trigger, .network-trigger, .network-leave-trigger).button {
     display: inline-flex;
     flex: 0 0 auto;
     width: 44px;
@@ -96,11 +96,11 @@
     inset: 0 auto auto calc(100% + 6px);
 }
 
-:root[data-game-landscape] .game-masthead :is(.settings-restart-trigger, .rulebook-trigger__label, .settings-trigger__label) {
+:root[data-game-landscape] .game-masthead :is(.settings-restart-trigger, .rulebook-trigger__label, .settings-trigger__label, .network-leave-trigger__label) {
     display: none;
 }
 
-:root[data-game-landscape] .game-masthead :is(.rulebook-trigger__icon, .settings-trigger__icon) {
+:root[data-game-landscape] .game-masthead :is(.rulebook-trigger__icon, .settings-trigger__icon, .network-leave-trigger__icon) {
     display: block;
 }
 

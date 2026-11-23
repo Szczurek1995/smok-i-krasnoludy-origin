@@ -8,7 +8,7 @@
         </svg>
     </button>
 
-    <button v-if="game.activeSide && !game.networkSide" ref="restartShortcut" type="button" class="button settings-restart settings-restart-trigger"
+    <button v-if="game.activeSide && !game.networkSide" ref="restartShortcut" type="button" class="button danger settings-restart-trigger"
         aria-haspopup="dialog" aria-controls="game-settings" @click="openRestartConfirmation(true)">
         {{ copy.restart }}
     </button>
@@ -23,7 +23,7 @@
                     <button ref="cancelRestart" type="button" class="button cancel" @click="cancelRestartConfirmation">
                         {{ copy.cancel }}
                     </button>
-                    <button type="button" class="button settings-restart" @click="restartGame">{{ copy.restart }}</button>
+                    <button type="button" class="button danger" @click="restartGame">{{ copy.restart }}</button>
                 </div>
             </template>
             <template v-else>
@@ -68,7 +68,7 @@
                     </section>
                 </div>
                 <div v-if="game.activeSide && !game.networkSide" class="game-modal__btn-wrapper settings-restart-row">
-                    <button ref="restart" type="button" class="button settings-restart" @click="openRestartConfirmation()">
+                    <button ref="restart" type="button" class="button danger" @click="openRestartConfirmation()">
                         {{ copy.restart }}
                     </button>
                 </div>
@@ -254,12 +254,6 @@ const onClose = () => {
 
 .settings-restart-row {
     margin-bottom: 18px;
-}
-
-.settings-restart.button {
-    border-color: #a16451;
-    background: #35251f;
-    color: var(--rust);
 }
 
 .settings-restart-trigger.button {

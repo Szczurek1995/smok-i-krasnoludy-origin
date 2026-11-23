@@ -118,6 +118,15 @@
     width: 100%;
 }
 
+.toolbox__actions .toolbox__waiting {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 4px 6px;
+    text-align: center;
+    font-weight: 600;
+}
+
 .toolbox__secondary.button {
     border-color: #6d5e42;
     background: #28271e;

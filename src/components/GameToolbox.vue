@@ -1,8 +1,8 @@
 <template>
     <div ref="sidebar" class="game-sidebar">
         <div class="toolbox">
-            <slot />
-            <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
+            <TurnControls :turn="turn" :action-status="actionStatus" :connection-status="connectionStatus"
+                @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
                 @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()"
                 @confirm-setup="game.confirmSetup()" />
             <GameHints v-if="settings.preferences.hints && !handsCovered && canAct" />
@@ -35,7 +35,7 @@ import PlayerHand from './PlayerHand.vue';
 import SetupFigures from './SetupFigures.vue';
 import TurnControls from './TurnControls.vue';
 
-defineProps({ handsCovered: Boolean });
+defineProps({ handsCovered: Boolean, actionStatus: String, connectionStatus: String });
 const game = useGameView();
 const settings = useSettingsStore();
 const sidebar = ref(null);

@@ -25,6 +25,9 @@
                     <strong>{{ settings.messages.characters[defenseTarget.name] }}</strong>
                     <span>{{ settings.messages.roster.healthValue(defenseTarget.life, defenseTarget.startlife) }}</span>
                 </div>
+                <p v-if="confirmation.attackPower != null" id="game-defense-attack-power" class="game-modal__attack-power">
+                    {{ copy.attackPower }} <strong>{{ copy.attackDamage(confirmation.attackPower) }}</strong>
+                </p>
                 <dl v-if="defenseTarget?.group === 'dragon'" class="game-modal__dragon-tracks"
                     :aria-label="settings.messages.roster.abilities">
                     <div>
@@ -168,7 +171,11 @@ watch([confirmation, stage], ([pending, current]) => {
 }, { flush: 'post' });
 
 const title = computed(() => stage.value === 'defense-handover' ? settings.messages.handover.title : copy.value.title[stage.value]);
-const descriptionId = computed(() => ({ net: 'game-net-confirmation', 'defense-handover': 'game-defense-handover' })[stage.value]);
+const descriptionId = computed(() => ({
+    net: 'game-net-confirmation',
+    'defense-handover': 'game-defense-handover',
+    defense: confirmation.value?.attackPower == null ? undefined : 'game-defense-attack-power'
+})[stage.value]);
 const targetNames = computed(() => confirmation.value?.targetNames?.map(name => settings.messages.characters[name]).join(', '));
 const modeHint = computed(() => settings.preferences.hints ? copy.value.hints[stage.value] : undefined);
 </script>
@@ -245,6 +252,21 @@ const modeHint = computed(() => settings.preferences.hints ? copy.value.hints[st
 }
 .game-modal__defense-target span {
     color: var(--gold-light);
+}
+.game-modal__attack-power {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+    margin: 8px 0 0;
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--rust) 45%, var(--line));
+    border-radius: 6px;
+    background: var(--panel-dark);
+    font-size: 14px;
+}
+.game-modal__attack-power strong {
+    color: var(--rust);
 }
 .game-modal__dragon-tracks {
     display: grid;

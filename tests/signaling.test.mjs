@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Room } from '../signaling/index.js';
 import { testSignaling } from './networkSignaling.js';
 
 test('signaling reserves one guest seat and releases the room when the host closes it', async () => {
@@ -29,4 +30,54 @@ test('signaling reserves one guest seat and releases the room when the host clos
     assert.equal((await send({ action: 'close', key: guest })).status, 400);
     assert.equal((await send({ action: 'close', key: host })).status, 200);
     assert.equal((await send({ action: 'read', key: guest })).status, 404);
+});
+
+test('relay forwards frames only between authenticated seats and creates a new epoch on rejoin', async () => {
+    const hostKey = '1'.repeat(32);
+    const guestKey = '2'.repeat(32);
+    const invite = '3'.repeat(32);
+    let state = { host: hostKey, guest: null, invite, side: 'dragon', expires: Date.now() + 10000, inviteExpires: Date.now() + 10000 };
+    const sockets = [];
+    const storage = {
+        get: () => state,
+        put: (_, value) => { state = value; },
+        transaction: callback => callback(storage)
+    };
+    const room = new Room({ storage, getWebSockets: () => sockets });
+    const newSocket = () => {
+        const socket = {
+            readyState: 1, sent: [], seat: null,
+            send(data) { this.sent.push(data); },
+            close(code) { this.readyState = 3; this.code = code; },
+            deserializeAttachment() { return this.seat; },
+            serializeAttachment(seat) { this.seat = seat; }
+        };
+        sockets.push(socket);
+        return socket;
+    };
+    const send = (socket, value) => room.webSocketMessage(socket, JSON.stringify(value));
+    const host = newSocket();
+    const guest = newSocket();
+    await send(host, { key: hostKey });
+    await send(guest, { key: guestKey, invite });
+    const hostReady = JSON.parse(host.sent.at(-1));
+    assert.equal(hostReady.type, 'ready');
+    assert.deepEqual(JSON.parse(guest.sent.at(-1)), { ...hostReady, side: 'dwarves' });
+    const outsider = newSocket();
+    await send(outsider, { key: '4'.repeat(32), invite });
+    assert.equal(outsider.code, 4409);
+    const frame = 'v1.1.Y2lwaGVy';
+    await room.webSocketMessage(guest, frame);
+    assert.equal(host.sent.at(-1), frame);
+    assert.notEqual(guest.sent.at(-1), frame);
+
+    const resumed = newSocket();
+    await send(resumed, { key: guestKey });
+    assert.equal(guest.code, 4410);
+    const resumedEpoch = JSON.parse(resumed.sent.at(-1)).epoch;
+    assert.notEqual(resumedEpoch, hostReady.epoch);
+    assert.equal(JSON.parse(host.sent.at(-1)).epoch, resumedEpoch);
+    await room.webSocketMessage(resumed, '{"type":"command"}');
+    assert.equal(resumed.code, 4403);
+    assert.equal(JSON.parse(host.sent.at(-1)).epoch, resumedEpoch);
 });

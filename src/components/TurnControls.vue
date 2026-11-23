@@ -7,7 +7,8 @@
             <div><dt>{{ copy.round }}</dt><dd>{{ turn.round }}</dd></div>
             <div><dt>{{ copy.move }}</dt><dd>{{ turn.progress }}</dd></div>
         </dl>
-        <div v-if="turn.fury || turn.dragonTrapped || turn.dragonPassed" class="toolbox__messages">
+        <div v-if="connectionStatus || turn.fury || turn.dragonTrapped || turn.dragonPassed" class="toolbox__messages">
+            <p v-if="connectionStatus" class="toolbox__desc" role="status">{{ connectionStatus }}</p>
             <p v-if="turn.fury" class="toolbox__desc" role="status">{{ shortLabels ? copy.furyActive : copy.furyInfo }}</p>
             <p v-if="turn.dragonTrapped" class="toolbox__desc" role="status">{{ shortLabels ? copy.trapped : copy.trappedInfo }}</p>
             <p v-if="turn.dragonPassed" class="toolbox__desc" role="status">{{ shortLabels ? copy.passed : copy.passedInfo }}</p>
@@ -39,6 +40,9 @@
             <button type="button" class="button accept" data-guide="confirm-setup" :disabled="!turn.canConfirmSetup"
                 @click="$emit('confirm-setup')">{{ copy.confirmSetup }}</button>
         </div>
+        <div v-else-if="actionStatus" class="toolbox__actions">
+            <p class="toolbox__waiting" role="status">{{ actionStatus }}</p>
+        </div>
     </aside>
 </template>
 
@@ -46,7 +50,7 @@
 import { computed } from 'vue';
 import { useSettingsStore } from '@/store/settings.js';
 
-const props = defineProps({ turn: { type: Object, required: true } });
+const props = defineProps({ turn: { type: Object, required: true }, actionStatus: String, connectionStatus: String });
 defineEmits(['draw', 'finish-move', 'use-fury', 'escape-net', 'confirm-discard', 'confirm-setup']);
 
 const settings = useSettingsStore();

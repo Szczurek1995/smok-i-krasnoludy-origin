@@ -1,6 +1,9 @@
+import { maintainRelay } from './relay.js';
+
 const signalUrl = import.meta.env.VITE_SIGNALING_URL?.replace(/\/$/, '');
 const pollInterval = 1800;
 const keyPattern = /^[a-f0-9]{32}$/;
+const relayKeyPattern = /^[a-f0-9]{64}$/;
 const linkLabel = 'drako-v1';
 
 export const networkAvailable = Boolean(signalUrl && window.isSecureContext && window.RTCPeerConnection);
@@ -11,12 +14,16 @@ export function getInvitation(hash = location.hash) {
     if (!params.has('room')) return null;
     const room = params.get('room');
     const invite = params.get('invite');
-    return keyPattern.test(room) && (invite === null || keyPattern.test(invite)) ? { room, invite } : {};
+    const relayKey = params.get('relay');
+    return keyPattern.test(room) && (invite === null || keyPattern.test(invite))
+        && (relayKey === null || relayKeyPattern.test(relayKey)) ? { room, invite, relayKey } : {};
 }
 
-export function invitationUrl(room, invite) {
+export function invitationUrl(room, invite, relayKey) {
     const url = new URL(import.meta.env.BASE_URL, location.origin);
-    url.hash = new URLSearchParams({ room, invite }).toString();
+    const params = new URLSearchParams({ room, invite });
+    if (relayKey) params.set('relay', relayKey);
+    url.hash = params.toString();
     return url.href;
 }
 
@@ -127,7 +134,7 @@ function waitForDisconnect(peer, channel, signal) {
     });
 }
 
-export async function maintainConnection({ room, key, invite, guest, signal, onSide, onLink, onStatus }) {
+async function maintainDirectConnection({ room, key, invite, guest, signal, onSide, onLink, onStatus }) {
     const exchange = (body, operation = signal) => request(`/${room}`, { key, ...body }, operation);
     let lastOffer;
     while (!signal.aborted) {
@@ -144,8 +151,12 @@ export async function maintainConnection({ room, key, invite, guest, signal, onS
                 lastOffer = offer.attempt;
             }
 
-            const handshake = AbortSignal.any([signal, AbortSignal.timeout(25000)]);
             peer = new RTCPeerConnection({ iceServers: [] });
+            const failure = new AbortController();
+            peer.addEventListener('connectionstatechange', () => {
+                if (peer.connectionState === 'failed') failure.abort(new Error('Direct connection failed'));
+            });
+            const handshake = AbortSignal.any([signal, failure.signal, AbortSignal.timeout(25000)]);
             const channelOpened = watchChannel(peer, guest);
             if (guest) {
                 const attempt = newKey();
@@ -182,4 +193,50 @@ export async function maintainConnection({ room, key, invite, guest, signal, onS
             onLink(null);
         }
     }
+}
+
+export function maintainConnection(options) {
+    if (!options.relayKey) return maintainDirectConnection(options);
+    const direct = new AbortController();
+    let usingRelay = false;
+    const startRelay = () => {
+        const url = new URL(`${signalUrl}/rooms/${options.room}/relay`, location.href);
+        url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+        void maintainRelay(url, {
+            ...options,
+            onLink(channel) {
+                if (options.signal.aborted) return;
+                if (channel && !usingRelay) {
+                    usingRelay = true;
+                    options.onLink(null);
+                    direct.abort();
+                }
+                if (usingRelay) options.onLink(channel);
+            },
+            onStatus(status) { if (usingRelay) options.onStatus(status); }
+        }).catch(() => {
+            if (usingRelay && !options.signal.aborted) options.onStatus('networkIssue');
+        });
+    };
+    if (options.guest && options.preferRelay) {
+        usingRelay = true;
+        options.onStatus('relayConnecting');
+        startRelay();
+        return;
+    }
+    if (!options.guest) startRelay();
+    return maintainDirectConnection({
+        ...options,
+        signal: AbortSignal.any([options.signal, direct.signal]),
+        onLink(channel) { if (!usingRelay) options.onLink(channel); },
+        onStatus(status) {
+            if (usingRelay) return;
+            if (options.guest && status === 'networkIssue') {
+                usingRelay = true;
+                options.onStatus('relayConnecting');
+                direct.abort();
+                startRelay();
+            } else options.onStatus(status);
+        }
+    });
 }

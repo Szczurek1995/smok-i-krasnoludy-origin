@@ -447,6 +447,7 @@ test('obrońca bez kart przejmuje urządzenie i oddaje je przed wznowieniem tury
 
     const defense = page.getByRole('dialog', { name: 'Obrona', exact: true });
     await expect(defense).toContainText('Brak karty obrony dla tego trafienia.');
+    await expect(defense).toHaveAccessibleDescription('Moc ataku 2 pkt. obrażeń');
     await expect(defense.getByText('Życie: 8 z 11')).toBeVisible();
     const tracks = defense.locator('.game-modal__dragon-tracks');
     await expect(tracks.locator('dt')).toHaveText(['Pancerz', 'Latanie', 'Chodzenie', 'Zianie ogniem']);
@@ -754,6 +755,7 @@ test('lista kart obrony pokazuje dodatkowe akcje i ich wartości', async ({ page
 
     const defense = page.getByRole('dialog', { name: 'Obrona', exact: true });
     await expect(defense.getByText('Życie: 3 z 5')).toBeVisible();
+    await expect(defense.getByText('3 pkt. obrażeń', { exact: true })).toBeVisible();
     await expect(defense.locator('.game-modal__dragon-tracks')).toHaveCount(0);
     const cards = defense.getByRole('combobox', { name: 'Wybierz kartę obrony' });
     await expect(cards.locator('option')).toHaveText([

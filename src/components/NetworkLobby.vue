@@ -30,6 +30,7 @@
             </div>
             <p v-if="status !== 'idle' && !noticeHelp" class="network-lobby__status" role="status" :data-status="status">
                 {{ copy[status === 'ready' && !isHost ? 'readyGuest' : status] }}
+                <span v-if="status === 'ready' && relayed"> {{ copy.relayActive }}</span>
             </p>
             <div class="network-lobby__actions">
                 <button type="button" class="button" :class="noticeHelp ? 'accept' : 'cancel'" @click="network.leave()">
@@ -49,7 +50,7 @@ import { useSettingsStore } from '@/store/settings.js';
 import { networkMessages } from '@/network/messages.js';
 
 const props = defineProps({ network: { type: Object, required: true } });
-const { link, lobby, status, isHost } = props.network;
+const { link, lobby, status, isHost, relayed } = props.network;
 const settings = useSettingsStore();
 const copy = computed(() => networkMessages[settings.preferences.language]);
 const dialog = ref(null);

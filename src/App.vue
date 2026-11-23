@@ -1,6 +1,11 @@
 <template>
     <game-header>
-        <button v-if="networkAvailable && !networkActive" type="button" class="button network-trigger"
+        <button v-if="networkActive" type="button" class="button danger network-leave-trigger"
+            :aria-label="networkCopy.leave" :title="networkCopy.leave" @click="network.leave()">
+            <span class="network-leave-trigger__label">{{ networkCopy.leave }}</span>
+            <span class="network-leave-trigger__icon" aria-hidden="true"></span>
+        </button>
+        <button v-else-if="networkAvailable" type="button" class="button network-trigger"
             :aria-label="networkCopy.title" :title="networkCopy.title" aria-haspopup="dialog" @click="lobbyOpen = true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" aria-hidden="true">
@@ -9,13 +14,7 @@
         </button>
     </game-header>
     <game-fields />
-    <game-toolbox :hands-covered="handsCovered">
-        <div v-if="networkActive" class="network-turn">
-            <p>{{ networkCopy.role(settings.messages.sides[networkSide]) }}</p>
-            <p role="status">{{ networkStatusText }}</p>
-            <button type="button" class="button" @click="network.leave()">{{ networkCopy.leave }}</button>
-        </div>
-    </game-toolbox>
+    <game-toolbox :hands-covered="handsCovered" :action-status="actionStatus" :connection-status="connectionStatus" />
     <game-modal-confirm :awaiting-defender="privateCombat && !defenderHasDevice" :paused="networkActive && !networkConnected"
         @defender-ready="defenderHasDevice = true" />
     <game-end :can-replay="!networkActive || (networkHost && networkConnected)" :leave-label="networkActive ? networkCopy.leave : ''"
@@ -47,18 +46,21 @@ import './assets/css/style.css';
 
 const localGame = useGameStore();
 const network = useNetworkGame();
-const { active: networkActive, lobby: lobbyOpen, side: networkSide, status: networkStatus,
+const { active: networkActive, lobby: lobbyOpen, status: networkStatus,
     connected: networkConnected, isHost: networkHost } = network;
 const game = provideGameView(localGame, network);
 const settings = useSettingsStore();
 const networkCopy = computed(() => networkMessages[settings.preferences.language]);
-const networkStatusText = computed(() => {
+const actionStatus = computed(() => {
+    if (!networkActive.value) return '';
     if (!networkConnected.value) return networkCopy.value[networkStatus.value];
     if (game.waitingFor) return networkCopy.value[game.waitingFor];
     if (game.combatPrompt?.stage === 'defense') return networkCopy.value.defend;
     if (game.combatPrompt?.stage === 'wounds') return networkCopy.value.assignWounds;
-    return game.result ? '' : networkCopy.value.yourTurn;
+    return '';
 });
+const connectionStatus = computed(() => networkActive.value && networkConnected.value && network.relayed.value
+    ? networkCopy.value.relayActive : '');
 const awaitingHandover = ref(null);
 const defenderHasDevice = ref(false);
 const privateCombat = computed(() => !networkActive.value && Boolean(game.pendingCombat?.requireDefenseResponse));
@@ -132,9 +134,3 @@ useGameKeyboard(game);
 onMounted(() => localGame.randomizeCards());
 onBeforeUnmount(() => window.cancelAnimationFrame(scrollFrame));
 </script>
-
-<style>
-.network-turn { display: grid; justify-items: start; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
-.network-turn p { margin: 0; }
-.network-turn p:first-child { color: var(--gold-light); }
-</style>

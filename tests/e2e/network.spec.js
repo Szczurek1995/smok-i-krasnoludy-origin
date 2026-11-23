@@ -43,7 +43,7 @@ async function openRoom(browser, baseURL, guestViewport, initialDraws = []) {
         if (guestViewport.width > 700) await guest.goto('./');
         await guest.goto(url);
         await host.getByRole('button', { name: 'Rozpocznij partię' }).click({ timeout: 28000 });
-        await expect(guest.getByText('Grasz jako Krasnoludy')).toBeVisible();
+        await expect(hand(guest, 'dwarves')).toHaveCount(4);
         const cleanup = () => Promise.all(contexts.map(context => context.close()));
         return { host, guest, calls, cleanup };
     } catch (error) {
@@ -77,26 +77,64 @@ test('private hands, two defenses and rejoining a decision over a real data chan
     test.setTimeout(90000);
     const { host, guest, calls, cleanup } = await openRoom(browser, baseURL, { width: 390, height: 844 }, [11, 1, 2, 5, 19, 12, 1, 1]);
     try {
+        for (const player of [host, guest]) {
+            const controls = player.locator('.game-masthead__content > button:visible');
+            await expect(controls.nth(1)).toHaveAccessibleName('Ustawienia');
+            await expect(controls.nth(2)).toHaveAccessibleName('Opuść pokój');
+            await expect(controls.nth(2)).toHaveCSS('background-color', 'rgb(53, 37, 31)');
+        }
+        await expect(host.locator('.network-leave-trigger__label')).toBeVisible();
+        await expect(guest.locator('.network-leave-trigger__label')).toBeHidden();
+        await expect(guest.locator('.network-leave-trigger__icon')).toBeVisible();
+        await guest.setViewportSize({ width: 844, height: 390 });
+        await expect(guest.locator('.network-leave-trigger__label')).toBeHidden();
+        await expect(guest.locator('.network-leave-trigger__icon')).toBeVisible();
+        await expect(guest.locator('.network-leave-trigger')).toHaveCSS('height', '44px');
+        await guest.setViewportSize({ width: 390, height: 844 });
         await expect(hand(host, 'dragon')).toHaveCount(4);
         await expect(hand(host, 'dwarves')).toHaveCount(0);
         await expect(hand(guest, 'dwarves')).toHaveCount(4);
         await expect(hand(guest, 'dragon')).toHaveCount(0);
 
         await setupBoard(guest, [8, 4, 17]);
+        const turnPanel = guest.getByRole('complementary', { name: 'Tura i akcje' });
+        const waiting = turnPanel.getByRole('status').filter({ hasText: 'Ruch przeciwnika' });
+        const hostActions = host.getByRole('complementary', { name: 'Tura i akcje' }).locator('.toolbox__actions');
+        const hostWaiting = hostActions.getByRole('status').filter({ hasText: 'Ruch przeciwnika' });
+        for (const [width, height] of [[390, 844], [844, 390]]) {
+            await guest.setViewportSize({ width, height });
+            await expect(turnPanel).toHaveCSS('position', 'sticky');
+            await expect(waiting).toBeInViewport({ ratio: 1 });
+            await expect(turnPanel.locator('.toolbox__actions button')).toHaveCount(0);
+            await expect(guest.locator('.network-turn')).toHaveCount(0);
+            const counters = await turnPanel.locator('.toolbox__progress').boundingBox();
+            const status = await waiting.boundingBox();
+            expect(status.x).toBeGreaterThan(counters.x + counters.width);
+            expect(status.y + status.height / 2).toBeCloseTo(counters.y + counters.height / 2, 0);
+        }
+        await guest.setViewportSize({ width: 390, height: 844 });
         await draw(host).click();
+        await expect(draw(guest)).toBeVisible();
+        await expect(waiting).toHaveCount(0);
+        await expect(hostWaiting).toBeVisible();
+        await expect(hostActions.getByRole('button')).toHaveCount(0);
+        await expect(host.locator('.network-turn')).toHaveCount(0);
         await card(guest, 'move2dwarves').click();
         for (const id of [8, 9, 4, 8]) await field(guest, id).click();
         await draw(guest).click();
+        await expect(hostWaiting).toHaveCount(0);
         await card(host, 'fire2').click();
         await field(host, 8).click();
         await expect(combat(guest)).not.toBeVisible();
         await combat(host).getByRole('button', { name: 'TAK', exact: true }).click();
         await expect(host.getByText('Oczekiwanie na obronę')).toBeVisible();
         await expect(combat(guest).getByText('Trafienie 1 z 2')).toBeVisible();
+        await expect(combat(guest).getByText('2 pkt. obrażeń', { exact: true })).toBeVisible();
         await combat(guest).getByRole('button', { name: 'TAK', exact: true }).click();
         await expect(combat(guest).getByText('Trafienie 2 z 2')).toBeVisible();
         await guest.reload();
         await expect(combat(guest).getByText('Trafienie 2 z 2')).toBeVisible({ timeout: 30000 });
+        await expect(combat(guest).getByText('2 pkt. obrażeń', { exact: true })).toBeVisible();
         await expect(combat(guest).getByRole('combobox')).toHaveCount(0);
 
         calls.blocked = true;
@@ -109,8 +147,10 @@ test('private hands, two defenses and rejoining a decision over a real data chan
         await host.getByRole('button', { name: /Karta 1 do odrzucenia/ }).click();
         await discard.click();
         await expect(hand(host, 'dragon')).toHaveCount(6);
-        await expect(guest.getByText('Twój ruch')).toBeVisible();
+        await expect(draw(guest)).toBeVisible();
         expect(calls.count).toBe(signalingCalls);
+        await guest.getByRole('banner').getByRole('button', { name: 'Opuść pokój' }).click();
+        await expect(guest.getByRole('banner').getByRole('button', { name: 'Graj przez sieć' })).toBeVisible();
     } finally {
         await cleanup();
     }

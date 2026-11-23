@@ -52,7 +52,7 @@
 
             <div class="game-modal__btn-wrapper">
                 <button v-if="canReplay" type="button" class="button reload" autofocus @click="replay">{{ copy.replay }}</button>
-                <button v-if="leaveLabel" type="button" class="button" @click="$emit('leave')">{{ leaveLabel }}</button>
+                <button v-if="leaveLabel" type="button" class="button danger" @click="$emit('leave')">{{ leaveLabel }}</button>
             </div>
         </div>
     </dialog>
