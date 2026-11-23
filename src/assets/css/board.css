@@ -22,6 +22,17 @@
     pointer-events: none;
 }
 
+.game-board__turn-icon {
+    position: absolute;
+    inset-block-start: clamp(6px, 3cqi, 12px);
+    inset-inline-end: clamp(6px, 3cqi, 12px);
+    inline-size: min(44px, 14cqi);
+    aspect-ratio: 1;
+    background: var(--figure) center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px #000a);
+    pointer-events: none;
+}
+
 .game-board__surface {
     --hex-width: min(17.9cqi, 12.25svh, 136px);
     --hex-height: calc(var(--hex-width) / .91);

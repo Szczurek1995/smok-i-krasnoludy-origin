@@ -480,30 +480,31 @@ test('mobilny pasek tury pozostaje przypięty do dołu podczas przewijania', asy
     const drawCards = panel.getByRole('button', { name: 'Dobierz dwie karty' });
     const dragonTitle = panel.getByRole('heading', { name: 'Ruch smoka' });
     const dwarvesTitle = panel.getByRole('heading', { name: 'Ruch krasnoludów' });
-    const turnIcon = panel.locator('.toolbox__turn-icon');
-    const expectSameRow = async (title, action) => {
-        const label = await title.boundingBox();
+    const progress = panel.locator('.toolbox__progress');
+    const turnIcon = page.locator('.game-board__turn-icon');
+    const expectProgressNextToAction = async (action) => {
+        const counters = await progress.boundingBox();
         const button = await action.boundingBox();
-        expect(label.x + label.width).toBeLessThan(button.x);
-        expect(label.y + label.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
+        expect(counters.x + counters.width).toBeLessThan(button.x);
+        expect(counters.y + counters.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
     };
     await expect(drawCards).toHaveText('+2 karty');
-    await expect(dragonTitle).toBeInViewport({ ratio: 1 });
-    await expect(dragonTitle.locator('.toolbox__turn-title')).toBeHidden();
+    await expect(dragonTitle).toHaveCSS('clip-path', 'inset(50%)');
+    await expect(turnIcon).toBeInViewport({ ratio: 1 });
     await expect(turnIcon).toHaveCSS('background-image', /dragon.*\.webp/);
-    await expectSameRow(dragonTitle, drawCards);
+    await expectProgressNextToAction(drawCards);
     await expect(panel.getByText('Runda', { exact: true })).toBeInViewport();
     await expect(panel.getByText('Ruch', { exact: true })).toBeInViewport();
     await expect(hints).not.toBeInViewport();
     await drawCards.click();
     await expect(dwarvesTitle).not.toBeFocused();
-    await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
-    await expect(dwarvesTitle.locator('.toolbox__turn-title')).toBeHidden();
+    await expect(dwarvesTitle).toHaveCSS('clip-path', 'inset(50%)');
+    await expect(turnIcon).toHaveAccessibleName('Ruch krasnoludów');
     await expect(turnIcon).toHaveCSS('background-image', /dwarf3.*\.webp/);
     const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
     await expect(fury).toHaveText('Furia');
     await expect(fury).toBeInViewport();
-    await expectSameRow(dwarvesTitle, fury);
+    await expectProgressNextToAction(fury);
     expect((await panel.boundingBox()).height).toBeLessThan(60);
 
     const panelBottom = async () => {
@@ -513,7 +514,7 @@ test('mobilny pasek tury pozostaje przypięty do dołu podczas przewijania', asy
     await expect.poll(panelBottom).toBe(590);
     await page.evaluate(() => window.scrollBy(0, 40));
     await expect.poll(panelBottom).toBe(590);
-    await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
+    await expect(progress).toBeInViewport({ ratio: 1 });
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(panelBottom).toBe(590);
@@ -521,16 +522,15 @@ test('mobilny pasek tury pozostaje przypięty do dołu podczas przewijania', asy
     await expect(panel).toBeInViewport({ ratio: 1 });
     await expect(drawCards).toHaveText('+2 karty');
     await expect(fury).toHaveText('Furia');
-    await expect(dwarvesTitle.locator('.toolbox__turn-title')).toBeHidden();
-    await expect(turnIcon).toBeVisible();
+    await expect(turnIcon).not.toBeInViewport();
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(drawCards).toHaveText('+2 karty');
     await expect.poll(panelBottom).toBe(590);
-    await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
+    await expect(turnIcon).toBeInViewport({ ratio: 1 });
 
     await page.setViewportSize({ width: 320, height: 600 });
-    await expect(dwarvesTitle).toBeInViewport({ ratio: 1 });
-    await expectSameRow(dwarvesTitle, fury);
+    await expect(turnIcon).toBeInViewport({ ratio: 1 });
+    await expectProgressNextToAction(fury);
     await page.evaluate(() => {
         const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
         const heldIds = new Set(game.dwarvesCards.map(card => card.id));
@@ -1054,22 +1054,27 @@ test.describe('mobilny tryb poziomy', () => {
         await placeDwarvesWithoutHandover(page);
         const board = page.getByRole('main', { name: 'Plansza' });
         const dragonIcon = board.getByRole('img', { name: 'Ruch smoka' });
-        await expect(dragonIcon).toHaveCount(0);
+        const expectIconInCorner = async () => {
+            await expect(dragonIcon).toHaveCSS('background-image', /dragon.*\.webp/);
+            await expect(dragonIcon).toBeInViewport({ ratio: 1 });
+            const boardBounds = await board.boundingBox();
+            const iconBounds = await dragonIcon.boundingBox();
+            const lastTopField = await field(page, 3).boundingBox();
+            const rightInset = boardBounds.x + boardBounds.width - iconBounds.x - iconBounds.width;
+            const topInset = iconBounds.y - boardBounds.y;
+            expect(rightInset).toBeGreaterThan(0);
+            expect(rightInset).toBeLessThan(16);
+            expect(topInset).toBeGreaterThan(0);
+            expect(topInset).toBeLessThan(16);
+            expect(iconBounds.x).toBeGreaterThan(lastTopField.x + lastTopField.width);
+            return rightInset;
+        };
+        await expectIconInCorner();
         await page.setViewportSize({ width: 832, height: 461 });
-        await expect(dragonIcon).toHaveCSS('background-image', /dragon.*\.webp/);
-        await expect(dragonIcon).toBeInViewport({ ratio: 1 });
-        const boardBounds = await board.boundingBox();
-        const iconBounds = await dragonIcon.boundingBox();
-        const lastTopField = await field(page, 3).boundingBox();
-        const rightInset = boardBounds.x + boardBounds.width - iconBounds.x - iconBounds.width;
-        expect(rightInset).toBeGreaterThan(0);
-        expect(rightInset).toBeLessThan(16);
-        expect(iconBounds.y - boardBounds.y).toBeLessThan(16);
-        expect(iconBounds.x).toBeGreaterThan(lastTopField.x + lastTopField.width);
+        const rightInset = await expectIconInCorner();
 
         const game = page.locator('#game');
         const panel = page.getByRole('complementary', { name: 'Tura i akcje' });
-        const icon = panel.locator('.toolbox__turn-icon');
         const progress = panel.locator('.toolbox__progress');
         const draw = panel.getByRole('button', { name: 'Dobierz dwie karty' });
         const expectProgressNextToDraw = async () => {
@@ -1081,7 +1086,6 @@ test.describe('mobilny tryb poziomy', () => {
             expect(counters.y + counters.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
         };
         await expect(panel.getByRole('heading', { name: 'Ruch smoka' })).toHaveCSS('clip-path', 'inset(50%)');
-        await expect(icon).toHaveCount(0);
         await expect(progress.locator('dt')).toHaveText(['Runda', 'Ruch']);
         await expect(progress.locator('dd')).toHaveText(['1', '1 / 1']);
         await expectProgressNextToDraw();
@@ -1096,7 +1100,6 @@ test.describe('mobilny tryb poziomy', () => {
         await expect(board.getByRole('img', { name: 'Ruch krasnoludów' })).toHaveCSS('background-image', /dwarf3.*\.webp/);
         await expect(dragonIcon).toHaveCount(0);
         await expect(panel.getByRole('heading', { name: 'Ruch krasnoludów' })).toHaveCSS('clip-path', 'inset(50%)');
-        await expect(icon).toHaveCount(0);
         const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
         await expect(fury).toBeVisible();
         await expectProgressNextToDraw();

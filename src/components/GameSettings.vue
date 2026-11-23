@@ -273,7 +273,6 @@ const onClose = () => {
 
     .settings-trigger.button {
         width: 36px;
-        min-height: 32px;
         padding: 0;
     }
 

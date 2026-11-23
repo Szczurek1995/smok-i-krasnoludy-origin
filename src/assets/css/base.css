@@ -70,6 +70,7 @@ select:focus-visible {
 }
 
 .game-masthead {
+    --masthead-button-height: 40px;
     grid-area: masthead;
     display: flex;
     align-items: center;
@@ -88,15 +89,22 @@ select:focus-visible {
     min-width: 0;
 }
 
+.game-masthead__content > :is(.rulebook-trigger, .settings-trigger, .network-trigger).button {
+    min-height: var(--masthead-button-height);
+}
+
 .game-masthead__toggle.button {
     display: none;
 }
 
-.game-masthead__fullscreen.button {
+:is(.game-masthead__fullscreen, .network-trigger).button {
     flex: 0 0 auto;
     width: 36px;
-    min-height: 32px;
     padding: 0;
+}
+
+.game-masthead__fullscreen.button {
+    min-height: var(--masthead-button-height);
 }
 
 .game-masthead__fullscreen-status {
@@ -245,6 +253,7 @@ select:focus-visible {
     }
 
     .game-masthead {
+        --masthead-button-height: 32px;
         gap: 8px;
         min-height: 0;
         padding-bottom: 8px;
@@ -258,7 +267,7 @@ select:focus-visible {
         display: inline-flex;
         flex: 0 0 auto;
         width: 36px;
-        min-height: 32px;
+        min-height: var(--masthead-button-height);
         padding: 0;
     }
 

@@ -134,7 +134,6 @@ onBeforeUnmount(() => window.cancelAnimationFrame(scrollFrame));
 </script>
 
 <style>
-.network-trigger.button { display: inline-grid; place-items: center; padding: 5px; min-width: 34px; min-height: 34px; }
 .network-turn { display: grid; justify-items: start; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
 .network-turn p { margin: 0; }
 .network-turn p:first-child { color: var(--gold-light); }

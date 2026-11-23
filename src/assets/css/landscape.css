@@ -49,6 +49,7 @@
 }
 
 :root[data-game-landscape] .game-masthead {
+    --masthead-button-height: 44px;
     z-index: 5;
     flex-direction: column;
     gap: 8px;
@@ -82,11 +83,11 @@
     height: 20px;
 }
 
-:root[data-game-landscape] .game-masthead :is(.game-masthead__toggle, .game-masthead__fullscreen, .rulebook-trigger, .settings-trigger).button {
+:root[data-game-landscape] .game-masthead :is(.game-masthead__toggle, .game-masthead__fullscreen, .rulebook-trigger, .settings-trigger, .network-trigger).button {
     display: inline-flex;
     flex: 0 0 auto;
     width: 44px;
-    min-height: 44px;
+    min-height: var(--masthead-button-height);
     margin: 0;
     padding: 0;
 }
@@ -125,17 +126,6 @@
 :root[data-game-landscape] .game-board {
     padding: var(--board-padding);
     border-width: var(--board-border-width);
-}
-
-.game-board__turn-icon {
-    position: absolute;
-    inset-block-start: clamp(6px, 3cqi, 12px);
-    inset-inline-end: clamp(6px, 3cqi, 12px);
-    inline-size: min(44px, 14cqi);
-    aspect-ratio: 1;
-    background: var(--figure) center / contain no-repeat;
-    filter: drop-shadow(0 2px 3px #000a);
-    pointer-events: none;
 }
 
 :root[data-game-landscape] .game-board__surface {
@@ -177,15 +167,6 @@
     margin-block-start: auto;
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
-}
-
-:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__header {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
 }
 
 :root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__progress {

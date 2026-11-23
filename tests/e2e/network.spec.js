@@ -60,6 +60,19 @@ async function setupBoard(guest, positions) {
     await guest.getByRole('button', { name: 'Potwierdź rozstawienie' }).click();
 }
 
+test('the network button matches the other header controls across layouts', async ({ page }) => {
+    await page.goto('./');
+    const buttons = page.locator('.game-masthead :is(.rulebook-trigger, .settings-trigger, .network-trigger)');
+    const network = page.getByRole('button', { name: 'Graj przez sieć' });
+    for (const [width, height, buttonHeight] of [[1416, 900, 40], [701, 900, 40], [700, 900, 32],
+        [320, 680, 32], [568, 320, 44], [844, 390, 44]]) {
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => buttons.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height)),
+            { message: `Header button heights at ${width} × ${height}` }).toEqual(Array(3).fill(buttonHeight));
+        await expect(network).toBeInViewport({ ratio: 1 });
+    }
+});
+
 test('private hands, two defenses and rejoining a decision over a real data channel', async ({ browser, baseURL }) => {
     test.setTimeout(90000);
     const { host, guest, calls, cleanup } = await openRoom(browser, baseURL, { width: 390, height: 844 }, [11, 1, 2, 5, 19, 12, 1, 1]);

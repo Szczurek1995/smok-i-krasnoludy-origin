@@ -362,7 +362,6 @@ body:has(.rulebook[open]) {
 @media (max-width: 700px) {
     .rulebook-trigger.button {
         width: 36px;
-        min-height: 32px;
         padding: 0;
     }
 
