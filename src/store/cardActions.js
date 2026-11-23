@@ -75,10 +75,14 @@ const moveCharacter = (state, source, destination, card) => {
     destination.character = source.character;
     source.character = '';
     source.selected = false;
+    const isFlight = card.chosen === 'fly';
+    const statistics = state.statistics[state.activeSide];
+    statistics.moves += 1;
+    if (isFlight) statistics.flights += 1;
     state.lastMovement = {
         id: (state.lastMovement?.id ?? 0) + 1,
         characters: [destination.character],
-        kind: card.chosen === 'fly' ? 'fly' : 'walk'
+        kind: isFlight ? 'fly' : 'walk'
     };
 
     if (card.doublemove && state.doubleMove === 1) {

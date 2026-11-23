@@ -40,6 +40,7 @@ export const discardCard = (state, group, id) => {
     card.disabled = true;
     card.chosen = null;
     state.spentCards[group] += 1;
+    return card;
 };
 
 export const disableCrossbowCards = (state) => {

@@ -3,12 +3,12 @@
         :data-guide="`hand-${hand.side}`" :style="handStyle" @keydown="navigateCards">
         <div class="cards__header">
             <h2>{{ settings.messages.sides[hand.side] }}</h2>
-            <div v-if="showHandDetails" class="cards__counts">
+            <div v-if="showHandCounts" class="cards__counts">
                 <span>{{ settings.messages.cards.inHand(hand.entries.length, HAND_LIMIT) }}</span>
                 <span>{{ settings.messages.cards.spent(hand.spent, hand.deckSize) }}</span>
             </div>
         </div>
-        <div v-if="showHandDetails && hand.entries.length" class="cards__entries">
+        <div v-if="!covered && hand.active && hand.entries.length" class="cards__entries">
             <ActionCard v-for="(entry, index) in hand.entries" :key="entry.card.id" :entry="entry" :index="index"
                 :side="hand.side" :active-hand="hand.active" :locked="locked" :discarding="Boolean(discardSelection)"
                 :selected-for-discard="hand.active && discardSelection?.ids.includes(entry.card.id)"
@@ -32,7 +32,7 @@ const props = defineProps({
 const settings = useSettingsStore();
 defineEmits(['select']);
 
-const showHandDetails = computed(() => !props.covered && (!settings.preferences.turnHandover || props.hand.active));
+const showHandCounts = computed(() => !props.covered && (!settings.preferences.turnHandover || props.hand.active));
 const handStyle = computed(() => props.discardSelection && props.hand.active
     ? { '--cards-per-row': props.hand.entries.length } : undefined);
 

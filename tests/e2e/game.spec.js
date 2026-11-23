@@ -107,8 +107,11 @@ test('gracz wybiera, czy pobrać i usunąć pliki do gry offline', async ({ page
     expect(response.fromServiceWorker()).toBe(true);
 
     await placeDwarvesWithoutHandover(offlinePage);
-    await offlinePage.getByRole('button', { name: 'Dobierz dwie karty' }).click();
-    const cards = hand(offlinePage, 'dragon').locator('.card-front');
+    const drawTwo = offlinePage.getByRole('button', { name: 'Dobierz dwie karty' });
+    await drawTwo.click();
+    const cards = hand(offlinePage, 'dwarves').locator('.card-front');
+    await expect(cards).toHaveCount(4);
+    await drawTwo.click();
     await expect(cards).toHaveCount(6);
     await expect.poll(() => cards.evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
 
@@ -327,6 +330,21 @@ test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pomini
     await expect(hand(page, 'dragon').locator('.card-front')).toHaveCount(4);
     await expect(hand(page, 'dragon').locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
     await expect(hand(page, 'dwarves').locator('.card, .cards__counts')).toHaveCount(0);
+    const expectCollapsedHand = async (side, activeSide) => {
+        const section = hand(page, side);
+        const heading = section.getByRole('heading');
+        await expect(heading).toBeVisible();
+        const collapsed = await section.boundingBox();
+        expect(collapsed.height - (await heading.boundingBox()).height).toBeLessThan(24);
+        const active = await hand(page, activeSide).boundingBox();
+        if (testInfo.project.name === 'desktop') {
+            expect(collapsed.y).toBeGreaterThan(active.y);
+            expect(collapsed.y + collapsed.height).toBeCloseTo(active.y + active.height, 0);
+        } else {
+            expect(collapsed.y).toBeGreaterThan(active.y + active.height);
+        }
+    };
+    await expectCollapsedHand('dwarves', 'dragon');
 
     const drawTwo = page.getByRole('button', { name: 'Dobierz dwie karty' });
     await drawTwo.click();
@@ -335,6 +353,7 @@ test('przekazanie zakrywa obie ręce po potwierdzeniu rozstawienia i przy pomini
     await start.click();
     await expect(hand(page, 'dwarves').locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
     await expect(hand(page, 'dragon').locator('.card, .cards__counts')).toHaveCount(0);
+    await expectCollapsedHand('dragon', 'dwarves');
     await page.evaluate(() => {
         const game = document.getElementById('game').__vue_app__.config.globalProperties.$pinia._s.get('game');
         game.dragonCards = [];
@@ -393,6 +412,8 @@ for (const lethal of [false, true]) {
         if (lethal) {
             const result = page.getByRole('dialog', { name: 'GAME OVER!' });
             await expect(result).toHaveAccessibleDescription('The dwarves win. The dragon was defeated.');
+            const statistics = result.getByRole('table', { name: 'Match statistics' });
+            await expect(statistics.getByRole('row', { name: 'Damage dealt 0 1' })).toBeVisible();
             await expect(handover).toHaveCount(0);
             await result.getByRole('button', { name: 'Play again' }).click();
             await expect(page.getByRole('heading', { name: 'Place the dwarves' })).toBeVisible();
@@ -527,12 +548,12 @@ test('rozstawianie, podpowiedzi i wybór symbolu klawiaturą', async ({ page }) 
     await guide(page, 'hand-dragon');
     await expectBoardLocked(page);
     await expect(hand(page, 'dragon').getByRole('button', { name: /^Karta/ })).toHaveCount(4);
-    await expect(hand(page, 'dwarves').getByRole('button', { name: 'Karta 1. Zakryta' })).toBeDisabled();
+    await expect(hand(page, 'dwarves').locator('.cards__entries')).toHaveCount(0);
     for (const side of ['dragon', 'dwarves']) {
         await expect(hand(page, side).locator('.cards__counts span')).toHaveText(['W ręce 4 / 6', 'Zużyte 0 / 38']);
     }
     const cardImages = page.locator('.card__img-wrapper img');
-    await expect(cardImages).toHaveCount(16);
+    await expect(cardImages).toHaveCount(8);
     await expect.poll(() => cardImages.evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
     await arrangeAdjacentDwarf(page);
 
@@ -836,14 +857,24 @@ test('fokus w walce, animacja śmiertelnego trafienia i rewanż bez przeładowan
 
     const result = page.getByRole('dialog', { name: 'KONIEC GRY!' });
     await expect(result.getByText('Krasnoludy wygrywają. Smok został pokonany.')).toBeVisible();
+    const statistics = result.getByRole('table', { name: 'Statystyki partii' });
+    await expect(statistics.getByRole('columnheader')).toHaveText(['Statystyki partii', 'Smok', 'Krasnoludy']);
+    await expect(statistics.getByRole('row', { name: 'Wykonane ataki 0 2' })).toBeVisible();
+    await expect(statistics.getByRole('row', { name: 'Zadane obrażenia 0 3' })).toBeVisible();
+    await expect(statistics.getByRole('row', { name: 'Zagrane karty 0 2' })).toBeVisible();
+    await expect(result.locator('.game-end__survival dd')).toHaveText(['0 z 11', '3 z 3']);
     const timing = await page.evaluate(() => window.combatTiming);
     expect(timing.status).toBe('Smok traci punkty życia (1).');
     expect(timing.endAt - timing.hitAt).toBeGreaterThan(testInfo.project.use.reducedMotion === 'reduce' ? 130 : 500);
     const replay = result.getByRole('button', { name: 'Zagraj ponownie' });
     await expect(replay).toBeFocused();
+    const details = result.locator('summary', { hasText: 'Więcej statystyk' });
+    await expect(result.getByText('Zionięcia ogniem')).toBeHidden();
     await page.keyboard.press('Tab');
-    await expect(replay).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
+    await expect(details).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(result.getByText('Zionięcia ogniem')).toBeVisible();
+    await page.keyboard.press('Tab');
     await expect(replay).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(result).toBeHidden();
@@ -1018,35 +1049,91 @@ test.describe('mobilny tryb poziomy', () => {
         expect(image.height).toBeCloseTo(image.proportionalHeight, 0);
     });
 
-    test('panel tury pokazuje ikonę aktywnej strony i pozostaje u dołu podczas przewijania', async ({ page }, testInfo) => {
+    test('plansza pokazuje aktywną stronę, a panel tury trzyma rundę i ruch obok dobierania kart', async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'mobile');
         await placeDwarvesWithoutHandover(page);
-        await page.setViewportSize({ width: 795, height: 461 });
+        const board = page.getByRole('main', { name: 'Plansza' });
+        const dragonIcon = board.getByRole('img', { name: 'Ruch smoka' });
+        await expect(dragonIcon).toHaveCount(0);
+        await page.setViewportSize({ width: 832, height: 461 });
+        await expect(dragonIcon).toHaveCSS('background-image', /dragon.*\.webp/);
+        await expect(dragonIcon).toBeInViewport({ ratio: 1 });
+        const boardBounds = await board.boundingBox();
+        const iconBounds = await dragonIcon.boundingBox();
+        const lastTopField = await field(page, 3).boundingBox();
+        const rightInset = boardBounds.x + boardBounds.width - iconBounds.x - iconBounds.width;
+        expect(rightInset).toBeGreaterThan(0);
+        expect(rightInset).toBeLessThan(16);
+        expect(iconBounds.y - boardBounds.y).toBeLessThan(16);
+        expect(iconBounds.x).toBeGreaterThan(lastTopField.x + lastTopField.width);
 
         const game = page.locator('#game');
         const panel = page.getByRole('complementary', { name: 'Tura i akcje' });
         const icon = panel.locator('.toolbox__turn-icon');
-        const title = panel.locator('.toolbox__turn-title');
-        await expect(panel.getByRole('heading', { name: 'Ruch smoka' })).toBeVisible();
-        await expect(title).toBeHidden();
-        await expect(icon).toHaveCSS('background-image', /dragon.*\.webp/);
-        await expect(panel.getByText('Runda', { exact: true })).toBeVisible();
-        await expect(panel.getByText('Ruch', { exact: true })).toBeVisible();
+        const progress = panel.locator('.toolbox__progress');
+        const draw = panel.getByRole('button', { name: 'Dobierz dwie karty' });
+        const expectProgressNextToDraw = async () => {
+            await expect(progress).toBeInViewport({ ratio: 1 });
+            await expect(draw).toBeInViewport({ ratio: 1 });
+            const counters = await progress.boundingBox();
+            const button = await draw.boundingBox();
+            expect(counters.x + counters.width).toBeLessThan(button.x);
+            expect(counters.y + counters.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
+        };
+        await expect(panel.getByRole('heading', { name: 'Ruch smoka' })).toHaveCSS('clip-path', 'inset(50%)');
+        await expect(icon).toHaveCount(0);
+        await expect(progress.locator('dt')).toHaveText(['Runda', 'Ruch']);
+        await expect(progress.locator('dd')).toHaveText(['1', '1 / 1']);
+        await expectProgressNextToDraw();
 
         const panelBottom = () => panel.evaluate(element => Math.round(element.getBoundingClientRect().bottom));
         await expect.poll(panelBottom).toBe(457);
         await game.evaluate(element => element.scrollTo(0, element.scrollHeight));
         await expect.poll(() => game.evaluate(element => element.scrollTop)).toBeGreaterThan(30);
         await expect.poll(panelBottom).toBe(457);
-        const draw = panel.getByRole('button', { name: 'Dobierz dwie karty' });
-        await expect(draw).toBeInViewport({ ratio: 1 });
         await draw.tap();
 
-        await expect(panel.getByRole('heading', { name: 'Ruch krasnoludów' })).toBeVisible();
-        await expect(title).toBeHidden();
-        await expect(icon).toHaveCSS('background-image', /dwarf3.*\.webp/);
-        await expect(panel.getByRole('button', { name: 'Użyj furii (−1 życia)' })).toBeVisible();
+        await expect(board.getByRole('img', { name: 'Ruch krasnoludów' })).toHaveCSS('background-image', /dwarf3.*\.webp/);
+        await expect(dragonIcon).toHaveCount(0);
+        await expect(panel.getByRole('heading', { name: 'Ruch krasnoludów' })).toHaveCSS('clip-path', 'inset(50%)');
+        await expect(icon).toHaveCount(0);
+        const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
+        await expect(fury).toBeVisible();
+        await expectProgressNextToDraw();
         await expect.poll(panelBottom).toBe(457);
+
+        await page.setViewportSize({ width: 864, height: 461 });
+        await hand(page, 'dwarves').getByRole('button', { name: 'Karta 2. Ruch dwóch krasnoludów' }).tap();
+        const skipMove = panel.getByRole('button', { name: 'Zagraj bez ruchu' });
+        await expect(skipMove).toHaveText('Bez ruchu');
+        const expectActionsInOneRow = async () => {
+            const buttons = [draw, skipMove, fury];
+            for (const button of buttons) await expect(button).toBeInViewport({ ratio: 1 });
+            const [first, second, third] = await Promise.all(buttons.map(button => button.boundingBox()));
+            expect(first.x + first.width).toBeLessThan(second.x);
+            expect(second.x + second.width).toBeLessThan(third.x);
+            expect(first.y).toBeCloseTo(second.y, 0);
+            expect(first.y).toBeCloseTo(third.y, 0);
+        };
+        await expectActionsInOneRow();
+        await expectProgressNextToDraw();
+        await expect.poll(panelBottom).toBe(457);
+
+        await page.setViewportSize({ width: 568, height: 320 });
+        await expectActionsInOneRow();
+        const counters = await progress.boundingBox();
+        expect(counters.y + counters.height).toBeLessThan((await draw.boundingBox()).y);
+
+        await page.setViewportSize({ width: 750, height: 461 });
+        await page.getByRole('button', { name: 'Ukryj pasek boczny' }).tap();
+        const showBar = page.getByRole('button', { name: 'Pokaż pasek boczny' });
+        const dwarvesIcon = board.getByRole('img', { name: 'Ruch krasnoludów' });
+        await expect(dwarvesIcon).toBeInViewport({ ratio: 1 });
+        const collapsedBoard = await board.boundingBox();
+        const collapsedIcon = await dwarvesIcon.boundingBox();
+        const toggle = await showBar.boundingBox();
+        expect(collapsedIcon.x).toBeGreaterThan(toggle.x + toggle.width);
+        expect(collapsedBoard.x + collapsedBoard.width - collapsedIcon.x - collapsedIcon.width).toBeCloseTo(rightInset, 0);
     });
 
     test.use({ hasTouch: true });

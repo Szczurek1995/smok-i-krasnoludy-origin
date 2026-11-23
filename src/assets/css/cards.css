@@ -31,13 +31,8 @@
     display: contents;
 }
 
-.cards__wrapper.disabled .card {
-    pointer-events: none;
-    opacity: 0.59;
-}
-
-.cards__wrapper.disabled .card .card__img-wrapper {
-    transform: rotateY(180deg);
+.cards__wrapper.disabled {
+    align-self: end;
 }
 
 .cards__header {

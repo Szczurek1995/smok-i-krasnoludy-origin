@@ -112,6 +112,13 @@ export const pl = {
         reasons: {
             dragonEliminated: 'Smok został pokonany.', dwarvesEliminated: 'Wszystkie krasnoludy zostały pokonane.',
             dragonNoActions: 'Smok nie ma dostępnych akcji.', dwarvesNoActions: 'Krasnoludy nie mają dostępnych akcji.'
+        },
+        statistics: {
+            title: 'Statystyki partii', attacks: 'Wykonane ataki', blocks: 'Zablokowane trafienia',
+            damage: 'Zadane obrażenia', moves: 'Ruchy figur', playedCards: 'Zagrane karty', discardedCards: 'Odrzucone karty',
+            dragonLife: 'Życie smoka', dwarvesAlive: 'Ocalałe krasnoludy', outOf: (value, total) => `${value} z ${total}`,
+            more: 'Więcej statystyk', flights: 'Loty', fireBreaths: 'Zionięcia ogniem', nets: 'Zarzucone sieci',
+            crossbowShots: 'Strzały z kuszy', furyUses: 'Użycie Furii'
         }
     },
     hints: {
@@ -274,6 +281,13 @@ export const en = {
         reasons: {
             dragonEliminated: 'The dragon was defeated.', dwarvesEliminated: 'All the dwarves were defeated.',
             dragonNoActions: 'The dragon has no available actions.', dwarvesNoActions: 'The dwarves have no available actions.'
+        },
+        statistics: {
+            title: 'Match statistics', attacks: 'Attacks made', blocks: 'Hits blocked',
+            damage: 'Damage dealt', moves: 'Piece moves', playedCards: 'Cards played', discardedCards: 'Cards discarded',
+            dragonLife: 'Dragon health', dwarvesAlive: 'Dwarves alive', outOf: (value, total) => `${value} of ${total}`,
+            more: 'More statistics', flights: 'Flights', fireBreaths: 'Fire attacks', nets: 'Nets thrown',
+            crossbowShots: 'Crossbow shots', furyUses: 'Fury used'
         }
     },
     hints: {

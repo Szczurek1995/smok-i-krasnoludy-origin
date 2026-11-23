@@ -226,6 +226,8 @@ describe('Tury i karty — s. 4', () => {
             assert.equal(game.dragonCards.length, 6);
             assert.equal(available(game, 'dragon').length, deckSize - 2, 'Z talii muszą zejść dwie karty');
             assert.equal(game.spentCards.dragon, excess);
+            assert.equal(game.statistics.dragon.discardedCards, excess);
+            assert.equal(game.statistics.dragon.moves, 0);
             assert.equal(game.numberOfMoves, 2);
             assert.equal(game.discardSelection, null);
         });
@@ -274,6 +276,7 @@ describe('Ruch i obrona — s. 5–8', () => {
         await game.cardField(1);
         assert.equal(fieldOf(game, 'dragon'), 1);
         assert.equal(game.spentCards.dragon, 1);
+        assert.equal(game.statistics.dragon.moves, 2);
         assert.equal(game.numberOfMoves, 2);
     });
 
@@ -286,6 +289,7 @@ describe('Ruch i obrona — s. 5–8', () => {
         game.finishSelectedMove();
         assert.equal(fieldOf(game, 'dragon'), 1);
         assert.equal(game.spentCards.dragon, 1);
+        assert.equal(game.statistics.dragon.moves, 0);
         assert.equal(game.numberOfMoves, 2);
     });
 
@@ -309,6 +313,8 @@ describe('Ruch i obrona — s. 5–8', () => {
         await game.cardField(1);
         assert.equal(fieldOf(game, 'dragon'), 1);
         assert.equal(game.spentCards.dragon, 1);
+        assert.equal(game.statistics.dragon.moves, 1);
+        assert.equal(game.statistics.dragon.flights, 1);
     });
 
     test('wielofunkcyjna karta smoka realizuje tylko wybrany symbol', async () => {
@@ -337,6 +343,10 @@ describe('Ruch i obrona — s. 5–8', () => {
         await attack(game, 5, [23]);
         assert.equal(game.characterLifeName('dwarf1'), 5);
         assert.deepEqual({ ...game.spentCards }, { dragon: 1, dwarves: 1 });
+        assert.equal(game.statistics.dragon.attacks, 1);
+        assert.equal(game.statistics.dragon.damage, 0);
+        assert.equal(game.statistics.dwarves.blocks, 1);
+        assert.equal(game.statistics.dwarves.discardedCards, 0);
         assert.equal(game.activeSide, 'dwarves');
         assert.equal(game.numberOfMoves, 1);
     });
@@ -358,6 +368,7 @@ describe('Ruch i obrona — s. 5–8', () => {
         assert.equal(game.spentCards.dragon, 0);
         assert.equal(game.numberOfMoves, 1);
         assert.equal(game.lastDamage, null);
+        assert.equal(game.statistics.dragon.attacks, 0);
     });
 
     test('dwie partie rozstrzygają jednoczesne ataki niezależnie', () => {
@@ -397,6 +408,7 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         await game.cardField(7);
         assert.deepEqual([fieldOf(game, 'dwarf1'), fieldOf(game, 'dwarf2')], [4, 7]);
         assert.equal(game.spentCards.dwarves, 1);
+        assert.equal(game.statistics.dwarves.moves, 2);
         assert.equal(game.numberOfMoves, 2);
     });
 
@@ -423,6 +435,9 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
                 { damage: expectedDamage, defenses: defenses.length });
             assert.deepEqual(game.lastDamage?.hits ?? [], expectedDamage ? [{ fieldId: 10, character: 'dragon', amount: expectedDamage }] : []);
             assert.equal(game.spentCards.dwarves, 1);
+            assert.equal(game.statistics.dwarves.attacks, 1);
+            assert.equal(game.statistics.dwarves.damage, expectedDamage);
+            assert.equal(game.statistics.dragon.blocks, defenses.length);
         });
     }
 
@@ -447,6 +462,7 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         await game.cardField(8);
         await attack(game, 10);
         assert.equal(game.characterLifeName('dragon'), 10);
+        assert.equal(game.statistics.dwarves.crossbowShots, 1);
     });
 
     test('krasnolud stojący pomiędzy kusznikiem a smokiem blokuje strzał', async () => {
@@ -514,6 +530,8 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         assert.equal(game.pendingCombat, null);
         assert.equal(game.dragonCards.length, 1);
         assert.equal(game.spentCards.dwarves, 1);
+        assert.equal(game.statistics.dwarves.nets, 1);
+        assert.equal(game.statistics.dwarves.attacks, 0);
         assert.equal(game.numberOfMoves, 2);
     });
 
@@ -530,6 +548,7 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         assert.equal(game.dragonTrapped, false);
         assert.equal(game.numberOfMoves, 1);
         assert.equal(game.spentCards.dwarves, 0);
+        assert.equal(game.statistics.dwarves.nets, 0);
         assert.deepEqual(game.dwarvesCards.map(entry => entry.id), ['35']);
         assert.equal(game.dwarvesCards[0].selected, true);
         assert.equal(game.dwarvesCards[0].chosen, 'move');
@@ -565,6 +584,9 @@ describe('Symbole krasnoludów — s. 6–7, 10', () => {
         const game = position({ turn: 'dwarves' });
         game.useEye();
         assert.equal(game.characterLifeName('dwarf3'), 5);
+        assert.equal(game.eyeUsed, true);
+        assert.equal(game.statistics.dragon.damage, 0);
+        assert.equal(game.statistics.dwarves.damage, 0);
         assert.equal(game.numberOfMoves, 1);
     });
 
@@ -663,6 +685,10 @@ describe('Sieć i zdolności smoka — s. 5–6, 8–9', () => {
             assert.equal(game.spentCards.dragon, 1);
             assert.equal(game.numberOfMoves, 2);
             assert.deepEqual(game.lastDamage.hits.map(hit => hit.fieldId), defense ? [8] : [9, 8]);
+            assert.equal(game.statistics.dragon.attacks, 1);
+            assert.equal(game.statistics.dragon.fireBreaths, 1);
+            assert.equal(game.statistics.dragon.damage, defense ? 2 : 4);
+            assert.equal(game.statistics.dwarves.blocks, Number(defense));
         });
     }
 
@@ -854,6 +880,8 @@ describe('Koniec gry — s. 11', () => {
         game.cardField(5);
         attack(game, 10);
         assert.equal(game.result.winner, 'dwarves');
+        assert.equal(game.statistics.dwarves.attacks, 1);
+        assert.equal(game.statistics.dwarves.damage, 1);
 
         game.startNewGame();
         assert.equal(game.result, null);
@@ -864,6 +892,7 @@ describe('Koniec gry — s. 11', () => {
         assert.equal(game.pendingCombat, null);
         assert.equal(game.lastDamage, null);
         assert.deepEqual(game.spentCards, { dwarves: 0, dragon: 0 });
+        assert.deepEqual(game.statistics, newGame().statistics);
         assert.deepEqual([game.dragonCards.length, game.dwarvesCards.length], [4, 4]);
         assert.equal(card(game, 'dwarves', 3).disabled, false);
         assert.equal(game.characterLifeName('dragon'), 11);

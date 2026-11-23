@@ -84,31 +84,31 @@
         display: block;
     }
 
-    .toolbox__inner--with-icon .toolbox__turn-title {
+    .toolbox__inner--compact .toolbox__turn-title {
         display: none;
     }
 
-    .toolbox__inner--with-icon .toolbox__header::before {
+    .toolbox__inner--compact .toolbox__header::before {
         content: none;
     }
 
-    .toolbox__inner--with-icon .toolbox__progress {
+    .toolbox__inner--mobile-turn .toolbox__progress {
         gap: 4px;
         margin: 0;
     }
 
-    .toolbox__inner--with-icon .toolbox__progress div {
+    .toolbox__inner--mobile-turn .toolbox__progress div {
         flex-direction: column;
         gap: 0;
         padding: 3px 5px;
         line-height: 1.2;
     }
 
-    .toolbox__inner--with-icon .toolbox__progress dt {
+    .toolbox__inner--mobile-turn .toolbox__progress dt {
         font-size: 10px;
     }
 
-    .toolbox__inner--with-icon .toolbox__progress dd {
+    .toolbox__inner--mobile-turn .toolbox__progress dd {
         font-size: 12px;
     }
 }

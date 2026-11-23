@@ -1,6 +1,9 @@
 <template>
     <main class="game-board" :class="{ 'game-board--locked': !enabledIds.size }" :aria-label="settings.messages.board.title" data-guide="board"
         :aria-describedby="tabStopId == null ? null : 'board-keyboard'" @keydown="navigateFields">
+        <span v-if="settings.landscapeMode && game.activeSide && !game.result" class="game-board__turn-icon"
+            :class="game.activeSide === 'dragon' ? 'dragon' : 'dwarf3'" role="img"
+            :aria-label="settings.messages.turn[game.activeSide]"></span>
         <div class="game-board__surface" :style="damageDurations">
             <div v-for="(row, index) in rows" :key="index" class="board-row">
                 <game-single-field v-for="field in row" :key="field.id" :field="field"

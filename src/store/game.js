@@ -6,6 +6,8 @@ import { arrayCharacters, arrayFields, arrayDwarvesCards, arrayDragonCards } fro
 import { getCombatPrompt } from '@/game/combat.js';
 import actions from './gameActions.js';
 
+const initialStatistics = { attacks: 0, blocks: 0, damage: 0, moves: 0, discardedCards: 0 };
+
 export const useGameStore = defineStore('game', {
     state: () => structuredClone({
         activeSide: null,
@@ -18,6 +20,10 @@ export const useGameStore = defineStore('game', {
         allDwarvesCards: arrayDwarvesCards,
         allDragonCards: arrayDragonCards,
         spentCards: { dwarves: 0, dragon: 0 },
+        statistics: {
+            dragon: { ...initialStatistics, flights: 0, fireBreaths: 0 },
+            dwarves: { ...initialStatistics, nets: 0, crossbowShots: 0 }
+        },
         pendingCombat: null,
         discardSelection: null,
         supportFieldId: null,

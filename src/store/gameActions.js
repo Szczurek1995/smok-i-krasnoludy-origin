@@ -43,11 +43,22 @@ const finishMove = (state, cardId) => {
 
 const completeCombat = (state, damage) => {
     const { attackerCardId, reactions, wounds } = state.pendingCombat;
+    const { group, hand } = getActiveCards(state);
+    const card = hand.find(entry => entry.id === attackerCardId);
+    const statistics = state.statistics[group];
+    statistics.attacks += 1;
+    if (group === 'dragon' && card.attackRange === 'long') statistics.fireBreaths += 1;
+    if (card.chosen === 'crossbow') statistics.crossbowShots += 1;
+
     for (const { targetName, defenseCardId } of reactions) {
-        if (defenseCardId !== null) discardCard(state, findCharacter(state, targetName).group, defenseCardId);
+        if (defenseCardId === null) continue;
+        const defendingSide = findCharacter(state, targetName).group;
+        discardCard(state, defendingSide, defenseCardId);
+        state.statistics[defendingSide].blocks += 1;
     }
     if (wounds) state.dragonWounds = wounds;
     const hits = Array.from(damage, ([name, amount]) => damageCharacter(state, name, amount)).filter(Boolean);
+    statistics.damage += hits.reduce((total, hit) => total + hit.amount, 0);
     recordDamage(state, hits);
     finishMove(state, attackerCardId);
     state.pendingCombat = null;
@@ -140,7 +151,9 @@ export default {
         if (state.result || state.pendingCombat || !selection || selection.ids.length !== selection.count) return;
 
         const { group } = getActiveCards(state);
-        selection.ids.forEach(id => discardCard(state, group, id));
+        for (const id of selection.ids) {
+            if (discardCard(state, group, id)) state.statistics[group].discardedCards += 1;
+        }
         state.discardSelection = null;
         this.finishMove();
     },
@@ -182,6 +195,7 @@ export default {
         if (!card || !canSelectCardAction(this, card, 'dwarves', 'net')) return;
 
         this.dragonTrapped = true;
+        this.statistics.dwarves.nets += 1;
         this.finishMove(card.id);
     },
     escapeNet() {

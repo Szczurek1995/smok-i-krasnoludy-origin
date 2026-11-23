@@ -127,6 +127,17 @@
     border-width: var(--board-border-width);
 }
 
+.game-board__turn-icon {
+    position: absolute;
+    inset-block-start: clamp(6px, 3cqi, 12px);
+    inset-inline-end: clamp(6px, 3cqi, 12px);
+    inline-size: min(44px, 14cqi);
+    aspect-ratio: 1;
+    background: var(--figure) center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px #000a);
+    pointer-events: none;
+}
+
 :root[data-game-landscape] .game-board__surface {
     --hex-gap: var(--board-hex-gap);
     --hex-width: min((100cqi - var(--board-row-gaps)) / 5, var(--board-hex-width-limit));
@@ -158,18 +169,49 @@
     padding: 6px;
 }
 
-:root[data-game-landscape] .toolbox__inner--with-icon {
+:root[data-game-landscape] .toolbox__inner--mobile-turn {
     position: sticky;
     z-index: 4;
     inset-block-end: env(safe-area-inset-bottom, 0px);
     order: 3;
     margin-block-start: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
 }
 
-:root[data-game-landscape] .toolbox__inner--with-icon :is(.toolbox__actions, .toolbox__messages) {
+:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__progress {
+    grid-row: 1;
+    grid-column: 1;
+    min-height: 40px;
+}
+
+:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__progress div {
+    justify-content: center;
+}
+
+:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__actions {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+:root[data-game-landscape] .toolbox__inner--mobile-turn .randomize {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+:root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__messages {
     grid-column: 1 / -1;
+    flex-basis: 100%;
+    order: 1;
 }
 
 :root[data-game-landscape] .toolbox__messages {
@@ -200,6 +242,21 @@
     grid-column: 1 / -1;
 }
 
+:root[data-game-landscape] .toolbox__inner--mobile-turn:has(> .toolbox__actions > .button:nth-of-type(3)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+:root[data-game-landscape] .toolbox__actions:has(> .button:nth-of-type(3)) {
+    flex: 1 1 135px;
+    grid-template-columns: repeat(3, minmax(0, auto));
+}
+
+:root[data-game-landscape] .toolbox__actions:has(> .button:nth-of-type(3)) .button {
+    padding-inline: 3px;
+}
+
 :root[data-game-landscape] .game-hints {
     order: 1;
 }
@@ -225,10 +282,6 @@
 
 :root[data-game-landscape] .cards__wrapper.disabled {
     order: 1;
-}
-
-:root[data-game-landscape] .cards__wrapper.disabled .cards__entries {
-    display: none;
 }
 
 :root[data-game-landscape] .cards__header {

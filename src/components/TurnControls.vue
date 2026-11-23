@@ -1,9 +1,9 @@
 <template>
     <aside class="toolbox__inner" :aria-label="copy.title"
-        :class="{ 'toolbox__inner--compact': compact, 'toolbox__inner--with-icon': showTurnIcon,
+        :class="{ 'toolbox__inner--compact': compact, 'toolbox__inner--mobile-turn': mobileTurn,
             'toolbox__inner--dragon': turn.activeSide === 'dragon' }">
         <h2 class="toolbox__header" tabindex="-1" :aria-label="turnTitle">
-            <span v-if="showTurnIcon" class="toolbox__turn-icon" :class="turn.activeSide === 'dragon' ? 'dragon' : 'dwarf3'"
+            <span v-if="compact" class="toolbox__turn-icon" :class="turn.activeSide === 'dragon' ? 'dragon' : 'dwarf3'"
                 aria-hidden="true"></span>
             <span class="toolbox__turn-title">{{ turnTitle }}</span>
         </h2>
@@ -56,8 +56,8 @@ defineEmits(['draw', 'finish-move', 'use-fury', 'escape-net', 'confirm-discard',
 const settings = useSettingsStore();
 const copy = computed(() => settings.messages.turn);
 const shortLabels = computed(() => settings.mobile);
-const showTurnIcon = computed(() => Boolean(props.turn.activeSide && settings.mobile));
-const compact = computed(() => showTurnIcon.value && !settings.landscapeMode);
+const mobileTurn = computed(() => Boolean(props.turn.activeSide && settings.mobile));
+const compact = computed(() => mobileTurn.value && !settings.landscapeMode);
 const drawLabel = computed(() => copy.value.drawByCount[props.turn.drawCount]);
 const drawButtonLabel = computed(() => settings.mobile && props.turn.drawCount
     ? copy.value.drawShortByCount[props.turn.drawCount] : drawLabel.value);
