@@ -1100,6 +1100,10 @@ test.describe('mobilny tryb poziomy', () => {
         const fury = panel.getByRole('button', { name: 'Użyj furii (−1 życia)' });
         await expect(fury).toBeVisible();
         await expectProgressNextToDraw();
+        await draw.evaluate(button => { button.style.fontSize = '18px'; });
+        expect((await draw.boundingBox()).height).toBeGreaterThan((await progress.boundingBox()).height);
+        await expectProgressNextToDraw();
+        await draw.evaluate(button => { button.style.removeProperty('font-size'); });
         await expect.poll(panelBottom).toBe(457);
 
         await page.setViewportSize({ width: 864, height: 461 });

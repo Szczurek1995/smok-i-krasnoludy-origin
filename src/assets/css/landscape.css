@@ -176,7 +176,7 @@
     order: 3;
     margin-block-start: auto;
     grid-template-columns: max-content minmax(0, 1fr);
-    align-items: start;
+    align-items: center;
 }
 
 :root[data-game-landscape] .toolbox__inner--mobile-turn .toolbox__header {
