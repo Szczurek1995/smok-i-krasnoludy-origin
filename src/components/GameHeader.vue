@@ -5,6 +5,7 @@
             <h1>{{ title[0] }} <span>{{ title[1] }}</span> {{ title[2] }}</h1>
             <game-rulebook />
             <game-settings />
+            <slot />
             <button v-if="fullscreen || (settings.landscapeMode && fullscreenSupported)" type="button"
                 class="button game-masthead__fullscreen" :aria-label="fullscreenLabel" :title="fullscreenLabel"
                 @click="toggleFullscreen">

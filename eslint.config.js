@@ -4,7 +4,7 @@ import globals from 'globals';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-    globalIgnores(['dist/', 'playwright-report/', 'test-results/']),
+    globalIgnores(['dist/', '.wrangler/', 'playwright-report/', 'test-results/']),
     {
         files: ['**/*.{js,mjs,vue}'],
         extends: [js.configs.recommended]
@@ -17,5 +17,9 @@ export default defineConfig([
     {
         files: ['*.config.js', 'tests/**/*.{js,mjs}'],
         languageOptions: { globals: globals.nodeBuiltin }
+    },
+    {
+        files: ['signaling/**/*.js'],
+        languageOptions: { globals: globals.serviceworker }
     }
 ]);

@@ -1,17 +1,19 @@
 <template>
     <div ref="sidebar" class="game-sidebar">
         <div class="toolbox">
+            <slot />
             <TurnControls :turn="turn" @draw="game.randomizeCards()" @finish-move="game.finishSelectedMove()"
                 @use-fury="game.useEye()" @escape-net="game.escapeNet()" @confirm-discard="game.confirmDiscard()"
                 @confirm-setup="game.confirmSetup()" />
-            <GameHints v-if="settings.preferences.hints && !handsCovered" />
+            <GameHints v-if="settings.preferences.hints && !handsCovered && canAct" />
         </div>
 
-        <section v-if="!game.canConfirmSetup" class="cards"
+        <section v-if="!game.canConfirmSetup || game.networkSide" class="cards" :class="{ 'cards--private': game.networkSide }"
             :aria-label="game.activeSide === null ? settings.messages.cards.setup : settings.messages.cards.title">
-            <SetupFigures v-if="game.activeSide === null" :figures="setupFigures" @select="game.setPositionCharacter" />
-            <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="game.discardSelection"
-                :locked="cardActionsLocked" :covered="handsCovered" @select="game.selectCard" />
+            <SetupFigures v-if="game.activeSide === null && canAct && (!game.networkSide || !game.canConfirmSetup)"
+                :figures="setupFigures" @select="game.setPositionCharacter" />
+            <PlayerHand v-for="hand in hands" :key="hand.side" :hand="hand" :discard-selection="canAct ? game.discardSelection : null"
+                :locked="cardActionsLocked || !canAct" :covered="handsCovered" :private-hand="Boolean(game.networkSide)" @select="game.selectCard" />
         </section>
 
         <CharacterStatus v-if="!settings.mobile || game.activeSide !== null"
@@ -25,7 +27,7 @@ import { canSelectCardAction, getPlayableActions } from '@/game/cardRules.js';
 import { getUnplacedDwarves } from '@/game/characters.js';
 import { canEscapeNet, canUseEye } from '@/game/dwarfTactics.js';
 import { getTurnMoveLimit } from '@/game/turn.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 import CharacterStatus from './CharacterStatus.vue';
 import GameHints from './GameHints.vue';
@@ -34,7 +36,7 @@ import SetupFigures from './SetupFigures.vue';
 import TurnControls from './TurnControls.vue';
 
 defineProps({ handsCovered: Boolean });
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 const sidebar = ref(null);
 let turnPanelObserver;
@@ -51,9 +53,11 @@ onMounted(() => {
 onBeforeUnmount(() => turnPanelObserver?.disconnect());
 
 const cardActionsLocked = computed(() => Boolean(game.pendingCombat) || game.doubleMove > 1);
+const canAct = computed(() => !game.networkSide || (game.canPlayTurn && !game.inputLocked));
 const turn = computed(() => ({
     round: game.round,
     activeSide: game.activeSide,
+    canAct: canAct.value,
     canConfirmSetup: game.canConfirmSetup,
     progress: `${game.numberOfMoves} / ${getTurnMoveLimit(game)}`,
     fury: game.eyeBonusMove,
@@ -71,17 +75,14 @@ const turn = computed(() => ({
 const setupFigures = computed(() => getUnplacedDwarves(game));
 
 const hands = computed(() => {
-    if (game.activeSide === null) return [];
-
-    return [
-        { side: 'dwarves', deck: game.allDwarvesCards, cards: game.dwarvesCards },
-        { side: 'dragon', deck: game.allDragonCards, cards: game.dragonCards }
-    ].map(({ side, deck, cards }) => ({
+    if (game.activeSide === null && !game.networkSide) return [];
+    const sides = game.networkSide ? [game.networkSide] : ['dwarves', 'dragon'];
+    return sides.map(side => ({
         side,
-        active: game.activeSide === side,
-        deckSize: deck.length,
+        active: game.activeSide === side && canAct.value,
+        deckSize: game.networkSide ? game.handDeckSize : (side === 'dragon' ? game.allDragonCards : game.allDwarvesCards).length,
         spent: game.spentCards[side],
-        entries: cards.map((card) => {
+        entries: game[side + 'Cards'].map((card) => {
             const selectableActions = card.type.filter(action => canSelectCardAction(game, card, side, action));
             return {
                 card,
@@ -92,3 +93,7 @@ const hands = computed(() => {
     }));
 });
 </script>
+
+<style scoped>
+.cards--private { grid-template-columns: minmax(0, 1fr); }
+</style>

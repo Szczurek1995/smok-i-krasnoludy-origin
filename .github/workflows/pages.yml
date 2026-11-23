@@ -35,6 +35,7 @@ jobs:
       - name: Zbuduj i przetestuj wersję dla GitHub Pages
         env:
           PAGES_BASE_PATH: /smok-i-krasnoludy
+          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
         run: npm run test:e2e -- --workers=1
       - name: Pobierz repozytorium publikacji
         uses: actions/checkout@v7

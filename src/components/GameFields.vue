@@ -44,10 +44,10 @@ import { findSelectedCard } from '@/game/cards.js';
 import { findSelectedCharacter } from '@/game/characters.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
 import { boardRowSizes } from '@/const/variables.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 const rows = computed(() => boardRowSizes.map((_, row) => game.arrayFields.filter(field => field.row === row)));
 const positions = computed(() => game.arrayFields.map(field => ({
@@ -69,8 +69,9 @@ const pieces = computed(() => Object.fromEntries(positions.value.filter(({ field
 })));
 const selectedCard = computed(() => findSelectedCard(game));
 const selectedFigure = computed(() => findSelectedCharacter(game));
+const controlsLocked = computed(() => game.networkSide && (!game.canPlayTurn || game.inputLocked));
 const boardLocked = computed(() => {
-    if (game.result || game.discardSelection) return true;
+    if (controlsLocked.value || game.result || game.discardSelection) return true;
     if (game.activeSide === null) return !selectedFigure.value;
     const card = selectedCard.value;
     return !card?.chosen || card.disabled;
@@ -92,6 +93,7 @@ const targets = computed(() => {
 });
 const targetIds = computed(() => new Set(targets.value.map(field => field.id)));
 const enabledIds = computed(() => {
+    if (controlsLocked.value) return new Set();
     const ids = new Set(targetIds.value);
     if (game.activeSide === null) {
         if (selectedFigure.value) {

@@ -11,12 +11,13 @@
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm test",
-    "test": "node --test tests/drako-rules.test.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@vue/devtools-api": "^8.2.1",
     "pinia": "~4.1.0",
+    "qrcode-generator": "2.0.4",
     "vue": "~3.5.46"
   },
   "devDependencies": {

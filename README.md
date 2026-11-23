@@ -4,14 +4,22 @@
 
 ## Rozgrywka
 
-To turowa gra dla dwóch osób przy jednym urządzeniu. Jedna osoba kieruje trzema krasnoludami i próbuje pokonać smoka. Druga prowadzi smoka, który dąży do pokonania krasnoludów lub przetrwania do chwili, gdy skończą im się możliwości zagrywania i dobierania kart. Zagrywane karty pozwalają poruszać figurami, atakować, bronić się i korzystać ze zdolności takich jak lot, zianie ogniem czy zarzucenie sieci.
+To turowa gra dla dwóch osób. Można grać przy jednym urządzeniu albo w dwóch przeglądarkach po skonfigurowaniu trybu sieciowego. Jedna osoba kieruje trzema krasnoludami i próbuje pokonać smoka. Druga prowadzi smoka, który dąży do pokonania krasnoludów lub przetrwania do chwili, gdy skończą im się możliwości zagrywania i dobierania kart. Zagrywane karty pozwalają poruszać figurami, atakować, bronić się i korzystać ze zdolności takich jak lot, zianie ogniem czy zarzucenie sieci.
+
+### Gra przez sieć
+
+1. Połącz oba urządzenia z tą samą siecią Wi‑Fi lub hotspotem i zapewnij im dostęp do internetu na czas dołączania.
+2. Otwórz grę, wybierz **Graj przez sieć** w nagłówku, wybierz stronę i utwórz pokój.
+3. Drugi gracz skanuje kod aparatem telefonu albo otwiera skopiowany link na dowolnym urządzeniu. Gdy obie przeglądarki się połączą, gospodarz rozpoczyna partię.
+
+Każdy gracz widzi swoją rękę i steruje swoją stroną na własnym ekranie. Po połączeniu urządzenia wymieniają ruchy bezpośrednio. Przy zerwaniu połączenia gra wstrzymuje ruchy i próbuje wznowić partię. Gość może odświeżyć tę samą kartę przeglądarki, a odświeżenie lub zamknięcie strony gospodarza kończy sesję. Jeśli urządzenia nie mogą się połączyć, spróbuj użyć innej sieci lub hotspotu.
 
 ## Wymagania
 
 - **Node.js 26.0.0 lub nowszy** i dołączony do niego **npm** do instalacji, uruchomienia projektu i wykonywania testów.
 - **Przeglądarka z włączonym JavaScriptem** do gry.
 
-Gra działa w całości w przeglądarce. Do rozgrywki wystarczą statyczne pliki aplikacji.
+Do rozgrywki przy jednym urządzeniu wystarczą statyczne pliki aplikacji. Tryb na dwóch urządzeniach używa dodatkowej usługi tylko do zestawiania połączenia.
 
 ## Uruchomienie lokalne
 
@@ -61,6 +69,13 @@ Gotowe pliki znajdziesz w katalogu `dist/`. Można je udostępnić na serwerze p
 3. Po udanym wdrożeniu wyślij graczom stały link. [Otwórz grę](https://szczurek1995.github.io/smok-i-krasnoludy/)
 
 GitHub Free obejmuje Pages dla publicznego repozytorium z buildem. Kod źródłowy i jego historia zostają w prywatnym repozytorium.
+
+### Włączenie trybu sieciowego
+
+1. Z konta Cloudflare Workers Free uruchom `npx wrangler@4 login`, a potem `npx wrangler@4 deploy`. Konfiguracja `wrangler.jsonc` dopuszcza obecną domenę GitHub Pages. Przy innym adresie opublikowanej gry ustaw jej origin jako `GAME_ORIGINS`.
+2. W prywatnym repozytorium źródłowym ustaw zmienną GitHub Actions `VITE_SIGNALING_URL` na adres HTTPS wdrożonego Workera. Opublikuj grę zwykłym workflow **Opublikuj grę**. Jeśli zmienna jest pusta, build udostępnia tryb jednoekranowy.
+
+Do testów lokalnych uruchom `npx wrangler@4 dev --var GAME_ORIGINS:http://localhost:8080` i dodaj `VITE_SIGNALING_URL=http://localhost:8787` w `.env.local`. Następnie uruchom `npm run serve` i otwórz `http://localhost:8080` w dwóch niezależnych sesjach przeglądarki.
 
 ### Ręczna paczka w GitHub Actions
 

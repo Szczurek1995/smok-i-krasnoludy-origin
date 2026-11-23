@@ -88,7 +88,7 @@ const getSelectedHint = (game, card, group, sources, copy) => {
 
 // Kolejność tury, wybór symbolu, cele ruchu i obrona mają podstawę w drako_pl.pdf, s. 3–6 i 8.
 export const getGameHint = (game, copy = pl.hints) => {
-    if (game.result || game.pendingCombat) return null;
+    if (game.result || game.pendingCombat || (game.networkSide && (!game.canPlayTurn || game.inputLocked))) return null;
 
     if (game.discardSelection) {
         const { count, ids } = game.discardSelection;
@@ -121,7 +121,7 @@ export const getGameHint = (game, copy = pl.hints) => {
     }
 
     const options = [...boardOptions];
-    const drawCount = getDrawCount(game);
+    const drawCount = game.drawCount ?? getDrawCount(game);
     if (drawCount > 0) options.push(copy.draw(drawCount));
     const furyAvailable = canUseEye(game);
     const escapeAvailable = canEscapeNet(game);

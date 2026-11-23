@@ -17,7 +17,7 @@
             <p v-if="turn.dragonPassed" class="toolbox__desc" role="status">{{ shortLabels ? copy.passed : copy.passedInfo }}</p>
         </div>
 
-        <div v-if="turn.activeSide" class="toolbox__actions">
+        <div v-if="turn.canAct && turn.activeSide" class="toolbox__actions">
             <button v-if="turn.discardSelection" type="button" class="button randomize" data-guide="confirm-discard"
                 :aria-label="`${copy.discardSelected} (${discardProgress})`"
                 :disabled="turn.discardSelection.ids.length !== turn.discardSelection.count" @click="$emit('confirm-discard')">
@@ -38,7 +38,7 @@
                 </button>
             </template>
         </div>
-        <div v-else class="toolbox__actions">
+        <div v-else-if="turn.canAct" class="toolbox__actions">
             <p v-if="turn.canConfirmSetup" class="toolbox__desc">{{ copy.adjustSetup }}</p>
             <button type="button" class="button accept" data-guide="confirm-setup" :disabled="!turn.canConfirmSetup"
                 @click="$emit('confirm-setup')">{{ copy.confirmSetup }}</button>

@@ -3,7 +3,7 @@
         :aria-describedby="descriptionId"
         data-arrow-navigation @cancel.prevent="answerConfirmation(false)">
         <div class="game-modal__inner">
-            <button v-show="isConfirmation" type="button" class="button close"
+            <button v-show="isConfirmation" type="button" class="button close" :disabled="game.inputLocked"
                 :aria-label="stage === 'net' ? copy.cancelNet : copy.cancelAttack" @click="answerConfirmation(false)">
                 &#x2715;
             </button>
@@ -60,19 +60,19 @@
             </div>
             <p v-if="modeHint" class="game-modal__hint">{{ modeHint }}</p>
             <div class="game-modal__btn-wrapper">
-                <button v-if="stage === 'wounds'" class="button accept" :disabled="!selectedWoundId"
+                <button v-if="stage === 'wounds'" class="button accept" :disabled="!selectedWoundId || game.inputLocked"
                     @click="game.assignDragonWound(selectedWoundId)">{{ copy.assign }}</button>
                 <button v-else-if="stage === 'defense-handover'" ref="handoverControl" type="button" class="button accept"
                     @click="$emit('defender-ready')">{{ settings.messages.handover.defend }}</button>
                 <template v-else-if="stage === 'defense'">
-                    <button v-if="hasDefenseCards" class="button accept" :disabled="selectedDefenseId === null"
+                    <button v-if="hasDefenseCards" class="button accept" :disabled="selectedDefenseId === null || game.inputLocked"
                         @click="game.chooseDefense(selectedDefenseId)">{{ copy.yes }}</button>
                     <button ref="declineDefenseControl" class="button" :class="hasDefenseCards ? 'cancel' : 'accept'"
-                        @click="game.chooseDefense(null)">{{ hasDefenseCards ? copy.no : copy.takeHit }}</button>
+                        :disabled="game.inputLocked" @click="game.chooseDefense(null)">{{ hasDefenseCards && !game.networkSide ? copy.no : copy.takeHit }}</button>
                 </template>
                 <template v-else-if="isConfirmation">
-                    <button class="button accept" @click="answerConfirmation(true)">{{ stage === 'net' ? copy.useNet : copy.yes }}</button>
-                    <button ref="declineControl" class="button cancel" @click="answerConfirmation(false)">{{ stage === 'net' ? copy.cancel : copy.no }}</button>
+                    <button class="button accept" :disabled="game.inputLocked" @click="answerConfirmation(true)">{{ stage === 'net' ? copy.useNet : copy.yes }}</button>
+                    <button ref="declineControl" class="button cancel" :disabled="game.inputLocked" @click="answerConfirmation(false)">{{ stage === 'net' ? copy.cancel : copy.no }}</button>
                 </template>
             </div>
         </div>
@@ -81,19 +81,18 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { storeToRefs } from 'pinia';
 import { findCharacter } from '@/game/characters.js';
 import { dragonAbilities, DRAGON_ARMOR, getArmorRemaining } from '@/game/dragonAbilities.js';
 import { getDwarfTactic } from '@/game/dwarfTactics.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 
-const props = defineProps({ awaitingDefender: Boolean });
+const props = defineProps({ awaitingDefender: Boolean, paused: Boolean });
 defineEmits(['defender-ready']);
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 const copy = computed(() => settings.messages.combat);
-const { combatPrompt: confirmation } = storeToRefs(game);
+const confirmation = computed(() => props.paused ? null : game.combatPrompt);
 const stage = computed(() => {
     const current = confirmation.value?.stage;
     return current === 'defense' && props.awaitingDefender ? 'defense-handover' : current;

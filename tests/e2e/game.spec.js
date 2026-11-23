@@ -1201,7 +1201,7 @@ test.describe('mobilny tryb poziomy', () => {
         await discards.last().tap();
         await page.getByRole('button', { name: 'Odrzuć wybrane karty (1/1)' }).tap();
         await expect(dwarves.getByText('W ręce 6 / 6')).toBeVisible();
-        await expect.poll(() => handTop(dwarves)).toBe(0);
+        await expect.poll(async () => Math.abs(await handTop(dwarves))).toBe(0);
         expect(await handTop(dragon)).toBeGreaterThan(await handTop(dwarves));
 
         await page.setViewportSize({ width: 568, height: 320 });

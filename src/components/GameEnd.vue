@@ -50,7 +50,10 @@
                 </details>
             </div>
 
-            <button type="button" class="button reload" autofocus @click="replay">{{ copy.replay }}</button>
+            <div class="game-modal__btn-wrapper">
+                <button v-if="canReplay" type="button" class="button reload" autofocus @click="replay">{{ copy.replay }}</button>
+                <button v-if="leaveLabel" type="button" class="button" @click="$emit('leave')">{{ leaveLabel }}</button>
+            </div>
         </div>
     </dialog>
 </template>
@@ -59,12 +62,14 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { DAMAGE_FEEDBACK_MS, REDUCED_DAMAGE_FEEDBACK_MS } from '@/composables/useBoardFeedback.js';
 import { findCharacter } from '@/game/characters.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 
 const statRows = ['attacks', 'blocks', 'damage', 'moves', 'playedCards', 'discardedCards'];
 const detailRows = { dragon: ['flights', 'fireBreaths'], dwarves: ['nets', 'crossbowShots', 'furyUses'] };
-const game = useGameStore();
+defineProps({ canReplay: { type: Boolean, default: true }, leaveLabel: String });
+defineEmits(['leave']);
+const game = useGameView();
 const settings = useSettingsStore();
 const dialog = ref(null);
 const copy = computed(() => settings.messages.result);

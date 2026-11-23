@@ -8,7 +8,7 @@
         </svg>
     </button>
 
-    <button v-if="game.activeSide" ref="restartShortcut" type="button" class="button settings-restart settings-restart-trigger"
+    <button v-if="game.activeSide && !game.networkSide" ref="restartShortcut" type="button" class="button settings-restart settings-restart-trigger"
         aria-haspopup="dialog" aria-controls="game-settings" @click="openRestartConfirmation(true)">
         {{ copy.restart }}
     </button>
@@ -39,7 +39,7 @@
                             aria-labelledby="game-settings-motion" aria-describedby="game-settings-motion-note">
                         <small id="game-settings-motion-note">{{ copy.motionNote }}</small>
                     </label>
-                    <label class="settings-option">
+                    <label v-if="!game.networkSide" class="settings-option">
                         <span id="game-settings-handover">{{ copy.handover }}</span>
                         <input v-model="settings.preferences.turnHandover" type="checkbox"
                             aria-labelledby="game-settings-handover" aria-describedby="game-settings-handover-note">
@@ -67,7 +67,7 @@
                         </div>
                     </section>
                 </div>
-                <div v-if="game.activeSide" class="game-modal__btn-wrapper settings-restart-row">
+                <div v-if="game.activeSide && !game.networkSide" class="game-modal__btn-wrapper settings-restart-row">
                     <button ref="restart" type="button" class="button settings-restart" @click="openRestartConfirmation()">
                         {{ copy.restart }}
                     </button>
@@ -84,10 +84,10 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { offlineFiles, supportsOffline } from '@/offline.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 const copy = computed(() => settings.messages.settings);
 const dialog = ref(null);

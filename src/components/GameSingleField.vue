@@ -9,10 +9,10 @@
 <script setup>
 import { computed } from 'vue';
 import { findSelectedCharacter } from '@/game/characters.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import { useSettingsStore } from '@/store/settings.js';
 
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 
 const props = defineProps({ field: { type: Object, required: true }, disabled: Boolean, highlighted: Boolean, tabStop: Boolean });

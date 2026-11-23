@@ -20,10 +20,10 @@
 import { computed } from 'vue';
 import { getGameHint } from '@/ui/gameHints.js';
 import { useSettingsStore } from '@/store/settings.js';
-import { useGameStore } from '@/store/game.js';
+import { useGameView } from '@/network/gameView.js';
 import GameGuide from './GameGuide.vue';
 
-const game = useGameStore();
+const game = useGameView();
 const settings = useSettingsStore();
 const currentHint = computed(() => getGameHint(game, settings.messages.hints));
 </script>

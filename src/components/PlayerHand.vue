@@ -8,9 +8,9 @@
                 <span>{{ settings.messages.cards.spent(hand.spent, hand.deckSize) }}</span>
             </div>
         </div>
-        <div v-if="!covered && hand.active && hand.entries.length" class="cards__entries">
+        <div v-if="!covered && (hand.active || privateHand) && hand.entries.length" class="cards__entries">
             <ActionCard v-for="(entry, index) in hand.entries" :key="entry.card.id" :entry="entry" :index="index"
-                :side="hand.side" :active-hand="hand.active" :locked="locked" :discarding="Boolean(discardSelection)"
+                :side="hand.side" :active-hand="hand.active || privateHand" :locked="locked" :discarding="Boolean(discardSelection)"
                 :selected-for-discard="hand.active && discardSelection?.ids.includes(entry.card.id)"
                 @select="$emit('select', $event)" />
         </div>
@@ -27,12 +27,13 @@ const props = defineProps({
     hand: { type: Object, required: true },
     locked: Boolean,
     covered: Boolean,
+    privateHand: Boolean,
     discardSelection: Object
 });
 const settings = useSettingsStore();
 defineEmits(['select']);
 
-const showHandCounts = computed(() => !props.covered && (!settings.preferences.turnHandover || props.hand.active));
+const showHandCounts = computed(() => !props.covered && (props.privateHand || !settings.preferences.turnHandover || props.hand.active));
 const handStyle = computed(() => props.discardSelection && props.hand.active
     ? { '--cards-per-row': props.hand.entries.length } : undefined);
 

@@ -1,0 +1,161 @@
+import { expect, test } from '@playwright/test';
+import { testSignaling } from '../networkSignaling.js';
+
+const field = (page, id) => page.locator(`.field[data-id="${id}"]`);
+const hand = (page, side) => page.locator(`[data-guide="hand-${side}"] .card-front`);
+const combat = page => page.locator('#game-modal-card');
+const card = (page, name) => page.locator('.card').filter({ has: page.locator(`.card-front[src$="/${name}.webp"]`) })
+    .first().locator('.card__select');
+const draw = page => page.getByRole('button', { name: /Dobierz (dwie karty|jedną kartę)/ });
+const discardCards = page => page.getByRole('button', { name: /Odrzuć wybrane karty/ });
+
+async function openRoom(browser, baseURL, guestViewport, initialDraws = []) {
+    const contexts = await Promise.all([
+        browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } }),
+        browser.newContext({ baseURL, viewport: guestViewport, reducedMotion: 'reduce' })
+    ]);
+    const signaling = testSignaling(new URL(baseURL).origin);
+    const calls = { blocked: false, count: 0 };
+    await Promise.all(contexts.map(context => context.route('https://signaling.drako.test/**', async route => {
+        calls.count += 1;
+        if (calls.blocked) return route.abort();
+        const request = route.request();
+        const response = await signaling(new Request(request.url(), {
+            method: request.method(), headers: request.headers(), body: request.postData() ?? undefined
+        }));
+        return route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() });
+    })));
+    const [host, guest] = await Promise.all(contexts.map(context => context.newPage()));
+    if (initialDraws.length) {
+        await host.addInitScript(indexes => {
+            const draws = indexes.map((index, draw) => (index + 0.25) / (38 - draw % 4));
+            Math.random = () => draws.shift() ?? 0;
+        }, [...Array(8).fill(0), ...initialDraws]);
+    } else {
+        await host.addInitScript(() => { Math.random = () => 0; });
+    }
+    try {
+        await host.goto('./');
+        await host.getByRole('button', { name: 'Graj przez sieć' }).click();
+        await host.getByRole('button', { name: 'Utwórz pokój' }).click();
+        await expect(host.getByRole('img', { name: 'Kod QR dołączenia do rozgrywki' })).toBeVisible();
+        const url = await host.locator('.network-lobby__link').getAttribute('href');
+        if (guestViewport.width > 700) await guest.goto('./');
+        await guest.goto(url);
+        await host.getByRole('button', { name: 'Rozpocznij partię' }).click({ timeout: 28000 });
+        await expect(guest.getByText('Grasz jako Krasnoludy')).toBeVisible();
+        const cleanup = () => Promise.all(contexts.map(context => context.close()));
+        return { host, guest, calls, cleanup };
+    } catch (error) {
+        await Promise.all(contexts.map(context => context.close()));
+        throw error;
+    }
+}
+
+async function setupBoard(guest, positions) {
+    for (const [index, name] of ['Kusznik', 'Sieciarz', 'Zwiadowca'].entries()) {
+        await guest.locator('[data-guide="setup-figures"]').getByRole('button', { name }).click();
+        await field(guest, positions[index]).click();
+    }
+    await guest.getByRole('button', { name: 'Potwierdź rozstawienie' }).click();
+}
+
+test('private hands, two defenses and rejoining a decision over a real data channel', async ({ browser, baseURL }) => {
+    test.setTimeout(90000);
+    const { host, guest, calls, cleanup } = await openRoom(browser, baseURL, { width: 390, height: 844 }, [11, 1, 2, 5, 19, 12, 1, 1]);
+    try {
+        await expect(hand(host, 'dragon')).toHaveCount(4);
+        await expect(hand(host, 'dwarves')).toHaveCount(0);
+        await expect(hand(guest, 'dwarves')).toHaveCount(4);
+        await expect(hand(guest, 'dragon')).toHaveCount(0);
+
+        await setupBoard(guest, [8, 4, 17]);
+        await draw(host).click();
+        await card(guest, 'move2dwarves').click();
+        for (const id of [8, 9, 4, 8]) await field(guest, id).click();
+        await draw(guest).click();
+        await card(host, 'fire2').click();
+        await field(host, 8).click();
+        await expect(combat(guest)).not.toBeVisible();
+        await combat(host).getByRole('button', { name: 'TAK', exact: true }).click();
+        await expect(host.getByText('Oczekiwanie na obronę')).toBeVisible();
+        await expect(combat(guest).getByText('Trafienie 1 z 2')).toBeVisible();
+        await combat(guest).getByRole('button', { name: 'TAK', exact: true }).click();
+        await expect(combat(guest).getByText('Trafienie 2 z 2')).toBeVisible();
+        await guest.reload();
+        await expect(combat(guest).getByText('Trafienie 2 z 2')).toBeVisible({ timeout: 30000 });
+        await expect(combat(guest).getByRole('combobox')).toHaveCount(0);
+
+        calls.blocked = true;
+        const signalingCalls = calls.count;
+        await combat(guest).getByRole('button', { name: 'Przyjmij trafienie' }).click();
+        await expect(host.getByText('Sieciarz traci punkty życia (2).')).toBeVisible();
+        await draw(host).click();
+        const discard = host.getByRole('button', { name: /Odrzuć wybrane karty/ });
+        await expect(discard).toBeDisabled();
+        await host.getByRole('button', { name: /Karta 1 do odrzucenia/ }).click();
+        await discard.click();
+        await expect(hand(host, 'dragon')).toHaveCount(6);
+        await expect(guest.getByText('Twój ruch')).toBeVisible();
+        expect(calls.count).toBe(signalingCalls);
+    } finally {
+        await cleanup();
+    }
+});
+
+test('two desktop players can finish by exhausting their cards and replay in the room', async ({ browser, baseURL }) => {
+    test.setTimeout(120000);
+    const { host, guest, cleanup } = await openRoom(browser, baseURL, { width: 1280, height: 800 });
+    try {
+        await setupBoard(guest, [8, 12, 17]);
+        const gameOver = host.getByRole('heading', { name: 'KONIEC GRY!' });
+        const drawing = player => player.locator('[data-guide="draw"]');
+        for (let step = 0; step < 90; step += 1) {
+            let turn;
+            await expect.poll(async () => {
+                if (await gameOver.isVisible()) return true;
+                for (const player of [host, guest]) {
+                    if (await drawing(player).isVisible() || await discardCards(player).isVisible()) {
+                        turn = player;
+                        return true;
+                    }
+                }
+                return false;
+            }).toBe(true);
+            if (!turn) break;
+            const discard = discardCards(turn);
+            if (await discard.isVisible()) {
+                const count = Number((await discard.textContent()).match(/\/(\d+)/)[1]);
+                for (let index = 0; index < count; index += 1) {
+                    await turn.getByRole('button', { name: new RegExp(`Karta ${index + 1} do odrzucenia`) }).click();
+                }
+                await discard.click();
+            } else if (await drawing(turn).isEnabled()) {
+                await drawing(turn).click();
+            } else {
+                const move = turn.locator('.card:has(.card__select:enabled)').filter({
+                    has: turn.locator('.card-front[src*="/move"]')
+                }).first();
+                if (!await move.count()) {
+                    await card(turn, 'netdefense').click();
+                    await combat(turn).getByRole('button', { name: 'Użyj sieci' }).click();
+                    continue;
+                }
+                await move.locator('.card__select').click();
+                const action = move.getByRole('button', { name: 'Ruch', exact: true });
+                const finish = turn.getByRole('button', { name: 'Zagraj bez ruchu' });
+                await expect(finish.or(action).first()).toBeVisible();
+                if (!await finish.isVisible()) await action.click();
+                await finish.click();
+            }
+        }
+        await expect(gameOver).toBeVisible();
+        await expect(guest.getByRole('heading', { name: 'KONIEC GRY!' })).toBeVisible();
+        await expect(guest.getByRole('button', { name: 'Zagraj ponownie' })).toHaveCount(0);
+        await host.getByRole('button', { name: 'Zagraj ponownie' }).click();
+        await expect(guest.getByRole('heading', { name: 'Rozstaw krasnoludy' })).toBeVisible();
+        await expect(hand(guest, 'dwarves')).toHaveCount(4);
+    } finally {
+        await cleanup();
+    }
+});

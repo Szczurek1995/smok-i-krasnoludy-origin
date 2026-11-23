@@ -1,0 +1,12 @@
+{
+    "name": "dragon-dwarves-signaling",
+    "main": "signaling/index.js",
+    "compatibility_date": "2026-11-23",
+    "vars": {
+        "GAME_ORIGINS": "https://szczurek1995.github.io"
+    },
+    "durable_objects": {
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+    },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
