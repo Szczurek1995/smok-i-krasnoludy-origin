@@ -74,7 +74,7 @@
                 </div>
                 <div class="game-modal__btn-wrapper settings-actions">
                     <button type="button" class="button cancel" @click="settings.restoreDefaults()">{{ copy.reset }}</button>
-                    <button type="button" class="button accept" @click="dialog.close()">{{ copy.close }}</button>
+                    <button type="button" class="button accept" @click="closeSettings()">{{ copy.close }}</button>
                 </div>
             </template>
         </div>
@@ -131,7 +131,7 @@ const openRestartConfirmation = async (fromHeader = false) => {
 
 const cancelRestartConfirmation = async () => {
     if (restartOpenedFromHeader) {
-        dialog.value.close();
+        closeSettings();
         return;
     }
     confirmingRestart.value = false;
@@ -140,28 +140,28 @@ const cancelRestartConfirmation = async () => {
 };
 
 const onCancel = (event) => {
-    if (!confirmingRestart.value || restartOpenedFromHeader) return;
     event.preventDefault();
-    cancelRestartConfirmation();
+    if (confirmingRestart.value) cancelRestartConfirmation();
+    else closeSettings();
 };
 
 const restartGame = () => {
     game.startNewGame();
-    dialog.value.close('restart');
+    closeSettings(true);
 };
 
-const onClose = async () => {
-    const restarted = dialog.value.returnValue === 'restart';
+const closeSettings = (restarted = false) => {
     const focusTarget = restartOpenedFromHeader && restartShortcut.value?.getClientRects().length ? restartShortcut : trigger;
-    dialog.value.returnValue = '';
     confirmingRestart.value = false;
     restartOpenedFromHeader = false;
-    if (restarted) {
-        await nextTick();
-        document.querySelector('.toolbox__header')?.focus();
-    } else {
-        focusTarget.value?.focus();
-    }
+    dialog.value.close(restarted ? 'restart' : '');
+    if (!restarted) focusTarget.value?.focus();
+};
+
+const onClose = () => {
+    if (dialog.value.returnValue !== 'restart') return;
+    dialog.value.returnValue = '';
+    document.querySelector('.toolbox__header')?.focus();
 };
 </script>
 
